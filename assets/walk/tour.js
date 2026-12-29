@@ -8,11 +8,11 @@ window.JunTour=(()=>{
   return `<section class="walk-gate">
    <div><h2>${campus?'到山财走一圈':'走进四人宿舍'}</h2>
    <p>${campus?'从东门出发，穿过操场，沿镜月湖散步。可漫游室外区域。':'从门边的共享屏走到生活阳台。切到夜灯，看看晚归时脚下能看清多少。'}</p></div>
-   <button type="button" data-tour="${i}">${ico('box')} 自由漫游 ${ico('chevron-right')}</button>
-  </section>`
+   <div class="trip-choice"><button type="button" data-tour="${i}" data-guide>${ico('play')} 自动导览</button><button type="button" data-tour="${i}">${ico('box')} 自由漫游</button><a href="#photo">虚拟摄影 ${ico('chevron-right')}</a></div>
+    </section>`
  }
  let closeCurrent;
- async function open(id){
+ async function open(id,guided){
   if(closeCurrent)return;
   document.querySelector('[data-spin="auto"][aria-label="暂停旋转"]')?.click();
   document.querySelectorAll('video').forEach(v=>v.pause());
@@ -36,10 +36,15 @@ window.JunTour=(()=>{
    ${id===7?'<a class="walk-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>':''}
    <p class="walk-load" role="status">准备三维场景…</p>`;
   document.body.append(panel);
+  const release=window.junLayer('tour',()=>leave());
+  panel.dataset.guide=String(guided);
+  const nav=document.createElement('div');nav.className='guide-controls';
+  nav.innerHTML=`<button class="guide-toggle">自动导览</button>${id===32?'<button data-look="3">书桌理线</button><button data-look="4">晚归脚灯</button>':''}`;
+  panel.append(nav);
   let dispose,closed=false;
   function leave(fast=false){
    if(closed)return;
-   closed=true;
+   closed=true;release();
    dispose?.();panel.classList.add('leaving');
    const done=()=>{panel.close();panel.remove();closeCurrent=null};
    if(fast||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else setTimeout(done,190);
@@ -48,16 +53,23 @@ window.JunTour=(()=>{
   panel.querySelector('.leave-tour').onclick=()=>leave();
   panel.addEventListener('cancel',e=>{e.preventDefault();leave()});
   panel.showModal();panel.querySelector('canvas').focus({preventScroll:true});
-  try{
-   const {enter}=await import('./world.js?v=dorm2');
+  async function start(retry=false){
+   const hint=panel.querySelector('.walk-load');
+   hint.textContent='准备三维场景…';
+   try{
+   const {enter}=await import('./world.js?v=guide3'+(retry?'&retry='+Date.now():''));
    if(closed)return;
    dispose=enter(panel,id);
   }catch(err){
-   panel.querySelector('.walk-load').textContent=location.protocol==='file:'?'请通过 JunSpace 网站或作品管理里的本地预览打开漫游。':'当前无法启动 3D 漫游，请检查浏览器图形加速与网络，或退出后使用高清环视。';
+   if(closed)return;
+   hint.textContent=location.protocol==='file:'?'请通过 JunSpace 网站或作品管理里的本地预览打开漫游。':'当前无法启动 3D 漫游，请检查浏览器图形加速与网络，或退出后使用高清环视。';
+   const again=document.createElement('button');again.textContent='重新加载';again.onclick=()=>start(true);hint.append(again);
    console.warn(err.message)
+   }
   }
+  start()
  }
- document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)open(+b.dataset.tour)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)open(+b.dataset.tour,b.hasAttribute("data-guide"))});
  addEventListener('hashchange',()=>closeCurrent?.(true));
  return {gate,back}
 })();

@@ -279,6 +279,33 @@ export function enter(panel,project){
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)canvas.animate([{opacity:.34,transform:'scale(1.018)'},{opacity:1,transform:'scale(1)'}],{duration:390,easing:'ease-out'});
   keys.clear();last=0;dirty()
  }
+ // Hold a composed view at each stop, then ease the camera through a short pan.
+ const guideButton=$('.guide-toggle'),route=project===7?[0,2,3,1,4,5]:[0,1,2,3,4,5,6];
+ const calm=matchMedia('(prefers-reduced-motion:reduce)');
+ let touring=false,stage=0,elapsed=0,heading=0;
+ function toggleGuide(on){
+  touring=on;guideButton.ariaPressed=String(on);
+  guideButton.textContent=on?'自由探索':'自动导览';
+  panel.classList.toggle('guiding',on);
+  if(on){stage=Math.max(0,route.indexOf(active));nextView();dirty()}
+  else {notice.hidden=true;dirty()}
+ }
+ function nextView(){
+  const index=route[stage];
+  spawn(index);heading=state.dir;elapsed=0;
+  const captions=current==='dorm'?['门边的托盘留给钥匙和门卡','更衣板收起后贴着墙','四种颜色的漱口杯','桌后的理线槽让插头留在手边','台阶边的灯只照亮脚下','阳台的洗烘柜','从阳台回望整条过道']:['从东门进入校园','抬头看图书馆的幕墙','走过七号教学楼','在运动场边停一停','湖边的灯亮了','北门，导览的最后一站'];
+  if(night){nightAim=stage>=4?1:0;night.ariaPressed=String(!!nightAim);night.textContent=nightAim?'日光':'夜灯'}
+  announce((stage+1)+' / '+route.length+'　'+spec.stops[index][0]+' · '+captions[index],5600)
+ }
+ on(guideButton,'click',()=>{if(engine)toggleGuide(!touring)});
+ on(panel,'pointerdown',e=>{if(touring&&!guideButton.contains(e.target))toggleGuide(false)});
+ on(document,'keydown',e=>{if(touring&&e.code!=='Tab')toggleGuide(false)});
+ for(const b of panel.querySelectorAll('[data-look]'))on(b,'click',()=>{
+  if(!engine)return;
+  const lamp=b.dataset.look==='4';spawn(+b.dataset.look);nightAim=lamp?1:0;
+  night.ariaPressed=String(lamp);night.textContent=lamp?'日光':'夜灯';
+  announce(lamp?'灯装在脚边，晚归时照清台阶，也避开床铺。':'理线槽藏在书桌背面，插头留在手边，线不会垂到腿上。',6200)
+ });
  let counter=0;
  async function change(name,index=0){
   if(current===name&&engine){spawn(index);return}
@@ -296,8 +323,11 @@ export function enter(panel,project){
    bar.innerHTML=spec.stops.map(([t],n)=>'<button data-zone="'+name+'" data-go="'+n+'">'+t+'</button>').join('');
    spawn(index);loading.hidden=true;
    announce(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动，右侧滑动看四周':'WASD 移动，按住鼠标拖动转向。按 Shift 加速，F 切换飞行',5200);
+   if(panel.dataset.guide==='true')toggleGuide(true);
    dirty()
-  }catch(err){if(err.name!=='AbortError'&&!destroyed){loading.textContent='场景暂时没能加载。请退出重试，或使用高清环视。';console.warn(err.message)}}
+  }catch(err){if(err.name!=='AbortError'&&!destroyed){loading.textContent='没能载入场景。';
+   const again=document.createElement('button');again.textContent='重新加载';again.onclick=()=>change(name,index);loading.append(again);
+   console.warn(err.message)}}
  }
  let quality=1,slow=0;
  function resize(){
@@ -321,6 +351,14 @@ export function enter(panel,project){
  function draw(t){
   frame=0;if(!engine||destroyed)return;
   const dt=last?clamp((t-last)/1000,.001,.225):.016;last=t;
+  if(touring){
+   elapsed+=dt;
+   if(elapsed>=5.8){
+    if(++stage===route.length){toggleGuide(false);announce('导览结束，现在可以自由走动。')}
+    else nextView()
+   }
+   if(!calm.matches)state.dir=heading-.24*Math.cos(Math.PI*elapsed/5.8);
+  }
   if(dt>.05&&quality>.72){
    if(++slow>7){quality*=.82;slow=0;resize()}
   }else slow=0;
@@ -354,7 +392,7 @@ export function enter(panel,project){
   if(closest!==active){active=closest;panelTitle.textContent=spec.stops[closest][0];bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===active&&b.dataset.zone===current)))}
   radarPaint();
   canvas.dataset.eye=[state.x,state.y,cam.position.y].map(n=>n.toFixed(2)).join(',');
-  if(keys.size||v>.04||Math.abs(ground-floorAt(state.x,state.y))>.01)dirty();else last=0;
+  if(touring||keys.size||v>.04||Math.abs(ground-floorAt(state.x,state.y))>.01)dirty();else last=0;
  }
  function dirty(){if(!destroyed&&!frame)frame=requestAnimationFrame(draw)}
  function look(dx,dy){

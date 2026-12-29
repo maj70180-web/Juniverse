@@ -1,11 +1,6 @@
-window.JunShow=(function createExhibits(){
- const icons={"camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" />   <circle cx=\"12\" cy=\"13\" r=\"3\" />","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" />   <path d=\"m3.3 7 8.7 5 8.7-5\" />   <path d=\"M12 22V12\" />","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />   <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" />   <path d=\"M3 3v5h5\" />","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\" />   <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" />   <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" />   <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\" />   <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" />   <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" />   <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" />   <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" />   <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" />   <path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" />   <path d=\"M3 16h3a2 2 0 0 1 2 2v3\" />   <path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />","move-horizontal":"<path d=\"m18 8 4 4-4 4\" />   <path d=\"M2 12h20\" />   <path d=\"m6 8-4 4 4 4\" />","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\" />   <path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\" />   <circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\" />   <rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\" />","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" />   <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","expand":"<path d=\"m15 15 6 6\" />   <path d=\"m15 9 6-6\" />   <path d=\"M21 16v5h-5\" />   <path d=\"M21 8V3h-5\" />   <path d=\"M3 16v5h5\" />   <path d=\"m3 21 6-6\" />   <path d=\"M3 8V3h5\" />   <path d=\"M9 9 3 3\" />","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\" />   <circle cx=\"9\" cy=\"5\" r=\"1\" />   <circle cx=\"9\" cy=\"19\" r=\"1\" />   <circle cx=\"15\" cy=\"12\" r=\"1\" />   <circle cx=\"15\" cy=\"5\" r=\"1\" />   <circle cx=\"15\" cy=\"19\" r=\"1\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" />   <path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" />   <path d=\"m19 12-7 7-7-7\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" />   <circle cx=\"12\" cy=\"12\" r=\"3\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" />   <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />   <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />   <path d=\"m2 2 20 20\" />","book-open":"<path d=\"M12 5v16\" />   <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />"};
- const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
- const $=(q,el=document)=>el.querySelector(q);
- const gallery=[
- ['lake','水面留住了最后一盏灯','镜月湖',7],['front','图书馆正面','南广场',7],['glass','窗里窗外','阶梯幕墙',7],['track','第六道','田径场',7],['gate','穿过东门','东门',7],['college','走廊尽头','七号教学楼',7],['night','入夜以后','校园鸟瞰',7],
- ['dorm-entry','推开门','四人宿舍',32],['dorm-desk','把线头留在手边','学习区',32],['dorm-lights','晚归','玄关',32],['dorm-fold','翻下来的更衣板','卫浴区',32],['dorm-stairs','藏在台阶里','储物步梯',32],['dorm-night','走廊尽头的灯','寝室过道',32]
- ];
+Object.assign(window.JunShow,(function createExhibits(){
+ window.JunShow.ready=true;
+ const {icons,ico,$,gallery,screens,views,films,img,frame,cover,tile}=window.JunShow;
  const stories={
   0:['通知助手','消息整理','把通知里分散的时间、地点和事项拆开，再跟当天的课程排在一起。','桌面课表','后来把最常看的下一节课和近期日程做成桌面小组件。完整周课表留在应用里。'],
   6:['拾片','第一遍筛选','先按画面相似度分组，保留组内所有原片。程序给候选，最后的取舍留给人。','第二遍比较','并排模式可以固定一张，再切换另一张。选片状态单独记录，回到这一组时接着挑。'],
@@ -20,18 +15,6 @@ window.JunShow=(function createExhibits(){
   33:['CampusRun','画出一圈','往地图上依次添加折点，把各段距离加在一起。','换个走法','闭合路线以后再设置圈数和步频，方便比较路线。预演只在应用里进行。'],
   35:['跟读录音','一句一句录','每次只呈现一个小段落。先读一遍，再回放刚才的录音。','留下合适的那一遍','重录之前能先试听，确认后再保存。录音留在本机，展示页只用示例句。']
  };
- const screens={0:['notice.png','待办页的空白状态'],6:['pick.jpg','用校园模型的环拍画面测试并排选片'],8:['plan.jpg','复习首页，考试信息为示例'],10:['quiz.jpg','随练的独立试刷模式'],23:['subtitle.jpg','导入示例字幕后的检查结果'],26:['trace.jpg','演示数据生成的交易关系图'],33:['route.jpg','圣井校区地图与路线预演'],35:['english.jpg','跟读录音页，示例句']};
- const views={7:[['library','图书馆'],['campus','全校鸟瞰']]};
- const films={7:[['campus','章丘入夜','00:48','gate']],32:[['dorm','四人宿舍 · 从白天到熄灯','01:00','dorm-entry']],30:[['lightcone','光锥之外的 14 封未读信','02:56','lightcone']]};
- const img=id=>'assets/pics/'+id+'.webp';
- const frame=(k,i)=>`assets/turn/${k}/${String(i).padStart(2,'0')}.webp`;
- const cover=id=>id===32?img('dorm-entry'):views[id]?frame(views[id][0][0],0):id===30?img('lightcone'):screens[id]?'assets/apps/'+screens[id][0]:'';
- function tile(id){
-  const src=cover(id);
-  if(!src)return '';
-  const portrait=[0,8,33].includes(id),tag=(views[id]||id===32)?ico('box')+'自由漫游':id===30?ico('play')+'02:56':'';
-  return `<div class="real ${portrait?'phone-shot':screens[id]?'ui-shot':''}"><img loading="lazy" decoding="async" src="${src}" alt=""></div>${tag?`<span class="media-tag">${tag}</span>`:''}`;
- }
  function spin(id){
   return `<section class="spin" data-model="${id}" aria-label="模型环视">
   <div class="spin-head"><div class="switches" role="group" aria-label="选择视角">${views[id].map(([model,label],i)=>`<button type="button" data-view="${model}" aria-pressed="${!i}">${label}</button>`).join('')}</div><span class="az">0°</span></div>
@@ -163,21 +146,38 @@ window.JunShow=(function createExhibits(){
   if(ps){ps.destroy();ps=null}
   document.querySelectorAll('.cinema video').forEach(v=>v.pause())
  }
- document.addEventListener('click',e=>{
-  const target=e.target.closest('[data-print],[data-screen]');
+ document.addEventListener('click',async e=>{
+  const target=e.target.closest('[data-print],[data-screen],[data-preview]');
   if(!target)return;
   const screenId=target.dataset.screen;
   let dataSource,index=0;
-  if(screenId){
+  const preview=target.dataset.preview;
+  if(preview){
+    const album=window.JUN_SHELF.albums.find(a=>a.id===Number(preview));
+    index=Number(target.dataset.index);
+    dataSource=album.photos.map(item=>({src:item.src,width:item.w,height:item.h,msrc:item.thumb,alt:item.alt}))
+  }else if(screenId){
     const im=$('img',target);dataSource=[{src:im.src,width:im.naturalWidth||1280,height:im.naturalHeight||800,alt:im.alt}]
   } else{
     const slides=[...(target.closest('.portraits')||document).querySelectorAll('.print')];index=slides.indexOf(target);
     dataSource=slides.map(el=>({src:el.dataset.full||img(el.dataset.print),width:Number(el.dataset.width)||1600,height:Number(el.dataset.height)||900,alt:$('img',el).alt}))
   }
-  if(!window.PhotoSwipe){window.open(dataSource[index].src,'_blank','noopener');return}
-  ps=new window.PhotoSwipe({dataSource,index,bgOpacity:.96,showHideAnimationType:'fade',closeTitle:'关闭',zoomTitle:'放大或缩小',arrowPrevTitle:'上一张',arrowNextTitle:'下一张',errorMsg:'画面暂时打不开',wheelToZoom:true});
-  if(target.closest('.portraits')&&dataSource.length>1)addPlayback(ps);
-  ps.on('destroy',()=>{ps=null});ps.init()
+  if(!window.PhotoSwipe){
+   target.setAttribute('aria-busy','true');
+   try{await window.loadLightbox()}catch{
+    const hint=document.createElement('p');hint.className='retry';hint.textContent='大图加载失败，请再次点击照片重试。';target.after(hint);setTimeout(()=>hint.remove(),3600);return
+   }finally{target.removeAttribute('aria-busy')}
+  }
+  if(ps||!target.isConnected)return;
+  const tiles=screenId?[target]:[...(target.closest('.portraits')||document).querySelectorAll('.print')];
+  if(preview)dataSource[index].element=target;
+  else dataSource.forEach((s,j)=>{s.element=tiles[j];s.msrc=$('img',tiles[j])?.src});
+  const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  ps=new window.PhotoSwipe({dataSource,index,bgOpacity:.96,showHideAnimationType:quiet?'none':'zoom',showAnimationDuration:350,hideAnimationDuration:300,closeTitle:'关闭',zoomTitle:'放大或缩小',arrowPrevTitle:'上一张',arrowNextTitle:'下一张',errorMsg:'大图暂时打不开，请关闭后重试',wheelToZoom:true});
+  const current=ps,release=window.junLayer('photo',()=>current.close());
+  ps.on('close',release);
+  if((preview||target.closest('.portraits'))&&dataSource.length>1)addPlayback(ps);
+  ps.on('destroy',()=>{ps=null;setTimeout(()=>document.dispatchEvent(new Event('jun-photo-closed')),50)});ps.init()
  });
  const body=id=>{
    const a=stories[id];if(!a)return '';
@@ -259,4 +259,4 @@ function wireBall(){
  input.onchange=()=>area.click();$('button',controls).onclick=()=>area.click();
 }
  return {tile,body,lead,init,clear,develop,photos,gallery,icons,ico,active:()=>!!ps};
-})();
+})());

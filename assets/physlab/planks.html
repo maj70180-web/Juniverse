@@ -165,6 +165,22 @@ input[type=range]{position:absolute;left:-8px;bottom:0;width:calc(100% + 16px);h
  #timeline,#timeline.many{height:65px}
  #timeline.many #spots button{font-size:11px;padding:0 5px}
 }
+@media(max-width:735px) and (max-height:644px){
+ #app{min-height:530px}
+ #room{min-height:237px}
+ header{height:46px}
+ .known{padding-block:5px}
+ #stage{margin-top:32px}
+ #status{min-height:58px}
+ .viewbar{top:7px}
+ footer{padding-block:5px}
+ #timeline,#timeline.many{height:59px}
+ #controls{gap:5px}
+}
+@media(max-width:735px) and (max-height:554px){
+ .known{display:none}
+ #app{min-height:460px}
+}
 @media(max-height:730px) and (min-width:736px){
  header{height:55px}
  .known{min-height:40px}
@@ -4091,6 +4107,37 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
+</script>
+<script>
+/* The parent asks for a replay of problem 3. Keep the simulator in control of forces. */
+if(parent!==window){
+ const q=id=>document.getElementById(id);
+ const publish=type=>parent.postMessage({source:'jun-planks',type},'*');
+ let run=0;
+ function pause(){if(run){cancelAnimationFrame(run);run=0;publish('interrupted')}}
+ addEventListener('pointerdown',pause,true);
+ addEventListener('keydown',e=>{pause();if(e.key==='Escape')publish('close')},true);
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data!=='jun-demo')return;
+  if(run)cancelAnimationFrame(run);
+  q('q3').click();q('restart').click();
+  const start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1700;
+  function step(now){
+   const t=duration?Math.min(.8,(now-start)*.8/duration):.8;
+   q('scrub').value=String(t);q('scrub').dispatchEvent(new Event('input'));
+   if(t<.8){run=requestAnimationFrame(step);return}
+   run=0;q('after').click();
+   if(q('A').getAttribute('aria-pressed')!=='true')q('A').click();
+   publish('arrived')
+  }
+  run=requestAnimationFrame(step)
+ });
+ let tries=0;
+ const poll=setInterval(()=>{
+  if(q('scrub').oninput){clearInterval(poll);publish('ready')}
+  else if(++tries>180){clearInterval(poll);publish('failed')}
+ },100)
+}
 </script>
 </body>
 </html>

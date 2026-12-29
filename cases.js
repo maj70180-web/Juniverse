@@ -27,8 +27,9 @@ window.JunCases=(()=>{
  }
  function chart(){
   return `<section class="case-panel quant-case" style="view-transition-name:art-17">
-  <div class="case-heading"><h2>如果不买黄金呢</h2>${tab('months',[[12,'12 个月'],[36,'36 个月']])}</div>
+  <div class="case-heading"><h2>晚一个月开始，结果还一样吗？</h2>${tab('months',[[12,'12 个月'],[36,'36 个月']])}</div>
   <p>我把同一个模型的起点每次往后挪一个月，数一数跑完以后，有多少段时间的净利润大于零。</p>
+  <p class="scenario">改变一个条件，和基准比较</p><div class="experiment-tabs scenarios" role="group" aria-label="研究情景">${tests.map((t,k)=>`<button data-test="${k}" aria-pressed="${k===4}">${t}</button>`).join('')}</div>
   <div class="study-table" role="table" aria-label="股金控波再入，历史回测">
   <div role="row"><span role="columnheader">情景</span><span role="columnheader">盈利窗口</span><span role="columnheader">最大回撤</span></div>
   ${tests.map((label,i)=>`<div role="row"><b role="rowheader">${label}</b><span role="cell"><i aria-hidden="true"></i><strong></strong></span><span role="cell"></span></div>`).join('')}</div>
@@ -37,17 +38,30 @@ window.JunCases=(()=>{
  }
  function wireChart(panel){
   const buttons=panel.querySelectorAll('[data-months]');
+  let period=12,pick=4;
   function show(months){
+   period=months;
+   panel.querySelectorAll('[data-test]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===pick)));
    const [total,rows]=study[months];
    buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.months===months)));
    panel.querySelectorAll('.study-table [role=row]:not(:first-child)').forEach((el,i)=>{
     const [count,dd]=rows[i];
+    el.classList.toggle('compare',i===pick);
     el.querySelector('i').style.setProperty('--value',count/total);
     el.querySelector('strong').textContent=count+' / '+total;
     el.lastElementChild.textContent=dd.toFixed(2)+'%';
    });
-   panel.querySelector('.finding').textContent=`把黄金排除在买入范围之外，${total} 个窗口里盈利的从 ${rows[0][0]} 个降到 ${rows[4][0]} 个。与此同时，最大回撤也从 ${rows[0][1].toFixed(2)}% 降到了 ${rows[4][1].toFixed(2)}%。`;
+   const [profit,loss]=rows[pick],notes=[
+    '起点每次往后移一个月，观察相同长度的区间，避免只看一个起点。',
+    '同一批交易要付更多费用。窗口个数看不出每笔费用对净利润的影响，还得检查回撤。',
+    '信号出现时不能按原时点成交，下一段行情可能已经变了。',
+    '去掉分红，价格以外的这笔收入也被去掉。盈利窗口数相同，也可能有不同的回撤。',
+    '只限制买入黄金，其他信号照常产生。候选资产变少了，收益和波动的来源也会变化。'
+   ];
+   const label=pick?`和基准相比，盈利窗口从 ${rows[0][0]} 个变为 ${profit} 个（共 ${total} 个），最大回撤从 ${rows[0][1].toFixed(2)}% 变为 ${loss.toFixed(2)}%。`:`${total} 个窗口中有 ${profit} 个盈利，最大回撤为 ${loss.toFixed(2)}%。`;
+   panel.querySelector('.finding').textContent=label+notes[pick];
   }
+  panel.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{pick=+b.dataset.test;show(period)});
   buttons.forEach(b=>b.onclick=()=>show(+b.dataset.months));show(12)
  }
  const quant=`<section class="field-notes"><h2>一条曲线背后的几轮试验</h2>
@@ -56,13 +70,18 @@ window.JunCases=(()=>{
  <p>这让我多问了一句，曲线里有多少表现来自择时，又有多少只是赶上了某类资产的行情？光看终点的收益，分不清这两件事。</p>
  <h3>有些表现更好的版本，我也没换上去</h3><p>后来我又试了分批建仓、分散持仓和退出后重新进场。一次实验没过事先定好的标准，我把条件逐个去掉，反倒找到了一个历史表现更好的组合。可那时我已经看过结果了。它留在实验记录里，等新数据再检验。</p>
  <h3>模拟账户如何过一天</h3><p>短趋势、稳趋势和低波趋势分别记账。每天先核对两份行情。遇到价格冲突、交易日缺失，或以前用过的数据被修改，就停下来复核。错过的成交也不会事后补写。这样回头看一笔操作时，还能还原当天知道什么、做了什么。</p>
- <small>项目展示仅使用历史模拟汇总。模拟账户不连接券商，回测结果不代表实际收益，不构成投资建议。</small></section>`;
+ <h3>下一步要验证什么</h3><p>先固定交易规则，再用这轮筛选没见过的新行情检验。还要分开看交易费用、成交延迟和资产范围，避免把几种影响混在一起。</p><small>项目展示仅使用历史模拟汇总。模拟账户不连接券商，回测结果不代表实际收益，不构成投资建议。</small></section>`;
  function lab(bounce){
   return `<section class="case-panel lab-case">
   <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['board','板块模型'],['moon','环月轨道'],['drop','篮球反弹']])}</div>
   <div class="board-example">
-   <p>先试第 3 题。木块以 4 m/s 滑上静止的木板，选「木块受力」，点时间轴上方的「开始共速」。两者刚好一样快，摩擦力也会跟着归零吗？</p>
-   <div class="board-mount"></div>
+   <p>第 3 题，木块以 4 m/s 滑上静止的木板。两者速度相同的那一刻，它们之间还有摩擦力吗？</p>
+   <div class="experiment-tabs prediction"><button data-guess="yes">有摩擦力</button><button data-guess="no">没有摩擦力</button></div>
+   <div class="board-mount"><div class="lab-bar"><span role="status">选择答案或打开实验台</span><button class="expand-lab">全屏实验 ${ico('maximize')}</button></div>
+    <div class="simulation"></div>
+    <div class="comparison" hidden><p role="status"></p><table><thead><tr><th>木块</th><th>共速前</th><th>共速后</th></tr></thead><tbody><tr><th>摩擦力</th><td>16 N · 滑动</td><td>8 N · 静摩擦</td></tr><tr><th>相对滑动</th><td>有</td><td>无</td></tr></tbody></table></div>
+   </div>
+   <button class="reload-lab" hidden>重新加载实验</button>
    <div class="board-link"><span>拖动时间轴，点选木块或木板看受力</span><a href="assets/physlab/planks.html" target="_blank" rel="noopener noreferrer">单独打开实验台 ${ico('maximize')}</a></div>
    <div class="board-results"><p><strong>第 3 题 · 左侧滑入</strong> 0.80 秒时，二者的速度都是 2.40 m/s。切换「变化前」和「变化后」，木块受到的摩擦力从向左 16 N 变为向左 8 N。共速后，正是这 8 N 的静摩擦力让木块跟着木板一起减速。</p>
    <p><strong>第 4 题 · 反向出发</strong> 这次从木板右端开始。先找木块掉头的时刻，再找第一次共速。二者之间隔了整整一秒。地面上量到的路程和木板上划过的距离，到底差在哪儿？</p></div>
@@ -127,17 +146,64 @@ window.JunCases=(()=>{
   slider.oninput=update;play.onclick=()=>run(!playing);
   const buttons=panel.querySelectorAll('[data-sample]');
   const mount=$('.board-mount'),link=$('.board-link a');
+  const slot=$('.simulation'),info=$('.lab-bar span'),toggle=$('.expand-lab'),solution=$('.comparison'),retry=$('.reload-lab');
+  let release=null,y=0,answer='',ready=false,pending=false,timeout=0;
+  function expand(){
+   y=scrollY;document.body.classList.add('lab-open');mount.classList.add('expanded');
+   toggle.textContent='退出全屏';release=window.junLayer('lab',collapse)
+  }
+  function collapse(){
+   if(!release)return;
+   document.body.classList.remove('lab-open');mount.classList.remove('expanded');
+   toggle.textContent='全屏实验';release();release=null;scrollTo(0,y)
+  }
+  toggle.onclick=()=>release?collapse():expand();
+  function runToEvent(){
+   if(!ready||!pending)return;
+   pending=false;info.textContent='观察木块和木板的速度';slot.firstElementChild.contentWindow.postMessage('jun-demo','*')
+  }
+  function fail(){
+   info.textContent='加载较慢，请检查网络或 WebGL 支持';retry.hidden=false;
+   if(release)collapse()
+  }
+  function onmessage(e){
+   if(e.source!==slot.firstElementChild?.contentWindow||e.data?.source!=='jun-planks')return;
+   switch(e.data.type){
+    case 'close':collapse();break;
+    case 'ready':clearTimeout(timeout);ready=true;retry.hidden=true;info.textContent='可自由拖动时间轴';runToEvent();break;
+    case 'failed':fail();break;
+    case 'interrupted':info.textContent='已暂停，可重新选答案再看';break;
+    case 'arrived':
+     solution.hidden=false;info.textContent='第 3 题 · 0.80 秒共速';
+     $('.comparison p').textContent=(answer==='yes'?'猜对了。':'速度相同，摩擦力仍在。')+'切换受力对象和变化前后，对比两侧的力。';
+     break
+   }
+  }
+  addEventListener('message',onmessage);
+  const escape=e=>{if(e.key==='Escape')collapse()};addEventListener('keydown',escape);
+  panel.teardown=()=>{clearTimeout(timeout);removeEventListener('message',onmessage);removeEventListener('keydown',escape);collapse()};
+  function load(){
+   ready=false;clearTimeout(timeout);retry.hidden=true;info.textContent='正在载入板块模型…';
+   const frame=document.createElement('iframe');
+   link.href='assets/physlab/planks.html?v=3'+(document.documentElement.dataset.sky==='day'?'':'&dark');
+   frame.title='PhysLab 板块实验';frame.setAttribute('sandbox','allow-scripts');frame.src=link.href;slot.replaceChildren(frame);
+   timeout=setTimeout(fail,19000)
+  }
+  retry.onclick=load;
+  panel.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{
+   answer=b.dataset.guess;pending=true;solution.hidden=true;
+   panel.querySelectorAll('[data-guess]').forEach(t=>t.ariaPressed=String(t===b));
+   if(!slot.childElementCount)load();
+   if(matchMedia('(max-width:759px)').matches&&!release)expand();
+   else mount.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+   runToEvent()
+  });
   function show(which){
    for(const item of buttons)item.setAttribute('aria-pressed',String(item.dataset.sample===which));
    $('.lunar').hidden=which!=='moon';$('.ball-example').hidden=which!=='drop';$('.board-example').hidden=which!=='board';
    if(which!=='moon')run(false);
-   if(which==='board'&&!mount.firstElementChild){
-    const frame=document.createElement('iframe');
-    link.href='assets/physlab/planks.html'+(document.documentElement.dataset.sky==='day'?'':'?dark');
-    frame.title='PhysLab 板块模型 · 左侧滑入与反向出发';
-    frame.setAttribute('sandbox','allow-scripts');frame.src=link.href;
-    mount.appendChild(frame)
-   }else if(which!=='board')mount.replaceChildren();
+   if(which==='board'){if(!slot.childElementCount)load()}
+   else {clearTimeout(timeout);slot.replaceChildren();pending=false;ready=false;solution.hidden=true}
   }
   for(const b of buttons)b.onclick=()=>show(b.dataset.sample);
   update();show('board');
