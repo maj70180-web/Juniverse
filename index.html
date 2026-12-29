@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JunSpace · Jun 的个人空间</title>
-<meta name="claude:search" content="JunSpace 是一个个人网站，收着作者做过的小软件和开发手记。首屏是一颗带星环的颗粒质感蓝色行星和层叠的山，往下是作品、手记、归档和关于页，可以搜索和切换雾蓝主题。类似个人博客、作品集。">
-<meta name="description" content="Jun 的个人空间：做过的小软件，和做它们时记下的手记。">
+<meta name="claude:search" content="JunSpace 是一个个人网站，收着作者做过的应用、交互实验、校园影像和开发手记。首屏是一颗带星环的颗粒质感蓝色行星和层叠的山，往下是作品、手记、归档和关于页，可以搜索和切换雾蓝主题。类似个人博客、作品集。">
+<meta name="description" content="Jun 的个人空间。收藏我做过的小工具、交互实验、校园短片和开发手记。">
 <meta name="theme-color" content="#0f2256">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23155aff'%3E%3Cpath d='M46 15h27L61 65C54 93 18 93 12 70l16-7c4 11 14 10 17-2l7-29H41Z'/%3E%3Cpath d='M12 59C-1 60 12 44 38 34 22 43 14 51 17 52 29 56 72 34 78 22c3-6-4-5-4-5 22-4 5 15-8 23S30 59 12 59Z'/%3E%3Cpath d='M80 45Q82 59 95 60 82 62 80 75 78 62 65 60 78 59 80 45Z'/%3E%3C/svg%3E">
 <script>try{var s=localStorage.getItem('junspace.sky')||localStorage.getItem('juniverse.sky');if(s==='day')document.documentElement.dataset.sky='day'}catch(e){}</script>
@@ -373,6 +373,50 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
  .shint{display:none}
  .foot{padding-bottom:20px}
 }
+
+/* 作品集 */
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}
+.shelf .copy{padding:18px 2px 0;transition:opacity .6s,transform .55s var(--out)}
+.shelf .plat{margin-bottom:6px}
+.shelf h3{font-size:21px;text-wrap:pretty}
+.shelf .desc{font-size:15px;line-height:1.75;margin-top:7px;text-wrap:pretty}
+.shelf .work:hover .copy{transform:translateY(-2px)}
+.shelf .work:active .copy{transform:translateY(1px)}
+.shelf .work .art:not(.on) + .copy{opacity:0;transform:translateY(9px)}
+
+.cover{color:var(--h)}
+:root[data-sky=day] .cover{color:var(--hd)}
+.art.live .whirl,.feature .art.on .whirl,.art.live .scan{transform-origin:240px 150px}
+.art.live .scan{animation:spinArt 8s linear infinite}
+@keyframes spinArt{to{transform:rotate(360deg)}}
+.detail .art.play{cursor:crosshair;aspect-ratio:16/10;transition:box-shadow .25s,transform .25s}
+.detail .art.play:active{transform:scale(.992)}
+.detail .art.play:focus-visible{box-shadow:inset 0 0 0 3px var(--link)}
+
+@keyframes swirlArt{0%{transform:rotate(-8deg) scale(.94)}50%{transform:rotate(10deg) scale(1.08)}100%{transform:rotate(-8deg) scale(.94)}}
+.art.live .whirl,.feature .art.on .whirl{animation:swirlArt 13s ease-in-out infinite}
+.detail [data-cloud]{transition:transform .29s cubic-bezier(.17,.75,.4,1)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:36px}
+.controls .chips{margin:0}
+.controls select{margin-left:auto;padding:7px 10px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;border-radius:12px;transition:transform .2s,border-color .25s;cursor:pointer}
+.controls select:hover,.chip:hover{transform:translateY(-2px);border-color:var(--mute)}
+.controls select:active,.chip:active{transform:scale(.97)}
+@media(max-width:965px){
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 22px}
+ .controls select{margin-left:0}
+}
+@media(max-width:620px){
+ .shelf{grid-template-columns:minmax(0,1fr);gap:34px}
+ .shelf .copy{padding-top:13px}
+ .controls{margin-bottom:25px}
+ .controls .chips{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+ .chip{padding:0 3px;font-size:13px}
+ .controls select{font-size:13px;padding:5px 7px}
+ .shelf .desc{font-size:14px}
+ .shelf h3{font-size:20px}
+ .chart{height:234px}
+}
+@media(prefers-reduced-motion:reduce){.shelf .work .art:not(.on) + .copy{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
  .art .mv,.art .a-flow,.art svg{transform:none!important;opacity:1!important;stroke-dashoffset:0!important}
@@ -405,7 +449,40 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <dialog id="dlg" aria-label="搜索"></dialog>
 
 <!-- 内容数据：每条依次是 类别、标题、平台或分类、日期、简介、正文、可选链接。可以直接改这里，也可以在本地打开时用“写记录”。 -->
-<script id="data" type="application/json">[["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里发来一大段活动通知，我最想知道两件事。什么时候去？那节课有没有空？\n\n这个 Android 项目把通知提取和课表放到一起。粘贴一段文字，就能把时间、事项和截止日期整理出来。"],["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","这是一个语音对话原型。小程序负责录音，后端把声音转换成文字，交给 DeepSeek 回答，再将回答合成为语音。\n\n目前展示的是设计思路，在线服务尚未开放。"],["作品","桌面课表","Android 小组件","2026-11-26","把下一节课和近期安排放在手机桌面，解锁就能看见。","通知助手里的一个独立组件。桌面空间有限，所以我把时间和接下来的安排放在最显眼的位置，详细周课表留在应用里。"],["手记","一段语音从录音到回答，要经过哪几步？","开发笔记","2026-11-28","","做微信语音助手时，我把一次对话拆成了三步。\n\n第一步，把录音识别成文字。第二步，把问题交给对话模型。第三步，把回答合成为语音，传回小程序播放。\n\n分开看每一步的结果，就容易判断问题出在听错了、答错了，还是播放出了问题。"],["手记","把课表搬到桌面上","设计笔记","2026-11-26","","桌面上的位置只够放几行字。比起一整周的安排，出门前更需要的是下一节课的时间和地点。\n\n所以我给通知助手做了紧凑版小组件，把完整的课程表留给周视图。"]]</script>
+<script id="data" type="application/json">[
+["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里发来一大段活动通知，我最想知道两件事。什么时候去？那节课有没有空？\n\n这个 Android 项目把通知提取和课表放到一起。粘贴一段文字，就能把时间、事项和截止日期整理出来。"],
+["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","这是一个语音对话原型。小程序负责录音，后端把声音转换成文字，交给 DeepSeek 回答，再将回答合成为语音。\n\n目前展示的是设计思路，在线服务尚未开放。"],
+["作品","桌面课表","Android 小组件","2026-11-26","把下一节课和近期安排放在手机桌面，解锁就能看见。","通知助手里的一个独立组件。桌面空间有限，所以我把时间和接下来的安排放在最显眼的位置，详细周课表留在应用里。"],
+["手记","一段语音从录音到回答，要经过哪几步？","开发笔记","2026-11-28","","做微信语音助手时，我把一次对话拆成了三步。\n\n第一步，把录音识别成文字。第二步，把问题交给对话模型。第三步，把回答合成为语音，传回小程序播放。\n\n分开看每一步的结果，就容易判断问题出在听错了、答错了，还是播放出了问题。"],
+["手记","把课表搬到桌面上","设计笔记","2026-11-26","","桌面上的位置只够放几行字。比起一整周的安排，出门前更需要的是下一节课的时间和地点。\n\n所以我给通知助手做了紧凑版小组件，把完整的课程表留给周视图。"],
+["作品","手势粒子","Web · MediaPipe","2026-10-15","抬起手，屏幕上的光点就跟着走。换个手势，粒子又换一种运动方式。","做这个小玩具的时候，我想把鼠标放到一边，试试能不能隔空拨动一团光。\n\n原版用摄像头读出一只手的 21 个关键点。手掌的位置决定粒子往哪儿去，伸出几根手指，会改变它们的运动方式。识别模型和粒子系统都在本机跑。"],
+["作品","拾片 PickFrame","Windows","2026-10-25","一口气拍了十几张，挑哪张？把相似照片摆到一起，两两对比。","拍完一组照片，我最容易卡在几张几乎一样的连拍上。在文件夹里前后翻，刚看到第二张，又忘了第一张的表情。\n\n拾片先把相似的画面放进一组，给出最多三张候选。打开并排模式，留住左边那张，换右边的继续比。最后可以标成保留、留待修图或略过，原片都还在。"],
+["作品","章丘入夜","Blender · 3D 短片","2026-12-06","把校园搬进 Blender，等天色暗下来，看图书馆的灯一层层亮起。","做这段校园漫游时，我把时间放在了日落后。天空还有一点蓝，楼里的灯已经亮了，玻璃幕墙的轮廓也还看得清。\n\n从教学楼到图书馆，镜头沿着三维场景往前走。最后留了 2K 和 1080p 两个版本。"],
+["作品","期末计划","Android","2026-12-26","五门课快要一起考试时，打开手机就能看见下一场考试和今天要做的题。","到了期末，我想知道的是「今天这门课做到第几题」，精确到几点几分的日程反而用不上。\n\n我把五门课拆成每天能勾掉的小段。考试时间直接放在首页，复习进度跟着题目走。更新应用时，之前勾好的进度也要留住。"],
+["作品","WiFi 测速","Windows · Python","2026-12-28","网有点慢，先看看电脑到路由器这一段，再看外网下载。","有时候 WiFi 信号看着很满，文件还是下不动。我把本地网关延迟、直连的上传和下载、代理线路分开测，方便一段一段地排查。\n\n测速时我也会留意单位，宽带标的 Mbps 和下载窗口里的 MB/s，数字看上去差了不少。"],
+["作品","随练","本地 Web","2026-12-22","把不同格式的题库整理到一起，能按章节刷，也能只捡做错的重来。","我的题目有的在 Word 里，有的在 PDF 里，偶尔答案还单独放了一份。导入以后，第一件事是核对题目和答案有没有错位。\n\n我在 reiqr 的 Shiroha Quiz 基础上做了这个本地版。按科目和章节建库，复习时可以挑未做的题、重做错题，或者开一场限时模拟。题库和进度保存在电脑上。","https://github.com/reiqr/shiroha-quiz"],
+["作品","见字如面","Remotion · 短片","2026-12-04","一张寄给同学的校园明信片，翻过秋天的树、傍晚的倒影和夜里的灯。","如果要把一段校园时光塞进信封，会挑哪几个画面？\n\n我给这支片子选了明信片的形式。镜头从秋天走到晚霞，经过图书馆前的倒影，再落到夜里的灯光。用 Remotion 把不同场景排到同一条时间线上。"],
+["作品","PhysLab 物理实验台","Web · 物理仿真","2026-12-12","让物理题里的球真的落下来，看看它碰到地面的那一刻发生了什么。","同样是一条竖直的线，题图上很难看出球正在下落，还是刚弹起来。我想让题目里的动作可以一遍遍回放。\n\n这个原型尝试把题意拆成物体、约束和运动过程。篮球落地、斜面上的物块和卫星绕月都做过测试。由题目生成的场景还要逐个核对，尤其是碰撞前后的状态。"],
+["作品","乡音相伴","微信小程序","2026-12-17","让家里人猜一段乡音，听一张老照片背后的故事。","这是我参与的一个小程序原型，给长辈和子女各留了一个入口。\n\n一边可以猜方言、听老照片里的故事，一边可以帮家里人把常用电器的按键讲清楚。我们把这些小事拆成了可以逐步体验的页面。"],
+["作品","资源雷达","本地 Web","2026-12-24","学生权益、免费额度和工具试用，放到一个能从桌面打开的清单里。","我找工具时常碰上一个问题，看完一长串英文名字，还是不知道它能帮我干什么。\n\n在 ZiChuanLan 的 freebie-radar 基础上，我整理了适合自己用的本地版本。重点看 AI 工具的免费额度和学生权益，再配一两句中文用途说明。能不能领、什么时候截止，还得看各家当时的页面。","https://github.com/ZiChuanLan/freebie-radar"],
+["作品","猫检 AI","Web · 交互演示","2026-12-09","把色卡和猫砂放进同一张照片里，先看看这张照片拍得合不合适。","光线一变，同一块颜色在手机上就可能差很多。这个演示里，我把拍摄这一步单独做了出来。\n\n把参照色卡放到湿砂旁边，页面会用预设样例展示反光、等待过久和正常拍摄的区别。它演示的是家庭观察记录的流程，不提供健康诊断。"],
+["作品","给晚归的人留一盏灯","动画短片","2026-11-21","宿舍楼里还有一扇窗亮着。我想把这一点暖光做成一支动画。","这支小动画从一句很日常的话开始，给晚归的人留一盏灯。\n\n我喜欢这句话里的「留」。同样是一盏灯，知道有人特意留着它，回去的路上就多了一点盼头。"],
+["作品","仓位回放","Web · 模拟研究","2026-12-14","把一条收益曲线拆开，回到每次加仓和清仓前，看当时手里有什么。","同一段历史，如果晚一个月开始，结果还像原来那样吗？我把起投日、每次仓位变化和结果放到一起对照。\n\n这些回放用来观察模拟结果对时间和持仓集中度有多敏感。试验里的参数变动和纸面账户分开记录。"],
+["作品","退市风险观察","Python · 数据分析","2026-11-28","把财务指标和公告里的文字并排看，追踪风险信号最早出现的时间。","做这个研究时，我最先要搞清楚的事是，站在当时那个时间点，能读到哪些材料？\n\n我用沪市主板亏损公司的三季报做分析，把财务字段和文本线索放到同一张表里，再检查信号出现的日期。后面才公开的信息留在后面验证。"],
+["作品","A1 空气","Android · 局域网","2026-11-09","给家里的 A1 空气净化器配了一个手机遥控器。","家里有台装了社区固件的 A1 空气净化器。我想坐在桌边，拿起手机就能控制它。\n\n我按照 IoTCloud 社区固件的本地接口做了一个 Android 客户端。手机和设备连到同一个局域网就能通信，使用范围也留在家里。"],
+["作品","课记","Android","2026-10-25","把课堂照片、签到截图和当周课表对到一起，给周末汇总省几步。","到了周末再整理一周的记录，最费时间的是弄清楚每张图是哪天、哪节课拍的。\n\n课记尝试按上课日期和时间找到对应的课，把课堂照片和签到截图配成一组，留出手工核对的地方，再整理成周报。"],
+["作品","群报数签到助手","Android","2026-10-26","从当周课表取出课程和教学楼，减少每次发起签到时重复填写的内容。","同一门课每周都要填一遍相似的信息。我把课表和发起签到的步骤接在了一起，先挑出本周课程，再由自己确认发起。\n\n这个版本完成了安装包和模拟流程测试，手机上和微信衔接的步骤还需要实机校准。"],
+["作品","个人电子档案","Android","2026-10-14","拍下证书、整理成扫描件，等到填表时能按目录找到它。","证书照片留在相册里，时间久了，找起来就像大海捞针。于是我给常用的材料做了一个手机档案夹。\n\n拍照后整理扫描件，按项目把证明材料放在一起。需要交材料的时候，再从目录里挑出要导出的部分。"],
+["作品","口播字幕整理助手","Web · 剪辑工具","2026-10-14","剪掉片头之后，整条字幕都慢了。给时间轴挪一下位置，再找出互相重叠的句子。","剪辑软件导出 SRT 以后，有的字幕闪得太快，有的两句挤在同一段时间里。逐句拖动特别容易漏。\n\n这个小网页读入已经做好的字幕，可以整段前移或后移，也会标出时间重叠、停留太短和文字过长的地方。检查后再导回剪辑软件。"],
+["作品","拾光 · 电脑助手","Windows · Python","2026-10-14","只记得文档里的一句话，也能从一堆文件夹里把它翻出来。","「最终版」后面还有几个「最终版」，光看文件名很难选。我给自己的电脑做了一个本地搜索页，指定几个文件夹，连同能提取的文档正文一起查。\n\n它还可以看照片大图、给照片打星，再把选中的原图和清单一起导出。"],
+["作品","校园消费分析","Web · 数据可视化","2026-10-14","按月份拆开一份消费记录，看看这个月的钱都花到哪儿了。","给记录分完类以后，有个小细节得想清楚。只看餐饮这一类的时候，本月还剩多少预算，应该怎么算？\n\n我把这两件事分开了。图表跟着筛选条件走，剩余预算始终扣掉整个月的支出。网页里还准备了一组虚构数据，打开就能试。"],
+["作品","链证 TraceLens","Python · Web","2026-10-13","把一行行交易记录连成图，沿着箭头回看一笔资金去了哪里。","单看表格，很难一下发现几条路径在同一个地方汇合。我试着把模拟流水按时间排开，让每个节点都有来路和去向。\n\n在这套实训原型里，可以顺着聚合、分散、中转和闭环路径回到原始记录，逐步核对。图上的标记只提供复查线索。"],
+["作品","综测项目库","SQLite · 离线检索","2026-10-13","把分散在长文档里的综测项目整理成一个可以离线查的小目录。","读综测细则时，我通常带着一个很具体的问题，比如刚参加的活动应该归到哪一类。\n\n我把条目和对应的规则整理成结构化记录，先在本地查目录，再回去对照文件原文。换了学年，也要跟着当年的细则重新核对。"],
+["作品","英语手记","Web · 自测","2026-12-25","读一整段英文，遮住几个词，再试着把它们放回原来的句子。","我想保留前后句的联系，复习的时候能顺着一段话读下去。于是做了两种练习，单词可以四选一，段落就用一条条胶带把词盖住。\n\n先自己回想，再揭开看看。词库里的词和空格一一对应，填回去时保留原来的形式。"],
+["作品","人工智能概论刷题册","离线网页","2026-12-16","同一份题，先做一遍，再切到背诵模式。合上页面，下次还能接着来。","复习的时候，我有时想认真答完再看结果，有时只想快速过一遍知识点。两种节奏放在一页里，来回切换就方便多了。\n\n答题卡能直接跳题，做错的题和收藏的题可以各自回看。进度自动留在这个浏览器里。"],
+["作品","光锥之外的 14 封未读信","Remotion · 科幻短片","2026-12-06","在聊天框里问了句「宇宙里有没有别人」，电脑开始接收来自深空的未读信号。","这支片子的开头，只是一台电脑上的一次普通对话。接着，窗口里出现了对接深空观测阵列的请求，屏幕上的坐标一路延伸到星系之外。\n\n我把聊天窗口、桌面弹窗和深空来信排进同一段动画里。故事绕了那么远，最后想说的还是一件很小的事。趁还来得及，回一回身边人的消息。"],
+["作品","深夜 AI 三部曲","Remotion · 系列短片","2026-12-07","让 AI 帮忙赚钱、问它随机数为什么重复，再让它抢一张便宜机票。三次对话，三个岔子。","这组短片里，故事都从宿舍里的一次提问开始。第一个人想赚一笔钱，第二个开始怀疑自己活在模拟里，第三个只想买张特价机票。\n\n我把剧情藏在聊天记录、任务管理器和订票窗口里。观众跟着屏幕上的变化，一步步发现事情有点不对劲。"]
+]</script>
 
 <script>
 {
@@ -448,7 +525,7 @@ const STAR='<svg class="navstar" viewBox="0 0 30 30" aria-hidden="true"><path d=
 /* ---------- 数据 ---------- */
 const rec=i=>{const r=data[i]||[];return{i,kind:r[0],title:r[1]||'',plat:r[2]||'',date:r[3]||'',desc:r[4]||'',body:r[5]||'',url:r[6]||''}};
 const all=()=>data.map((_,i)=>rec(i));
-const works=()=>all().filter(r=>r.kind==='作品');
+const works=()=>all().filter(r=>r.kind==='作品').sort((a,b)=>b.date.localeCompare(a.date)||a.i-b.i);
 const notes=()=>all().filter(r=>r.kind!=='作品').sort((a,b)=>b.date.localeCompare(a.date));
 const byDate=()=>all().sort((a,b)=>b.date.localeCompare(a.date)||a.i-b.i);
 const REL={'桌面课表':'属于通知助手'};
@@ -487,10 +564,10 @@ const ART={
   ${[0,1,2,3].map(k=>`<rect class="a-app" x="${124+k*60}" y="226" width="46" height="46" rx="13"/>`).join('')}
   <g class="mv a-widget">
    <rect x="118" y="76" width="244" height="130" rx="22" fill="url(#${g})"/>
-   <text class="a-w" x="136" y="102">下一节课</text><text class="a-ws" x="344" y="102" text-anchor="end">11/27 周四</text>
+   <text class="a-w" x="136" y="102">下一节课</text><text class="a-ws" x="344" y="102" text-anchor="end">11/26 周四</text>
    <text class="a-wb" x="136" y="134">高等数学</text>
    <text class="a-ws" x="136" y="156">08:30 · 3-205</text>
-   <rect class="a-pill" x="136" y="170" width="104" height="24" rx="12"/><text class="a-w" x="148" y="186">1 小时 18 分后</text>
+   <rect class="a-pill" x="136" y="170" width="78" height="24" rx="12"/><text class="a-w" x="148" y="186">18 分钟后</text>
   </g>
  </svg>`},
  '微信语音助手':()=>{const bars=(x,y,hs)=>hs.map((h,k)=>`<rect class="a-wave" x="${x+k*9}" y="${y-h/2}" width="4" height="${h}" rx="2" style="animation-delay:${(k*.11).toFixed(2)}s"/>`).join('');return`<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky(37)}
@@ -510,25 +587,206 @@ const genArt=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;const g=
   <g transform="rotate(${tilt} 240 150)"><path d="M122 150 A118 20 0 0 0 358 150" fill="none" stroke="var(--h)" stroke-width="1.6"/></g>
  </svg>`};
 const CAP={'通知助手':'示意图：从群消息里找到时间，放进当天日程，再和课程对照。内容是举例，不是应用截图。','桌面课表':'示意图：桌面小组件的大致布局，课程和时间是举例，不是应用截图。','微信语音助手':'示意图：一次对话分成识别、回答、合成三步。'};
+/* 配图信息与之前的公开链接、编辑器记录格式分开保存 */
+const groupOf={'通知助手':'校园学习','微信语音助手':'创意实验','桌面课表':'校园学习'};
+const category=r=>r.kind==='作品'?(groupOf[r.title]||'日常工具'):'手记';
+const info=[
+["手势粒子","创意实验","particles","","试着移动鼠标、用手指轻点，或聚焦后按方向键。这里用光标模拟手掌，不调用摄像头。"],
+["拾片 PickFrame","日常工具","pick","","并排选片示意。左侧留作参照，右侧可以换另一张。"],
+["章丘入夜","影像创作","campus","","根据短片主题绘制的校园夜景，非影片截图。"],
+["期末计划","校园学习","plan","","复习首页示意。题号和完成状态仅作示例。"],
+["WiFi 测速","日常工具","wifi","","从电脑到网关，再到外网。曲线为示意。"],
+["随练","校园学习","quiz","开源改版","章节练习与错题回看示意。"],
+["见字如面","影像创作","postcard","","明信片构图练习，按短片意象重绘。"],
+["PhysLab 物理实验台","创意实验","bounce","原型","点一下画面，试试从不同高度放开小球。网页演示采用简化的重力与碰撞模型。"],
+["乡音相伴","创意实验","voice","团队原型","方言猜词的界面构想。"],
+["资源雷达","日常工具","radar","开源改版","资源收集与筛选示意。"],
+["猫检 AI","创意实验","cat","原型","色卡与取景框为界面示意。"],
+["给晚归的人留一盏灯","影像创作","light","","以短片标题为灵感绘制的夜窗。"],
+["仓位回放","数据探索","replay","","仅展示回放方式，曲线为虚构示例。"],
+["退市风险观察","数据探索","risk","研究项目","图中为模拟观测点，不对应具体公司。"],
+["A1 空气","日常工具","air","","净化器和风量控制示意。"],
+["课记","校园学习","class","原型","课堂资料按节次归档的流程示意。"],
+["群报数签到助手","校园学习","checkin","测试版","课程选择与发布前确认示意。"],
+["个人电子档案","日常工具","files","","本机归档的文件夹示意。"],
+["口播字幕整理助手","影像创作","srt","原型","两条字幕在时间轴上错开的示意。"],
+["拾光 · 电脑助手","日常工具","finder","","从文档内容定位文件的示意。"],
+["校园消费分析","数据探索","budget","原型","分类支出与月度预算示意，使用虚构数据。"],
+["链证 TraceLens","数据探索","trace","实训原型","用虚构节点画出的路径示例。"],
+["综测项目库","校园学习","index","原型","按目录查找条目的示意。"],
+["英语手记","校园学习","words","","为遮词练习单独编写的示例句。"],
+["人工智能概论刷题册","校园学习","book","","答题卡的状态示意，未引用实际题目。"],
+["光锥之外的 14 封未读信","影像创作","letters","","用轨道和信封重绘的短片意象。"],
+["深夜 AI 三部曲","影像创作","trilogy","短片初剪","三集短片的窗口示意。"]
+];
+Object.assign(HUE,{'手势粒子':['#87eaff','#1663a2'],'拾片 PickFrame':['#ffd18e','#a74a10'],'章丘入夜':['#aecaff','#18469b'],'PhysLab 物理实验台':['#ffab73','#b64617'],'猫检 AI':['#ffbc94','#9c3f22'],'给晚归的人留一盏灯':['#ffd398','#8c470c'],'WiFi 测速':['#6ae0cf','#006865']});
+for(const [name,group,key,tag,caption] of info){
+ groupOf[name]=group;CAP[name]=caption;
+ if(tag)REL[name]=tag;
+ ART[name]=()=>drawCover(key);
+}
+function drawCover(id) {
+ const many=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+ const col='currentColor', ink='var(--ink)', dim='var(--art-line)', panel='var(--art-panel)';
+ const line=(d,c=col,w=2,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const disk=(x,y,r,c=col,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
+ const ring=(x,y,r,w=1,o=.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="currentColor" stroke-width="${w}" opacity="${o}"/>`;
+ const rect=(x,y,w,h,r=8,c=col,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`;
+ const card=(x=78,y=45,w=324,h=210,r=18)=>`<rect class="a-panel" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+ const word=(x,y,t,s=16,c=ink,anchor='start',weight=600)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" style="font:${weight} ${s}px var(--sans)">${t}</text>`;
+ const move=(a,x,y,rotate=0)=>`<g transform="translate(${x} ${y}) rotate(${rotate})">${a}</g>`;
+ const rise=s=>`<g class="mv a-widget">${s}</g>`;
+ const glow=(x,y,r)=>disk(x,y,r*4,col,.07)+disk(x,y,r*2,col,.12)+disk(x,y,r,col)+disk(x,y,r*.48,'#fff');
+ const tick=(x,y)=>move(disk(0,0,11,col,.18)+line('M-5 0l4 4 7-9',col,2.5),x,y);
+ const lines=(x,y,w)=>rect(x,y,w,8,4,ink,.64)+rect(x,y+17,w*.73,6,3,ink,.23);
+ const folders=(x,y,c)=>move(`<path d="M0 7Q0 0 7 0H34L44 10H93Q100 10 100 17V70H0Z" fill="${c}" opacity=".42"/>`+rect(0,19,100,56,6,c,.85),x,y);
+ const mountain=(x,y,k=0)=>move(rect(0,0,145,117,7,'#365ea9')+disk(99-k*28,34,15,'#ffe4b1')+`<path fill="#809ed6" d="M0 86L${39+k*32} 31L145 103V114H0Z"/><path fill="#16346d" d="M0 103L51 72L74 88L${111-k*15} 56L145 83V117H0Z"/>`,x,y);
+ const graph=many(5,i=>line(`M108 ${75+i*37}h264`,dim,1))+many(7,i=>line(`M${109+i*43} 75v148`,dim,1));
+ const frame=(img)=>rect(49,38,382,224,13,'#0a193a')+img+many(22,i=>rect(62+16.5*i,45,9,6,1,'#91abd7',.6)+rect(62+16.5*i,249,9,6,1,'#91abd7',.6));
+ const lit=(x,y,n,m,step=15)=>many(n*m,i=>rect(x+(i%n)*step,y+Math.floor(i/n)*16,step-5,10,1,i%7===3||i%5===1?'#ffda90':'#47679c',.8));
+ let a='';
+ switch(id){
+ case 'particles': {
+   const dust=Array(9).fill(''),rot=-.37;
+   for(let i=0;i<540;i++){
+     const f=(i*.754877666)%1,u=f**.72,t=u*6.8+(i%3)*Math.PI*2/3+Math.sin(i*61.4)*(.25+u*.24),x=188*u*Math.cos(t),y=86*u*Math.sin(t);
+     const X=(240+x*Math.cos(rot)-y*Math.sin(rot)).toFixed(1),Y=(150+x*Math.sin(rot)+y*Math.cos(rot)).toFixed(1);
+     dust[i%9]+=disk(X,Y,(.55+(i%6)*.31*(1-u*.45)).toFixed(1),i%4?col:ink,(1-u*.57).toFixed(2));
+   }
+   a=`<g data-cloud><g class="whirl">${dust.map((s,k)=>`<g data-layer="${k}">${s}</g>`).join("")}</g>${glow(240,150,6)}</g>`;
+   break;
+ }
+ case 'pick':
+   a=move(card(-9,-10,163,152,10)+mountain(0,0)+word(72,135,'A',13,ink,'middle'),66,85,-7)+move(card(-10,-10,165,154,10)+mountain(0,0,1)+word(73,136,'B',13,ink,'middle')+tick(139,115),265,64,7);
+   break;
+ case 'campus':
+   a=frame(rect(58,59,364,182,3,'#234888')+move(`<g transform="scale(.72 .56)">${sky(35,50)}</g>`,68,59)+disk(336,96,22,'#ffdfae')+rect(60,165,360,73,0,'#163464')+lit(68,175,22,3)+rect(150,118,175,120,0,'#101e49')+rect(139,112,198,8,1,'#abbfe1')+lit(163,129,10,6)+rect(213,125,48,96,0,'#4872a9')+lit(218,132,3,5,14)+many(5,i=>rect(197-i*7,216+i*5,78+i*14,4,0,'#6d88b4')));break;
+ case 'letters':
+   a=ring(240,150,103,1.2,.34)+ring(240,150,76,1,.28)+disk(240,150,66,col,.075)+move('<ellipse cx="0" cy="0" rx="193" ry="47" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".68"/>',240,150,-20)+glow(396,83,5)+glow(102,225,4)+move(card(-63,-39,126,78,10)+line('M-59 -35L-8 4Q0 10 8 4L59 -35M-58 33L-18 0M58 33L18 0',col,3)+disk(56,-38,20,col)+word(56,-32,'14',17,'var(--bg)','middle',750),240,150,-9);break;
+ case 'trilogy':
+   a=many(3,i=>move(card(0,0,171,111,10)+many(3,j=>disk(14+j*10,13,2.6,col,.88-j*.23))+line('M0 25h171',dim,1)+word(14,72,'0'+(i+1),28,col)+rect(66,43,88,18,8,col,.3)+rect(52,73,80,18,8,ink,.14),61+92*i,43+51*i));break;
+ case 'light':
+   a=frame(rect(58,59,364,182,4,'#142b54')+many(15,i=>{const x=78+i%5*68,y=72+Math.floor(i/5)*55;return rect(x,y,47,38,2,i===8?'#ffd07c':'#294776')+line(`M${x+23} ${y}v38M${x} ${y+12}h47`,'#142b54',4)})+disk(305,146,54,'#ffe6a9',.08)+disk(305,146,37,'#ffbc5a',.11));break;
+ case 'postcard':
+   a=move(rect(-153,-91,306,182,8,'#ffefcf')+mountain(-142,-80)+line('M14 -68V68','#aa8355',1.2)+word(-139,67,'见 字 如 面',18,'#624b34')+rect(86,-77,48,57,2,'#879fba')+disk(110,-49,15,'#fcdea6')+many(3,i=>line(`M32 ${i*22+4}h94`,'#b9a689',1.5))+word(33,-22,'Jun',21,'#244877'),240,150,-8);break;
+ case 'plan':case 'class':case 'checkin':case 'index':{
+   const [title,...items]=({
+     plan:['今天的复习','英语　词汇自测','经济学　练习 1 — 8','人工智能　错题'],
+     class:['本周记录','课堂照片','签到截图','整理周报'],
+     checkin:['发起签到','选择本周课程','核对教学楼','确认发布'],
+     index:['综测目录','学科竞赛','志愿服务','社会实践']
+   })[id];
+   a=card(96,40,288,220)+word(125,81,title,21)+many(3,i=>rect(116,100+47*i,248,40,10,i===1?col:ink,i===1?.13:.045)+word(160,126+i*47,items[i],15)+((id==='index')?word(129,126+i*47,'0'+(i+1),14,col):i<(id==='plan'?1:2)?tick(138,120+i*47):ring(138,120+i*47,9,2)));
+   if(id==='class')a+=move(card(-2,-3,154,126)+mountain(2,1),305,137,11);
+   else if(id==='checkin')a+=move(`<path fill="currentColor" d="M0 31Q-25 9-25-6A25 25 0 1 1 25-6Q25 9 0 31"/>`+disk(0,-6,8,panel),363,68);
+   else a+=many(2,i=>rect(311+24*i,31,10,26,5,col));
+   break;}
+ case 'wifi':
+   a=many(3,i=>{const r=111-34*i;return line(`M${240-r} ${101+i*25}q${r} ${-r*.78} ${2*r} 0`,i===0?ink:col,12,i===0?.38:.9)})+disk(240,180,10)+line('M72 224h340',dim,1)+line('M74 224h40l9 -8 14 13 14 -16 16 10h33l7 -7 11 6 9-28 14 51 14-26 12 8 9-5 12 2h25l11-7 10 9 12-2h59',col,3);break;
+ case 'quiz':case 'words':case 'book':
+   a=card(87,47,306,206)+word(113,85,id==='words'?'单词回想':id==='quiz'?'章节练习':'答题卡',19)+rect(265,72,99,7,4,ink,.12)+rect(265,72,51,7,4);
+   if(id==='words')a+=word(112,142,'The sky turns blue',21)+rect(259,121,54,27,4,col,.96)+word(113,176,'after the rain.',21)+word(112,223,'sky    /    blue    /    rain',15,col);
+   else a+=many(id==='quiz'?4:18,i=>{const x=111+(id==='quiz'?i%2*130:i%6*44),y=111+(id==='quiz'?Math.floor(i/2)*62:Math.floor(i/6)*42);return rect(x,y,id==='quiz'?119:34,id==='quiz'?49:33,8,i===1?col:ink,i===1?.29:.06)+word(x+(id==='quiz'?22:17),y+(id==='quiz'?31:22),id==='quiz'?'ABCD'[i]:String(i+1),15,i===1?col:ink,'middle')+(id==='quiz'?rect(x+43,y+21,57,7,3,ink,.3):'')});break;
+ case 'bounce':
+   a=graph+line('M78 235H402',ink,3,.45)+`<path class="a-flow" d="M240 71V214"/>`+`<g data-ball transform="translate(240 85)">${disk(0,0,22)}${line('M-22 0H22M0-22V22M-15-16Q-1 0-15 16M15-16Q1 0 15 16',panel,2)}</g>`+word(110,92,'g',20,col)+line('M117 107v62m-7-8 7 8 7-8',col,3);break;
+ case 'voice':
+   a=ring(240,150,104,1,.22)+ring(240,150,79,2,.4)+disk(240,150,60,col,.1)+many(43,i=>{const h=7+Math.abs(Math.sin(i*4.28))*Math.max(0,76-2.3*Math.abs(i-21));return `<rect class="a-wave" style="animation-delay:-${i*73}ms" x="${69+i*8}" y="${150-h/2}" width="5" height="${h}" rx="2.5"/>`});break;
+ case 'radar':
+   a=many(4,i=>ring(240,150,27+27*i,1.5,.44))+line('M117 150h246M240 34v232',col,1,.38)+`<g class="scan"><path d="M240 150L236 42A108 108 0 0 1 336 101Z" fill="currentColor" opacity=".15"/>${line('M240 150L336 101')}</g>`+glow(196,109,5)+glow(249,187,5)+glow(320,134,5);break;
+ case 'cat':
+   a=line('M87 96V55H128M352 55H393V96M393 204V245H352M128 245H87V204',ink,3,.64)+line('M145 122L146 80L181 101Q206 95 231 101L266 80L267 124C286 166 253 198 206 198S126 168 145 122Z',col,4)+disk(179,140,5)+disk(233,140,5)+line('M201 153L206 157L211 153M206 157v4q-9 13-17 2M206 161q9 13 17 2',col,3)+move(card(-8,-8,71,139,6)+many(4,i=>rect(0,32*i,55,26,2,['#ffeece','#f7c18e','#cd8870','#8c5c68'][i])),300,88,7);break;
+ case 'replay':case 'risk':
+   a=card()+graph;
+   if(id==='risk')a+=many(32,i=>disk(110+(i*71%246),216-((i*71%246)*.42)-(i*37%61)+21,i%3+3,i%5?col:ink,.76))+ring(345,81,18,2);
+   else a+=many(17,i=>rect(110+i*15,222-((i*41)%56),9,(i*41)%56,2,col,.34))+line('M110 171L129 159L151 170L183 120L199 128L237 98L258 126L278 111L291 124L336 94L363 83',col,3)+line('M258 78V222',ink,1,.5)+glow(258,126,5);break;
+ case 'air':
+   a=card(159,53,162,200,24)+many(6,i=>rect(180,73+i*6,120,3,1,col,.54))+ring(240,169,36,4)+ring(240,169,26)+disk(240,169,5)+many(3,i=>line(`M${139-i*19} 192q-51-33-3-80q12-13 6-28M${341+i*19} 192q51-33 3-80q-12-13-6-28`,col,2,.73-i*.16));break;
+ case 'files':case 'finder':
+   a=move(card(0,0,166,184,12)+lines(21,25,110)+lines(21,64,121)+lines(21,103,83),137,73,-12)+move(card(0,0,166,177,12)+lines(21,27,105)+lines(21,70,118)+lines(21,111,88),194,40,9);
+   a+=id==='files'?move(folders(0,0,col),257,153):ring(291,158,49,8,1)+line('M327 194l42 42',col,11);break;
+ case 'srt':
+   a=card(52,56,376,188)+many(30,i=>line(`M${66+i*12} 74v${i%5?6:15}`,ink,1,.35))+many(66,i=>{const h=6+Math.abs(Math.cos(i*7)*Math.sin(i*13))*38;return rect(78+i*5,126-h/2,3,h,1,col,.7)})+rect(77,158,146,31,5,col,.24)+rect(229,158,169,31,5,col,.24)+rect(123,195,146,26,5,col,.4)+rect(275,195,119,26,5,col,.4)+line('M196 82v148',ink,2)+disk(196,82,5,ink);break;
+ case 'budget':
+   a=ring(186,148,75,26,.25)+line('M186 73a75 75 0 1 1 -69 104',col,26)+word(186,155,'本月',19,ink,'middle')+many(3,i=>disk(307,110+i*38,6,col,1-i*.3)+rect(324,106+i*38,64-i*10,8,4,ink,.44));break;
+ case 'trace':
+   a=line('M81 149L164 75L246 149L164 224L81 149H398L324 75L246 149L324 224L398 149',col,2,.6)+many(7,i=>{const [x,y]=[[81,149],[164,75],[164,224],[246,149],[324,75],[324,224],[398,149]][i];return disk(x,y,15,panel)+glow(x,y,i===3?14:7)})+line('M196 143l6 6-6 6M282 143l6 6-6 6',col,3);break;
+ }
+ return `<svg class="cover" viewBox="0 0 480 300" aria-hidden="true">${sky(id.length*471,40)}${rise(a)}</svg>`;
+}
+
+function setupPreview(){
+ const box=$('.detail .art'),cloud=box?.querySelector('[data-cloud]'),ball=box?.querySelector('[data-ball]');
+ if(!cloud&&!ball)return;
+ const svg=box.querySelector('svg');
+ box.tabIndex=0;
+ box.classList.add('play');
+ box.setAttribute('role','button');
+ box.setAttribute('aria-label',cloud?'移动光点，方向键移动，回车键居中':'释放小球，点击或按回车重播');
+ box.querySelector('.tag').textContent='可交互';
+ const clip=(n,l,r)=>Math.min(Math.max(n,l),r);
+ let x=240,y=150,raf=0;
+ const layers=cloud?Array.from(cloud.querySelectorAll('[data-layer]')):[];
+ for(const [i,g] of layers.entries()){
+   g.style.transformOrigin='240px 150px';
+   g.style.transition='transform '+(245+i*64)+'ms cubic-bezier(.15,.78,.2,1)';
+ }
+ function aim(a,b){
+   x=clip(a,61,419);y=clip(b,46,254);
+   const u=x-240,v=y-150;
+   layers.forEach((layer,k)=>{
+     const z=(k-4)/4;
+     layer.style.transform=`translate(${u*z*.17}px,${v*z*.17}px) rotate(${(u-v)*z*.085}deg) scale(${1+z*Math.hypot(u,v)/740})`;
+   });
+   const scale=1-.44*Math.min(1,Math.hypot(x-240,y-150)/180);
+   cloud.style.transform=`translate(${x}px, ${y}px) scale(${scale}) translate(-240px,-150px)`;
+ }
+ function drop(a,b){
+   cancelAnimationFrame(raf);
+   const bx=clip(a,101,379);
+   let by=clip(b,28,184),vy=0,then=performance.now();
+   function step(now){
+     if(!box.isConnected)return;
+     const dt=clip((now-then)/1000,0,.033);then=now;
+     vy+=670*dt;by+=vy*dt;
+     if(by>=213){by=213;vy=vy<55?0:-vy*.71}
+     ball.setAttribute('transform',`translate(${bx} ${by})`);
+     if(vy||by<213)raf=requestAnimationFrame(step);
+   }
+   step(then);
+ }
+ const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ if(cloud){
+   box.onpointermove=e=>{const p=at(e);aim(p.x,p.y)};
+   box.onpointerleave=e=>{if(e.pointerType==='mouse')aim(240,150)};
+ }
+ box.onclick=e=>{const p=e.detail?at(e):{x:240,y:70};if(ball)drop(p.x,p.y);else aim(p.x,p.y)};
+ box.onkeydown=e=>{
+   const d={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[e.key];
+   if(d&&cloud){e.preventDefault();aim(x+d[0],y+d[1])}
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(ball)drop(240,70);else aim(240,150)}
+ };
+}
+
 const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${(ART[r.title]||(()=>genArt(r.title)))()}<span class="tag">示意</span></figure>`;
 
 /* ---------- 页面片段 ---------- */
 const head=(title,sub,crumb)=>`<section class="pagehead"><div class="wrap">${crumb||''}<h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div></section>`;
 const platLine=r=>`<p class="plat"><span class="pk">${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span class="rel">${REL[r.title]}</span>`:''}</p>`;
-const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">看看它做什么 ${ic('right')}</span>`:''}</div>`;
+const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">${r.title==='手势粒子'?'动手试试':'看看它做什么'} ${ic('right')}</span>`:''}</div>`;
 const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date)}</time><div><h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p>${esc(excerpt(r))}</p></div><span class="tag">${esc(r.plat)} ${ic('right')}</span></a></li>`;
 
 function pHome(){
  const w=works(),n=notes(),latest=byDate()[0];
- const [f,...rest]=w;
+ const featured=['手势粒子','拾片 PickFrame','章丘入夜'].map(title=>w.find(r=>r.title===title)).filter(Boolean);
+ const [f,...rest]=[...featured,...w.filter(r=>!featured.includes(r))];
  return `<section class="hero"><div class="wrap"><div class="hero-copy">
   <h1>你好，我是<span class="lat">Jun</span></h1>
-  <p class="lead">课余写点代码，做些自己用得上的小工具。这里放着我做过的东西，和做的时候记下的事。</p>
+  <p class="lead">课余写点代码，拍点片子。这里收着我做的小工具，还有一些纯粹觉得好玩的尝试。</p>
   <div class="acts"><a class="btn solid" href="#work">看看我做的东西 ${ic('right')}</a><a class="btn ghost" href="#notes">读手记</a></div>
   ${latest?`<p class="fresh">最近更新 <span class="lat">${dot(latest.date)}</span> · <a href="#p-${latest.i}">${esc(latest.title)}</a></p>`:''}
  </div></div></section>
  <div class="wrap">
-  <section class="sec"><div class="sec-head"><h2>做过的东西</h2><a class="more" href="#work">全部作品 ${ic('right')}</a></div>
+  <section class="sec"><div class="sec-head"><h2>做过的东西</h2><a class="more" href="#work">全部 ${w.length} 件作品 ${ic('right')}</a></div>
    ${f?`<a class="work feature" style="${hs(f)}" href="#p-${f.i}">${art(f)}${workCopy(f)}</a>`:'<p class="empty">还没有作品。</p>'}
    ${rest.length?`<div class="pair">${rest.slice(0,2).map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')}</div>`:''}
   </section>
@@ -538,14 +796,21 @@ function pHome(){
   </section>
  </div>`;
 }
-let filter='全部';
+let filter='全部',platform='';
 function pWork(){
- const w=works(),plats=['全部',...new Set(w.map(r=>r.plat).filter(Boolean))];
- if(!plats.includes(filter))filter='全部';
- const shown=w.filter(r=>filter==='全部'||r.plat===filter);
- return head('作品','我做过的软件和小工具。配图是示意，讲它做的事。')+`<div class="wrap">
-  ${plats.length>2?`<div class="chips" role="group" aria-label="按平台筛选">${plats.map(p=>`<button class="chip" type="button" data-f="${esc(p)}" aria-pressed="${p===filter}">${esc(p)}<span class="n">${p==='全部'?w.length:w.filter(r=>r.plat===p).length}</span></button>`).join('')}</div>`:''}
-  <div class="list">${shown.map(r=>`<a class="work row" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r)}</a>`).join('')||'<p class="empty">这个平台下还没有作品。</p>'}</div></div>`;
+ const w=works(),groups=['全部','校园学习','日常工具','创意实验','影像创作','数据探索'].filter(g=>g==='全部'||w.some(r=>category(r)===g));
+ if(!groups.includes(filter))filter='全部';
+ const group=g=>w.filter(r=>g==='全部'||category(r)===g);
+ const picked=group(filter);
+ const platforms=[...new Set(picked.map(r=>r.plat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+ if(!platforms.includes(platform))platform='';
+ const highlights=['拾片 PickFrame','手势粒子','章丘入夜','期末计划','光锥之外的 14 封未读信','链证 TraceLens'];
+ const rank=r=>highlights.includes(r.title)?highlights.indexOf(r.title):highlights.length;
+ const shown=picked.filter(r=>!platform||r.plat===platform).sort((a,b)=>rank(a)-rank(b));
+ return head('作品','从宿舍里的小工具，到镜头里的校园。配图为示意。')+`<div class="wrap">
+  <div class="controls"><div class="chips" role="group" aria-label="按用途筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${esc(g)}" aria-pressed="${g===filter}">${esc(g)}<span class="n">${group(g).length}</span></button>`).join('')}</div>
+  ${platforms.length>1?`<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>
+  <div class="shelf">${shown.map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')||'<p class="empty">还没有作品。</p>'}</div></div>`;
 }
 function pNotes(){
  const n=notes();
@@ -553,14 +818,14 @@ function pNotes(){
 }
 function pArchive(){
  const list=byDate(),months=[...new Set(list.map(r=>r.date.slice(0,7)))];
- return head('归档','所有记录按时间排开。上面是一张小星图，每颗星是一条记录，作品亮一些。')+`<div class="wrap">
+ return head('归档','每颗星都能点开，亮一些的是作品。日期取自项目记录。')+`<div class="wrap">
   <div class="chart" id="chart" aria-hidden="true"></div>
   ${months.map(m=>`<section class="month"><h2>${esc(m.slice(0,4))} 年 ${Number(m.slice(5))} 月</h2><ol class="arc">${list.filter(r=>r.date.startsWith(m)).map(r=>`<li><a href="#p-${r.i}" data-i="${r.i}"><time datetime="${esc(r.date)}">${esc(r.date.slice(5)).replace('-','.')}</time><span class="kind">${esc(r.kind)}</span><span>${esc(r.title)}</span></a></li>`).join('')}</ol></section>`).join('')||'<p class="empty">还没有记录。</p>'}
  </div>`;
 }
 function pAbout(){
  return head('关于我')+`<div class="wrap about">
-  <div class="prose"><p>我是 Jun，正在读大学。</p><p>群里发来活动通知时，我常常要翻回课表，看看那天有没有课。后来我把这两件事放进同一个应用里，叫它“通知助手”。桌面课表也是从这个应用里长出来的。</p><p>我把这些小软件放在这里，也记下做它们时遇到的问题。</p></div>
+  <div class="prose"><p>我是 Jun，正在读大学。</p><p>群里发来活动通知时，我常常要翻回课表，看看那天有没有课。后来我把这两件事放进同一个应用里，叫它“通知助手”。桌面课表也是从这个应用里长出来的。</p><p>还有些东西纯粹是因为好玩。我试过用手势拨动粒子，也在 Blender 里给校园点过灯。这里收着这些尝试，也放着几篇开发手记。</p></div>
   <aside class="side"><h2>这个网站</h2>
    <p>JunSpace 是一个单独的 HTML 文件，没有框架，也没有后台。顶上的行星、星环和山是用 Canvas 一点点画出来的，每次打开都会重新画一遍。</p>
    <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>西文字体</dt><dd>Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
@@ -579,7 +844,7 @@ function pDetail(i){
  <article class="wrap detail">
   ${isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.title]||(()=>genArt(r.title)))()}<span class="tag">示意</span></figure><figcaption>${esc(CAP[r.title]||'示意图，不是截图。')}</figcaption>`:''}
   <div class="prose">${paras(r.body||r.desc)}</div>
-  ${(/^https?:\/\//i.test(r.url)||local)?`<div class="acts">${/^https?:\/\//i.test(r.url)?`<a class="btn solid" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">访问项目 ${ic('ext')}</a>`:''}${local?`<button class="btn ghost" type="button" data-edit="${r.i}">${ic('pen')} 编辑这条</button>`:''}</div>`:''}
+  ${(/^https?:\/\//i.test(r.url)||local)?`<div class="acts">${/^https?:\/\//i.test(r.url)?`<a class="btn solid" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${REL[r.title]==='开源改版'?'查看上游开源项目':'访问项目'} ${ic('ext')}</a>`:''}${local?`<button class="btn ghost" type="button" data-edit="${r.i}">${ic('pen')} 编辑这条</button>`:''}</div>`:''}
   <nav class="pn" aria-label="上一篇和下一篇">${prev?`<a href="#p-${prev.i}"><small>上一${isWork?'个':'篇'}</small><span>${esc(prev.title)}</span></a>`:'<span></span>'}${next?`<a href="#p-${next.i}"><small>下一${isWork?'个':'篇'}</small><span>${esc(next.title)}</span></a>`:''}</nav>
  </article>`;
 }
@@ -603,7 +868,7 @@ function render(h){
  navs(h);
  const names={home:'',work:'作品',notes:'手记',archive:'归档',about:'关于我'};
  document.title=page==='detail'?rec(+h.slice(2)).title+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
- if(page==='archive')drawChart();
+ chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail')setupPreview();
  watchArt();
  scene.layout(true);
 }
@@ -627,9 +892,16 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-back]');
  if(b&&navCount>0&&from===b.getAttribute('href').slice(1)){e.preventDefault();history.back();return}
  const c=e.target.closest('.chip');
- if(c&&c.dataset.f!==filter){filter=c.dataset.f;const upd=()=>{render(cur);};if(document.startViewTransition&&!reduce.matches){const v=document.startViewTransition(upd);v.ready.catch(()=>{});v.finished.catch(()=>{})}else upd()}
+ if(c&&(c.dataset.f!==filter||platform)){filter=c.dataset.f;platform='';updateShelf()}
  const ed=e.target.closest('[data-edit]');if(ed)openEdit(+ed.dataset.edit);
 });
+function updateShelf(){
+ const upd=()=>{render(cur);const btn=platform?$('#platform'):$('[aria-pressed="true"]');btn?.focus({preventScroll:true})};
+ if(document.startViewTransition&&!reduce.matches){
+   const v=document.startViewTransition(upd);v.ready.catch(()=>{});v.finished.catch(()=>{})
+ }else upd();
+}
+document.addEventListener('change',e=>{if(e.target.id==='platform'){platform=e.target.value;updateShelf()}});
 const topEl=$(".top");
 addEventListener('scroll',()=>topEl.classList.toggle('solid',scrollY>8),{passive:true});
 $('#totop').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
@@ -651,16 +923,16 @@ function drawChart(){
  const list=all().filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date)||a.i-b.i);
  const paint=()=>{
   const W=box.clientWidth,H=box.clientHeight;if(!W||!list.length){box.innerHTML='';return}
-  const t=d=>new Date(d+'T00:00:00').getTime(),lo=t(list[0].date)-864e5,hi=t(list.at(-1).date)+864e5,pad=28;
-  const days0=new Set(list.map(r=>r.date)).size;
-  const X=d=>pad+(t(d)-lo)/(hi-lo||1)*(W-pad*2);
-  const cnt={},seen={};list.forEach(r=>cnt[r.date]=(cnt[r.date]||0)+1);
-  const pts=list.map((r,k)=>{const n=seen[r.date]=(seen[r.date]??-1)+1,c=cnt[r.date];const y=H*.46+(n%2?1:-1)*Math.ceil(n/2)*28+(k%3-1)*6;return{r,x:X(r.date)+(n-(c-1)/2)*Math.min(34,W/(days0*c+2)),y}});
-  const days=[...new Set(list.map(r=>r.date))];
+  // 按记录顺序等距排布，同一天的作品各占一个位置；刻度只标月份。
+  const pad=26,step=(W-2*pad)/Math.max(1,list.length-1);
+  const levels=[.45,.19,.68,.34,.78,.55,.24,.72,.42,.16,.61,.32];
+  const pts=list.map((r,k)=>({r,x:list.length===1?W/2:pad+k*step,y:38+(H-78)*levels[k%levels.length]}));
+  const months=[...new Set(list.map(r=>r.date.slice(0,7)))];
+  const ticks=months.map(m=>{const batch=pts.filter(p=>p.r.date.startsWith(m));return{x:(batch[0].x+batch.at(-1).x)/2,m}}).filter((p,i,a)=>!i||p.x-a[i-1].x>42);
   const star=(x,y,s)=>`M${x} ${y-s}Q${x+s*.15} ${y-s*.15} ${x+s} ${y}Q${x+s*.15} ${y+s*.15} ${x} ${y+s}Q${x-s*.15} ${y+s*.15} ${x-s} ${y}Q${x-s*.15} ${y-s*.15} ${x} ${y-s}Z`;
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="${pad}" x2="${W-pad}" y1="${H-24}" y2="${H-24}"/>${days.map(d=>`<text class="tk" x="${X(d)}" y="${H-6}" text-anchor="middle">${d.slice(5).replace('-','.')}</text><line class="ax" x1="${X(d)}" x2="${X(d)}" y1="${H-28}" y2="${H-20}"/>`).join('')}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="${pad}" x2="${W-pad}" y1="${H-24}" y2="${H-24}"/>${ticks.map(({x,m})=>`<text class="tk" x="${x}" y="${H-6}" text-anchor="middle">${Number(m.slice(5))+'月'}</text><line class="ax" x1="${x}" x2="${x}" y1="${H-28}" y2="${H-20}"/>`).join('')}
    <polyline class="ln" points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}"/>
-   ${pts.map(p=>{const w=p.r.kind==='作品',lx=Math.min(Math.max(p.x,70),W-70);return`<a href="#p-${p.r.i}" data-i="${p.r.i}" tabindex="-1"${w?` style="${hs(p.r)}"`:''}><circle class="h" cx="${p.x}" cy="${p.y}" r="${w?16:11}"/>${w?`<path class="s" d="${star(p.x,p.y,9)}"/>`:`<circle class="s" cx="${p.x}" cy="${p.y}" r="3.6"/>`}<text class="lb" x="${lx}" y="${p.y-(w?20:14)}" text-anchor="middle">${esc(p.r.title)}</text><title>${esc(p.r.title)}</title></a>`}).join('')}</svg>`;
+   ${pts.map(p=>{const w=p.r.kind==='作品',lx=Math.min(Math.max(p.x,90),W-90);return`<a href="#p-${p.r.i}" data-i="${p.r.i}" tabindex="-1"${w?` style="${hs(p.r)}"`:''}><circle class="h" cx="${p.x}" cy="${p.y}" r="${w?Math.min(16,W/32):10}"/>${w?`<path class="s" d="${star(p.x,p.y,W<520?7:9)}"/>`:`<circle class="s" cx="${p.x}" cy="${p.y}" r="3.6"/>`}<text class="lb" x="${lx}" y="${p.y-(w?20:14)}" text-anchor="middle">${esc(p.r.title)}</text><title>${esc(p.r.title)}</title></a>`}).join('')}</svg>`;
  };
  paint();chartRO?.disconnect();chartRO=new ResizeObserver(paint);chartRO.observe(box);
  const hot=(i,on)=>$$(`[data-i="${i}"]`).forEach(el=>el.classList.toggle('hot',on));
@@ -681,7 +953,7 @@ function openSearch(){
  openDlg(`<div class="sbox">${ic('search')}<input id="q" type="search" placeholder="搜索作品和手记" autocomplete="off" aria-label="搜索作品和手记"><button class="x" type="button" aria-label="关闭">${ic('x')}</button></div><ul class="hits" id="hits" role="listbox"></ul><div class="shint"><span>↑ ↓ 选择</span><span>回车 打开</span><span>Esc 关闭</span></div>`,'搜索');
  const q=$('#q'),hits=$('#hits');let sel=0,res=[];
  const mark=(s,w)=>{const t=esc(s);if(!w)return t;const k=s.toLowerCase().indexOf(w.toLowerCase());return k<0?t:esc(s.slice(0,k))+'<mark>'+esc(s.slice(k,k+w.length))+'</mark>'+esc(s.slice(k+w.length))};
- const show=()=>{const w=q.value.trim();res=byDate().filter(r=>!w||[r.title,r.plat,r.desc,r.body,r.kind].join(' ').toLowerCase().includes(w.toLowerCase()));sel=Math.min(sel,Math.max(res.length-1,0));
+ const show=()=>{const w=q.value.trim();res=byDate().filter(r=>!w||[r.title,r.plat,r.desc,r.body,r.kind,category(r),REL[r.title]].join(' ').toLowerCase().includes(w.toLowerCase()));sel=Math.min(sel,Math.max(res.length-1,0));
   hits.innerHTML=res.length?res.map((r,k)=>`<li><a href="#p-${r.i}" role="option" aria-selected="${k===sel}"><span class="kind">${esc(r.kind)}</span><span>${mark(r.title,w)}</span><time>${dot(r.date)}</time></a></li>`).join(''):`<li class="none">没有找到“${esc(w)}”，换个词试试。</li>`};
  q.oninput=()=>{sel=0;show()};
  q.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeDlg()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%Math.max(res.length,1);show();$('[aria-selected=true]',hits)?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&res[sel]){e.preventDefault();closeDlg(true);location.hash='p-'+res[sel].i}};
@@ -939,7 +1211,7 @@ function openEdit(i){
   if(!row[5]&&!row[4]){msg.textContent='正文和简介至少写一个。';$('#f-body').focus();return}
   if(row[6]&&!/^https?:\/\//i.test(row[6])){msg.textContent='链接要以 http:// 或 https:// 开头。';$('#f-url').focus();return}
   if(!row[6])row.length=6;
-  let idx=i;if(i>=0)data[i]=row;else{data.unshift(row);idx=0}
+  let idx=i;if(i>=0)data[i]=row;else{idx=data.push(row)-1}
   if(!persist())msg.textContent='浏览器没能保存，请马上导出网站。';
   closeDlg(true);const h='p-'+idx;if(location.hash.slice(1)===h)render(h);else location.hash=h};
  const del=$('#f-del');if(del)del.onclick=()=>{if(del.dataset.sure){data.splice(i,1);persist();closeDlg(true);location.hash=rec(0).kind==='作品'?'work':'notes';if(location.hash==='#'+cur)render(cur)}else{del.dataset.sure=1;del.lastChild.textContent=' 再点一次确认删除'}};
