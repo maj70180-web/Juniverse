@@ -6,10 +6,10 @@
 <link rel="preload" as="script" href="shelf.js?v=folio2">
 <link rel="preload" as="style" href="exhibition.css">
 <link rel="preload" as="style" href="assets/walk/tour.css?v=room3">
-<link rel="preload" as="style" href="cases.css?v=room3">
+<link rel="preload" as="style" href="cases.css?v=orbit4">
 <link rel="preload" as="style" href="assets/portfolio.css?v=1">
 <link rel="preload" as="style" href="assets/journal.css?v=folio2">
-<link rel="preload" as="style" href="assets/folio.css?v=prints1">
+<link rel="preload" as="style" href="assets/folio.css?v=orbit4">
 <link rel="preload" as="font" type="font/woff2" href="fonts/junspace-display.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <title>JunSpace · Jun 的个人空间</title>
@@ -30,7 +30,12 @@ function currentSky(){
  const period=skyPeriod();
  return skyChoice?.until===period.until&&['day','night'].includes(skyChoice.theme)?skyChoice.theme:period.theme;
 }
+function skyLight(theme){
+ const h=new Date().getHours();
+ return theme==='day'&&h>=6&&h<8?'dawn':theme==='day'&&h>=16&&h<18?'sunset':theme
+}
 function setSky(theme){
+ document.documentElement.dataset.light=skyLight(theme);
  if(theme==='day')document.documentElement.dataset.sky='day';
  else delete document.documentElement.dataset.sky;
  document.querySelector('meta[name="theme-color"]').content=theme==='day'?'#dbe7fa':'#0f2256';
@@ -552,10 +557,10 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 </style>
 <link rel="stylesheet" href="exhibition.css">
 <link rel="stylesheet" href="assets/walk/tour.css?v=room3">
-<link rel="stylesheet" href="cases.css?v=room3">
+<link rel="stylesheet" href="cases.css?v=orbit4">
 <link rel="stylesheet" href="assets/portfolio.css?v=1">
 <link rel="stylesheet" href="assets/journal.css?v=folio2">
-<link rel="stylesheet" href="assets/folio.css?v=prints1">
+<link rel="stylesheet" href="assets/folio.css?v=orbit4">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -575,7 +580,7 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <footer>
  <div class="wrap foot">
   <p>© 2026 JunSpace</p>
-  <nav class="secondary" aria-label="更多内容"><a href="#about">关于我</a><a href="#archive">按月归档</a><a href="#contact">联系</a></nav>
+  <nav class="secondary" aria-label="更多内容"><a href="#about">关于我</a><a href="#archive">时光机</a><a href="#contact">联系</a></nav>
   <div class="local"></div>
   <button id="totop" type="button">回到顶部 <svg class="i" data-i="up"></svg></button>
  </div>
@@ -1019,7 +1024,7 @@ const cardFor=(r,main=false)=>`<a class="work" style="${hs(r)}" href="#p-${r.i}"
 const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date)}</time><div><h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p>${esc(excerpt(r))}</p></div><span class="tag">${esc(r.plat)} ${ic('right')}</span></a></li>`;
 
 const rank=r=>{const pos=layout.order.indexOf(r.i);return pos<0?1e5:pos};
-const curated=w=>[...new Set([w.find(r=>r.i===layout.feature),...w].filter(Boolean))].slice(0,4);
+const curated=w=>[...new Set([w.find(r=>r.i===layout.feature),...w].filter(Boolean))].slice(0,3);
 const photosOn=()=>[7,32].filter(id=>isVisible(id)&&layout.show.includes(id));
 function returnLabel(h){
  if(!h.startsWith('p-'))return subpage[h]||'上页';
@@ -1094,7 +1099,13 @@ function cycleCovers(){
 function photoWall(photos,id){
  return `<section class="portraits" aria-label="${esc(albums[id]?.name||'随记照片')}">${photos.map(({w,h,alt,thumb,src},j)=>`<button class="print ${w>h?'horizontal':''}" type="button" data-width="${w}" data-height="${h}" data-print="image-${j}" data-full="${esc(src)}" aria-label="放大第 ${j+1} 张 · ${esc(alt)}"><span><img style="view-transition-name:photo-${id}-${j+1};aspect-ratio:${w}/${h}" src="${esc(thumb)}" width="${w}" height="${h}" loading="${j<3?'eager':'lazy'}" alt="${esc(alt)}"></span></button>`).join('')}</section>`
 }
-const albumBody=i=>photoWall(albums[i].photos,i);
+function albumBody(i){
+ const wall=photoWall(albums[i].photos,i);
+ if(i===40&&isVisible(100))return wall+`<a class="afterprint" href="#p-100"><span>一张看表情，一张看见整片田。你会留下哪张？</span><b>试试选片 ${ic('right')}</b></a>`;
+ if(i===41&&albums[i].photos.some(m=>m.src.endsWith('/light-3.webp'))&&albums[i].photos.some(m=>m.src.endsWith('/light-1.webp')))
+  return wall+'<p class="afterprint">漫展的亮片帘把光打散，窗边的光却只从一侧进来。把这几张放在一起，可以看看光落在头发上的区别。</p>';
+ return wall
+}
 const cinema={30:['lightcone','光锥之外的 14 封未读信','02:56','lightcone'],7:['campus','章丘入夜','00:48','gate'],32:['dorm','四人宿舍','01:00','dorm-entry']};
 const clips=()=>[30,7,32].filter(i=>shownIds().includes(i));
 function pLens(section='lens'){
@@ -1166,6 +1177,86 @@ function frontPageNotes(rows){
   </span>${first?'':ic('right')}</a></li>`;
  return `<ol class="recent dispatches">${renderRow(lead,true)}${others.map(r=>renderRow(r,false)).join('')}</ol>`
 }
+// The same two entry points draw from one shuffled deck, once per page session.
+let deck=[],lastDraw=-1;
+function showDiscovery(){
+ const pool=byDate().filter(r=>r.kind!=='日志'&&r.kind!=='碎碎念');
+ if(!pool.length)return;
+ function turn(){
+  if(!deck.length){
+   deck=pool.slice();
+   for(let i=deck.length-1;i>0;--i){
+    const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]
+   }
+   if(deck.length>1&&deck.at(-1).i===lastDraw)deck.unshift(deck.pop())
+  }
+  const r=deck.pop();lastDraw=r.i;
+  const photo=albums[r.i]?.photos[0]?.thumb||show.cover(r.i)||notePictures(r)[0];
+  const label=albums[r.i]?'打开相册':r.kind==='作品'?'看看作品':'读这篇';
+  return `<article class="found">${photo?`<img src="${esc(photo)}" alt="">`:''}
+   <div><small>${dot(r.date)}　${esc(r.kind)}</small>
+   <h2>${esc(r.title)}</h2><p>${esc(r.desc||excerpt(r))}</p></div>
+   <a class="btn solid" href="#p-${r.i}">${label} ${ic('right')}</a></article>`
+ }
+ openDlg(`<div class="discovery"><div class="find-bar"><strong>随便逛逛</strong>
+ <button type="button" class="x" aria-label="关闭">${ic('x')}</button></div>
+ <section aria-live="polite">${turn()}</section>
+ <button type="button" class="more" data-turn>${show.ico('rotate-ccw')} 换一条</button></div>`,'随便逛逛');
+ $('[data-turn]',dlg).onclick=()=>{
+  const frame=$('section',dlg);
+  frame.innerHTML=turn()
+ };
+ $('.found a',dlg).focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-surprise]'))showDiscovery()});
+
+// Reading state is local to the browser. Store only a public entry id and scroll fraction.
+const shelfMemory='junspace.reader.2';
+function recall(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(shelfMemory));
+  if(saved&&typeof saved==='object'&&!Array.isArray(saved))return saved
+ }catch{}
+ return {}
+}
+let memo=recall(),resume=null;
+function remember(){
+ if(local)return;
+ try{localStorage.setItem(shelfMemory,JSON.stringify(memo))}catch{}
+}
+function bookmark(h){
+ if(!h?.startsWith('p-')||$('.walk-view[open],.pswp,.lab-open'))return;
+ const id=+h.slice(2);
+ if(!isVisible(id))return;
+ const room=document.documentElement.scrollHeight-innerHeight;
+ const ratio=scrollY/Math.max(room,1);
+ if(ratio>.92||room<220){if(memo.read?.id===id)delete memo.read}
+ else if(scrollY>96)memo.read={id,ratio:Math.min(.92,ratio)};
+ remember()
+}
+const stamp=r=>r.i+'-'+r.date;
+const publicStamps=()=>byDate().map(stamp);
+const freshIds=new Set(!local&&Array.isArray(memo.seen)?byDate().filter(r=>!memo.seen.includes(stamp(r))).map(r=>r.i):[]);
+if(!local){memo.seen=publicStamps();remember()}
+function returnVisit(){
+ const saved=memo.read,valid=saved&&Number.isInteger(saved.id)&&isVisible(saved.id)&&Number.isFinite(saved.ratio);
+ if(!valid&&!freshIds.size)return '';
+ return `<div class="welcome">
+  ${valid?`<a href="#p-${saved.id}" data-resume>接着看　${esc(rec(saved.id).title)} ${ic('right')}</a>`:''}
+  ${freshIds.size?`<button type="button" data-new>上次来过后新增 ${freshIds.size} 条 ${ic('right')}</button>`:''}
+  <button type="button" class="dismiss" aria-label="清除阅读位置和更新提示">${ic('x')}</button></div>`
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.welcome .dismiss')){
+  delete memo.read;freshIds.clear();remember();$('.welcome')?.remove()
+ }
+ if(e.target.closest('[data-resume]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)resume=memo.read;
+ if(e.target.closest('[data-new]')){
+  openDlg(`<div class="discovery"><div class="find-bar"><strong>上次来过之后</strong><button type="button" class="x" aria-label="关闭">${ic('x')}</button></div>
+   ${recentRows(byDate().filter(r=>freshIds.has(r.i)))}</div>`,'新记录')
+ }
+});
+addEventListener('pagehide',()=>bookmark(cur));
 function homepageReading(){
  const feed=notes().filter(r=>!['摄影','日志'].includes(r.kind));
  const lead=feed.find(r=>r.i===layout.lead)||feed[0];
@@ -1177,15 +1268,17 @@ function spotlight(){
  const principal=list.find(r=>r.i===layout.feature)||list[0];
  const others=list.filter(r=>r.i!==principal.i);
  return `<section class="playground">
-  ${sectionHeading('最近做的东西','work','全部作品')}
+  ${sectionHeading('我的创作','work','全部作品')}
   <div class="shelf feature">${cardFor(principal,true)}</div>
   <div class="shelf sideworks">${others.map(cardFor).join('')}</div>
  </section>`
 }
 function pHome(){
  const ids=albumIds().slice(0,2),rows=homepageReading();
+ const moment=written().find(r=>r.kind==='碎碎念'&&r.body&&!rows.some(n=>n.i===r.i));
+ const jot=moment?`<a class="margin-note" href="#p-${moment.i}"><span>${ic('pen')} 碎碎念</span><span>${esc(moment.body)}</span>${ic('right')}</a>`:'';
  const sections={
-  recent:rows.length?`<section class="dispatch-list">${sectionHeading('最近','notes','全部手记')}${frontPageNotes(rows)}</section>`:'',
+  recent:rows.length?`<section class="dispatch-list">${sectionHeading('最近','notes','全部手记')}${returnVisit()}${frontPageNotes(rows)}${jot}</section>`:'',
   photos:ids.length?`<section class="home-lens">${sectionHeading('镜头里','lens','更多影像','<button id="cycle-photos" type="button" aria-label="暂停相册封面"></button>')}
    <div class="albums glimpse">${ids.map(albumCover).join('')}${photosOn().includes(7)?`<a class="lake-frame" href="#photo"><span><img data-poster="assets/pics/lake-sm.webp" width="784" height="441" alt="镜月湖畔的灯光"></span><span class="label">章丘入夜<small>虚拟摄影</small></span></a>`:''}</div>
   </section>`:'',
@@ -1193,10 +1286,13 @@ function pHome(){
  };
  return `<section class="hero"><div class="wrap"><div class="hero-copy">
   <h1>你好，我是<span class="lat">Jun</span></h1>
-  <p class="lead">在读金融，喜欢摄影。<br>有时候为了偷个懒，会花好几天写一个小工具。</p>
-  <div class="acts"><a class="btn solid" href="#now">最近在忙什么 ${ic('right')}</a></div>
- </div></div></section>
- <div class="wrap home-edition">${(layout.modules||['recent','photos','works']).map(k=>sections[k]).join('')}</div>`
+  <p class="lead">大学里读金融，课余拍照、写代码。<br>${photosOn().length===2?'最近把<a class="visit-link" href="#space">学校和宿舍</a>搬进了浏览器。':'这里有我拍的照片，也有课后的随笔。'}</p>
+  <div class="acts"><a class="btn solid" href="#now">最近在忙什么 ${ic('right')}</a>
+   <button type="button" class="sky-play" aria-label="划出流星，转动星环"><span>轻点天空，横拖行星</span></button></div>
+ </div></div>
+ <button class="planet-touch" type="button" title="点一下翻旧记录，横拖可转动星环" aria-label="点行星翻一条旧记录，左右方向键转动星环" aria-haspopup="dialog"></button></section>
+ <div class="wrap home-edition">${(layout.modules||['recent','photos','works']).map(k=>sections[k]).join('')}
+ <div class="wander">${photosOn().includes(7)?`<a href="#space">${show.ico('box')} 校园地图</a>`:''}<button type="button" data-surprise>${show.ico('rotate-ccw')} 随便逛逛</button><a href="#archive">时光机 ${ic('right')}</a></div></div>`
 }
 const momentRow=r=>`<li class="moment"><a href="#p-${r.i}"><time>${dot(r.date)}</time><div>${r.body?paras(r.body):esc(r.title)}</div><span class="tag">碎碎念 ${ic('right')}</span></a>${postMedia(r.i)}</li>`;
 function pNow(){
@@ -1207,7 +1303,7 @@ function pNow(){
  <section>${sectionHeading('最近写下的','archive','按月归档')}${recentRows(byDate().filter(r=>r.kind!=='碎碎念').slice(0,7))}</section></div>`
 }
 const studyExtras=()=>forReading([12,17,10,8,35,18]);
-const noteTabs=[['notes','全部记录'],['life','生活随笔'],['study','学习笔记'],['short','碎碎念'],['logs','开发日志'],['archive','时间归档']];
+const noteTabs=[['notes','全部记录'],['life','生活随笔'],['study','学习笔记'],['short','碎碎念'],['logs','开发日志'],['archive','时光机']];
 function journalRows(view){
  return notes().filter(r=>r.kind!=='摄影'&&({notes:true,life:['随笔','手记'].includes(r.kind),study:r.kind==='学习',short:r.kind==='碎碎念',logs:r.kind==='日志'}[view]))
 }
@@ -1237,35 +1333,76 @@ function pWork(){
  const platforms=[...new Set(picked.map(r=>r.plat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
  if(!platforms.includes(platform))platform='';
  visibleWorks=picked.filter(r=>!platform||r.plat===platform);
- const stars=visibleWorks.filter(r=>[7,32,12,17].includes(r.i)),rest=visibleWorks.filter(r=>!stars.includes(r));
- visibleWorks=[...stars,...rest];
- return head('作品',photosOn().length?sideLink('space','走进三维空间','camera'):'')+`<div class="wrap collection">
+ // Keep the Studio order in every list. The cover choice affects the homepage only.
+ const stars=visibleWorks.slice(0,filter==='全部'&&!platform?4:visibleWorks.length),rest=visibleWorks.slice(stars.length);
+ return head('作品',photosOn().length?sideLink('space',photosOn().includes(7)?'校园地图与三维漫游':'走进三维空间','camera'):'')+`<div class="wrap collection">
   <div class="controls"><div class="chips" role="group" aria-label="按作品类型筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${g}" aria-label="${g==='三维漫游'?'三维空间':g==='全部'?'全部作品':g}" aria-pressed="${g===filter}"><span class="wide-name">${g==='三维漫游'?'三维空间':g==='全部'?'全部作品':g}</span><span class="narrow-name" aria-hidden="true">${shortGroup[g]}</span></button>`).join('')}</div>
   ${platforms.length>1?`<label class="platform-pick${platform?' chosen':''}"><span>${esc(platform||'按平台筛选')}</span>${ic('sliders')}<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}</div>
   ${platform?`<button class="clear-platform" type="button" data-reset-platform>清除筛选 · ${esc(platform)}${ic('x')}</button>`:''}
-  ${stars.length?`<section><h2>代表作品</h2><div class="shelf major">${stars.map(cardFor).join('')}</div></section>`:''}
-  ${rest.length?`<section>${stars.length?'<h2>工具与创作</h2>':''}<div class="shelf">${rest.map(cardFor).join('')}</div></section>`:''}
+  ${stars.length?`<section><h2>${platform?esc(platform):filter==='全部'?'作品一览':filter==='精选作品'?'首页精选':esc(filter)}</h2><div class="shelf major">${stars.map(cardFor).join('')}</div></section>`:''}
+  ${rest.length?`<section>${stars.length?'<h2>更多作品</h2>':''}<div class="shelf">${rest.map(cardFor).join('')}</div></section>`:''}
   <a class="reading-link" href="#logs">更多开发日志 ${ic('right')}</a>
  </div>`
 }
+// Projected from the campus mesh. Up is east, as in the original Blender plan.
+// Stop ids match the six viewpoints in world.js, the labels follow the walking route.
+const campusStops=[
+ [0,351,-372,'东门','gate','从东门看向校内。沿着这条路走，下一站是七号楼。'],
+ [2,22,-376,'七号楼','college','把视角降到走廊的高度，顺着一扇扇窗往前看。'],
+ [3,124,-51,'运动场','track','站在弯道外侧，看看跑道的白线是怎么在远处合到一起的。'],
+ [1,-108,178,'图书馆','front','走近南广场，从台阶下抬头看图书馆的玻璃幕墙。'],
+ [4,-23,471,'镜月湖','lake','从湖岸回望教学楼，留意水面上那一点灯光。'],
+ [5,-134,592,'北门','night','逛到这儿，切换飞行模式，回头看看整座校园。']
+];
+let selectedStop=4;
+function campusPlan(){
+ return `<section class="campus-plan" aria-label="章丘校区漫游地图">
+  <div class="plan-chart">
+   <img width="1422" height="882" src="assets/walk/campus-plan.webp" alt="山财章丘校区三维模型俯视图，左侧是北门，右上方是东门">
+   <svg viewBox="0 0 1225 760" aria-hidden="true"><polyline points="${campusStops.map(([,x,y])=>(675-y)+','+(405-x)).join(' ')}"/></svg>
+   <small>← 北　·　模型俯视图</small>
+   <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+   ${campusStops.map(([id,x,y,title])=>`<button type="button" data-stop="${id}" aria-pressed="${id===selectedStop}" style="left:${(675-y)/12.25}%;top:${(405-x)/7.6}%"><span>${title}</span></button>`).join('')}
+  </div>
+  <div class="viewfinder" aria-live="polite">${stopCard()}</div>
+ </section>`
+}
+function stopCard(){
+ const [id,,,title,img,copy]=campusStops.find(s=>s[0]===selectedStop);
+ const view=show.gallery.find(g=>g[0]===img);
+ return `<figure><button class="stop-photo" data-screen="campus" aria-label="放大${title}的虚拟摄影"><img src="assets/pics/${img}.webp" alt="${esc(view[1])}" width="1600" height="900">${show.ico('zoom-in')}</button>
+ <figcaption><h2>${title}</h2><p>${copy}</p></figcaption></figure>
+ <div class="gate-options"><button class="jump-in" type="button" data-tour="7" data-stop-id="${id}">${show.ico('box')} 从这里出发</button>
+ ${isVisible(105)?`<a href="#p-105">读取景手记 ${ic('right')}</a>`:''}</div>`
+}
+function wirePlan(){
+ const stage=$('.campus-plan');if(!stage)return;
+ for(const b of $$('[data-stop]',stage))b.onclick=()=>{
+  if(+b.dataset.stop===selectedStop)return;
+  selectedStop=+b.dataset.stop;
+  for(const a of $$('[data-stop]',stage))a.ariaPressed=String(a===b);
+  $('.viewfinder',stage).innerHTML=stopCard();
+  $('.jump-in',stage).disabled=!window.JunTour;
+  $('.stop-photo',stage).disabled=!show.ready
+ }
+}
 function pSpace(){
- return head('三维空间','在校园和宿舍里走走',returnTo('work'))+`<div class="wrap places">${photosOn().map(i=>`<section><img src="assets/pics/${i===7?'lake':'dorm-entry'}.webp" alt=""><div><h2>${rec(i).title}</h2><p>${i===7?'从学校东门走到镜月湖':'一间关于大学生活的空间设计'}</p><div class="gate-options"><button data-tour="${i}" data-guide>自动导览</button><button data-tour="${i}">${i===7?'进入校园':'推门进去'} · 自由漫游</button><a href="#photo">虚拟摄影</a><a href="#p-${i}">制作手记 ${ic('right')}</a></div></div></section>`).join('')}</div>`
+ return head('三维空间',photosOn().includes(7)?'点地图选个起点，走进我建的山财章丘校区。':'在宿舍里走走',returnTo('work'))+`<div class="wrap">${photosOn().includes(7)?campusPlan():''}</div><div class="wrap places">${photosOn().map(i=>`<section><img src="assets/pics/${i===7?'lake':'dorm-entry'}.webp" alt=""><div><h2>${rec(i).title}</h2><p>${i===7?'从学校东门走到镜月湖':'一间关于大学生活的空间设计'}</p><div class="gate-options"><button data-tour="${i}" data-guide>自动导览</button><button data-tour="${i}">${i===7?'进入校园':'推门进去'} · 自由漫游</button><a href="#photo">虚拟摄影</a><a href="#p-${i}">制作手记 ${ic('right')}</a></div></div></section>`).join('')}</div>`
 }
 function pArchive(){
  const list=byDate(),months=[...new Set(list.map(r=>r.date.slice(0,7)))];
- return head('按月归档','照片、笔记和作品，各自占着一颗星。',returnTo('notes'))+`<div class="wrap">
- ${sectionTabs(noteTabs,'archive')}${timeline()}
+ return head('时光机','选一个月份，或点一颗星，翻翻那时候的记录。',returnTo('notes'))+`<div class="wrap">
+ ${sectionTabs(noteTabs,'archive')}
+ <nav class="months" aria-label="跳至月份">${months.map(m=>`<button type="button" data-month="${esc(m)}">${dot(m)}</button>`).join('')}</nav>
   <div class="chart" id="chart" aria-hidden="true"></div>
-  ${months.map(m=>`<section class="month"><h2>${esc(m.slice(0,4))} 年 ${Number(m.slice(5))} 月</h2><ol class="arc">${list.filter(r=>r.date.startsWith(m)).map(r=>`<li><a href="#p-${r.id}" data-i="${r.i}"><time datetime="${esc(r.date)}">${albums[r.i]?'相册':esc(r.date.slice(5)).replace('-','.')}</time><span class="kind">${esc(r.kind)}</span><span>${esc(r.title)}</span></a></li>`).join('')}</ol></section>`).join('')||'<p class="empty">还没有记录。</p>'}
+  ${months.map(m=>`<section class="month" data-when="${esc(m)}"><h2 tabindex="-1">${esc(m.slice(0,4))} 年 ${Number(m.slice(5))} 月</h2><ol class="arc">${list.filter(r=>r.date.startsWith(m)).map(r=>`<li><a href="#p-${r.id}" data-i="${r.i}"><time datetime="${esc(r.date)}">${albums[r.i]?'相册':esc(r.date.slice(5)).replace('-','.')}</time><span class="kind">${esc(r.kind)}</span><span>${esc(r.title)}</span></a></li>`).join('')}</ol></section>`).join('')||'<p class="empty">还没有记录。</p>'}
  </div>`;
 }
 function timeline(){
- const steps=[['2026.09',34,'把群聊里的一段话拆成几件待办'],['2026.10',6,'第一次把选片习惯写进桌面软件'],['2026.11',32,'给晚归的人留了一盏脚灯'],['2026.12',7,'记录校园里傍晚亮起来的灯']];
- const seen=new Set(steps.map(([d])=>d));
- for(const r of byDate().reverse()){
-  const d=dot(r.date.slice(0,7));
-  if(d>'2026.12'&&!seen.has(d)){steps.push([d,r.i,'']);seen.add(d)}
- }
+ const picks={'2026.09':[34,'把群聊里的一段话拆成几件待办'],'2026.10':[6,'第一次把选片习惯写进桌面软件'],'2026.11':[32,'给晚归的人留了一盏脚灯'],'2026.12':[7,'记录校园里傍晚亮起来的灯']};
+ const months=new Map();
+ for(const r of byDate())if(r.date)months.set(dot(r.date.slice(0,7)),r.i);
+ const steps=[...months].reverse().map(([m,i])=>[m,...(picks[m]&&isVisible(picks[m][0])?picks[m]:[i,''])]);
  return `<section class="timeline">${steps.filter(([,i])=>isVisible(i)).map(([date,i,line])=>`<div class="step"><time>${date}</time><p>${line} <a href="#p-${i}">${esc(rec(i).title)}</a></p></div>`).join('')}</section>`
 }
 function contact(){
@@ -1312,8 +1449,9 @@ function related(id){
  const ids=relatedIds(id);
  return ids.length?`<section class="relations"><h2>接着看</h2>${recentRows(ids.map(rec))}</section>`:''
 }
-// Only keep the current comparison in this tab's JS memory. Nothing is sent to the site.
-const selectionTrail=[];
+// Invalidate the saved comparison if the album or its order changes.
+const albumKey=(albums[40]?.photos||[]).map(x=>x.src.split('/').pop()).join('|');
+const selectionTrail=(!local&&isVisible(40)&&memo.pick?.key===albumKey&&Array.isArray(memo.pick.path)&&memo.pick.path.length<albums[40]?.photos.length&&memo.pick.path.every(i=>i===0||i===1))?memo.pick.path.slice():[];
 function pickFrame(){
  return `<section class="pair-test"><h2>如果是你，会留下哪一张？</h2>
  <p class="pair-hint" role="status"></p><div class="contest"></div>
@@ -1341,6 +1479,8 @@ function wirePick(){
  }
  function draw(){
   const done=trail.length===last;
+  if(trail.length)memo.pick={key:albumKey,path:trail.slice()};else delete memo.pick;
+  remember();
   buttons.forEach((b,k)=>{
    const winner=done&&trail.at(-1)===k;
    const old=b.querySelector('img'),img=photo(pair[k]);
@@ -1493,7 +1633,7 @@ function render(h){
  const dr=page==='detail'?rec(+h.slice(2)):null;document.body.dataset.pg=dr?(dr.kind==='作品'?'dw':'dn'):page;document.body.dataset.hue=dr&&dr.kind==='作品'?hue(dr)[0]:'';
  $('#app').innerHTML=page==='home'?pHome():['notes','study','life','short','logs'].includes(page)?pNotes(page):['lens','portrait','film','daily'].includes(page)?pLens(page):page==='space'?pSpace():page==='contact'?head('联系','',returnTo('about'))+'<div class="wrap">'+contact()+'</div>':page==='now'?pNow():page==='work'?pWork():page==='photo'?pPhoto():page==='archive'?pArchive():page==='about'?pAbout():page==='detail'?pDetail(+h.slice(2)):pMissing();
  navs(h);
- const names={...subpage,home:'',photo:'虚拟摄影',work:'作品',notes:'手记',logs:'开发日志',archive:'按月归档',about:'关于我'};
+ const names={...subpage,home:'',photo:'虚拟摄影',work:'作品',notes:'手记',logs:'开发日志',archive:'时光机',about:'关于我'};
  document.title=page==='detail'?(isVisible(+h.slice(2))&&rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
  chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail'){setupPreview();wireDetail();show.init(+h.slice(2));JunCases.init(+h.slice(2))}
  if(page==='about'){
@@ -1501,6 +1641,11 @@ function render(h){
   btn.onclick=()=>{const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));panel.inert=!open}
  }
  if(page==='home')cycleCovers();
+ if(page==='space')wirePlan();
+ if(page==='archive')for(const b of $$('[data-month]'))b.onclick=()=>{
+  const part=$$('[data-when]').find(s=>s.dataset.when===b.dataset.month);
+  $('h2',part).focus({preventScroll:true});part.scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+ };
  extensionStatus();
  if(['lens','portrait','daily','film'].includes(page))show.init(-1);
  watchArt();
@@ -1508,7 +1653,7 @@ function render(h){
 }
 function go(h,first){
  transition?.skipTransition();
- const prev=cur;cur=h;
+ const prev=cur;bookmark(prev);cur=h;
  const returning=history.state?.route===h&&visits.has(history.state?.entry);
  if(prev!==null){
   pos[prev]=scrollY;
@@ -1526,7 +1671,10 @@ function go(h,first){
  const saved=visits.get(entry);
  if(h==='work'&&saved){filter=saved.filter;platform=saved.platform}
  const dest=saved?.y??(depth(h)<depth(prev??'')?pos[h]||0:0);
- const swap=()=>{if(cur!==h)return;render(h);scrollTo(0,dest);if(!first)$('#app').focus({preventScroll:true})};
+ const swap=()=>{if(cur!==h)return;render(h);
+  const continued=resume&&h==='p-'+resume.id;
+  scrollTo(0,continued?resume.ratio*(document.documentElement.scrollHeight-innerHeight):dest);
+  resume=null;if(!first)$('#app').focus({preventScroll:true})};
  if(first||reduce.matches){swap();return}
  if(!document.startViewTransition){const a=$('#app');a.classList.remove('fade');swap();void a.offsetWidth;a.classList.add('fade');return}
  root.dataset.dir=depth(h)>depth(prev)?'fwd':depth(h)<depth(prev)?'back':'same';
@@ -1719,7 +1867,7 @@ function syncTheme(){
 let pendingTheme=null;
 function applyTheme(animated=false){
  const target=currentSky();
- if(target===(root.dataset.sky||'night')&&!pendingTheme)return;
+ if(skyLight(target)===root.dataset.light&&!pendingTheme)return;
  const upd=()=>{setSky(currentSky());syncTheme();if(!root.classList.contains('flat-sky')){starTile();paintTiles();scene.rebuild()}};
  if(!animated||!document.startViewTransition||reduce.matches){upd();return}
  const b=themeBtn.getBoundingClientRect();
@@ -1934,13 +2082,98 @@ const scene=(()=>{
   const g=ctx.createLinearGradient(px-s,py-s,px+s,py+s);g.addColorStop(0,pal.crescent[0]);g.addColorStop(1,pal.crescent[1]);ctx.fillStyle=g;
   ctx.beginPath();ctx.arc(px,py,s,0,7);ctx.arc(px+s*.5,py-s*.32,s*.86,0,7,true);ctx.fill('evenodd');ctx.globalAlpha=1;
  }
+ // The orbit is drawn on the same canvas as the planet. Pointer input changes
+ // the orbital phase, inertial velocity and the spring returning the tilt.
+ let pad=null,drag=null,tilt=TILT,phase=0,speed=0,spin=0,hover=false,hot=0,skyHits=[];
+ function light(x,y){
+  const now=performance.now();
+  skyHits=skyHits.filter(h=>now-h.t<1850).slice(-4);
+  skyHits.push({x,y,t:now});
+  if(!reduce.matches){
+   const len=Math.min(W*.36,300),dx=x>W*.52?1:-1;
+   shoot={t:now,d:770,x:x-dx*len,y:y-len*.33,dx,dy:.33,len}
+  }
+  last=-100;kick()
+ }
+ function controls(c){
+  pad=$('.planet-touch');drag=null;hover=false;
+  if(!pad){skyHits=[];speed=spin=hot=0;tilt=TILT;return}
+  const hero=pad.closest('.hero'),top=docRect(hero).top;
+  const radius=Math.max(36,c.r);
+  pad.style.cssText=`left:${c.cx}px;top:${c.cy-top}px;width:${radius*3.96}px;height:${radius*2.08}px`;
+  pad.onpointerenter=()=>{hover=true;kick()};
+  pad.onpointerleave=()=>{hover=false;kick()};
+  pad.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   drag={id:e.pointerId,x:e.clientX,start:e.clientX,t:e.timeStamp,moved:false};
+   speed=0;pad.setPointerCapture(e.pointerId);pad.classList.add('held')
+  };
+  pad.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(!drag.moved&&Math.abs(e.clientX-drag.start)<6)return;
+   drag.moved=true;
+   const dx=(e.clientX-drag.x)/radius,dt=Math.max(12,e.timeStamp-drag.t);
+   phase+=dx*1.86;spin+=dx*.42;
+   speed=Math.max(-7,Math.min(7,dx*1500/dt));tilt=TILT+Math.max(-.15,Math.min(.26,(e.clientX-drag.start)/radius*.15));
+   drag.x=e.clientX;drag.t=e.timeStamp;last=-100;kick()
+  };
+  pad.onlostpointercapture=pad.onpointerup=pad.onpointercancel=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(e.type==='pointercancel'||e.timeStamp-drag.t>100||reduce.matches)speed=0;
+   pad.swiped=drag.moved;drag=null;pad.classList.remove('held');
+   if(reduce.matches)tilt=TILT;
+   last=-100;kick()
+  };
+  pad.onclick=e=>{
+   if(e.detail&&pad.swiped){pad.swiped=false;return}
+   phase+=.65;speed=reduce.matches?0:4;
+   light(c.cx-radius*.72,c.cy-radius*.65);
+   showDiscovery()
+  };
+  pad.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+   e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;
+   phase+=dir*.46;spin+=dir*.14;speed=reduce.matches?0:dir*3;last=-100;kick()
+  };
+  hero.onclick=e=>{
+   if(e.target.closest('a,button,h1,.lead')||window.getSelection()?.toString())return;
+   light(e.clientX,e.clientY+scrollY)
+  };
+  $('.sky-play').onclick=()=>{
+   light(c.cx-c.r*1.49,c.cy+c.r*.13);
+   phase+=.82;speed=reduce.matches?0:6;
+   const prompt=$('.sky-play span');
+   prompt.textContent='点行星，翻旧记录';
+   clearTimeout(prompt.timer);prompt.timer=setTimeout(()=>prompt.textContent='轻点天空，横拖行星',4200)
+  }
+ }
+ function sparks(now){
+  skyHits=skyHits.filter(h=>now-h.t<(reduce.matches?760:1850));
+  ctx.save();ctx.lineCap='round';
+  skyHits.forEach(({x,y,t},i)=>{
+   const q=reduce.matches?.18:Math.max(0,now-t)/1850,a=Math.max(0,1-q),s=1-(1-q)**4;
+   const ink=pal===PAL.day?'38,79,167':pal.halo[0];
+   const before=skyHits[i-1];
+   if(before&&Math.hypot(before.x-x,before.y-y)<W*.58){
+    ctx.strokeStyle=rgba(ink,a*.86);ctx.lineWidth=1.5;ctx.setLineDash([4,5]);
+    ctx.beginPath();ctx.moveTo(before.x,before.y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([])
+   }
+   if(!reduce.matches)for(let j=0;j<12;j++){
+    const r=(j%3?24:42)*s,ang=j*2.4+s*.44;
+    ctx.strokeStyle=rgba(ink,.9*a*a);ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(x,y,r,ang,ang+.23);ctx.stroke()
+   }
+   vgStar(x,y,4+a*6,a,s*1.9);sparkle(x,y,a*11,a)
+  });
+  ctx.restore()
+ }
  const RINGS=[[2.09,.8,.5],[1.99,2,1],[1.94,.8,.85],[1.84,3.6,.26],[1.7,.9,.6]];
  function ring(front,c,a,prog){
   const w=Math.max(.6,Math.min(1.4,c.r/140));
   for(const[f,lw,al]of RINGS){const rx=f*c.r;ctx.beginPath();
    const s=front?0:Math.PI,e=s+Math.PI*Math.min(1,prog*2-(front?1:0));if(e<=s)continue;
    const g=ctx.createLinearGradient(c.cx-rx,c.cy+.4*c.r,c.cx+rx,c.cy-.4*c.r);g.addColorStop(0,rgba(pal.ringW,al*a));g.addColorStop(.45,rgba(pal.ring,al*a));g.addColorStop(1,rgba(pal.ring,al*a*.85));
-   ctx.ellipse(c.cx,c.cy,rx,rx*.17,TILT,s,e);ctx.lineWidth=lw*w;ctx.strokeStyle=g;ctx.stroke()}
+   ctx.ellipse(c.cx,c.cy,rx,rx*.17,tilt,s,e);ctx.lineWidth=lw*w;ctx.strokeStyle=g;ctx.stroke()}
  }
  function moon(px,py,s){if(!(s>0))return;const g=ctx.createRadialGradient(px-s*.5,py-s*.55,0,px,py,s*1.15);g.addColorStop(0,pal.moon[0]);g.addColorStop(.5,pal.moon[1]);g.addColorStop(1,pal.moon[2]);ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,s,0,7);ctx.fill()}
  const SP=[[-1.95,-1.05,.12],[1.5,-.62,.075],[-.55,-1.42,.05],[2.45,.25,.055],[-2.75,.55,.05],[.95,-1.6,.04]];
@@ -1964,6 +2197,13 @@ const scene=(()=>{
   ctx.globalAlpha=e*sa;ctx.drawImage(L.neb,ox(Z.neb),sy*.5+oy(Z.neb),W,H);if(L.paint){const pa=Math.max(0,Math.min(1,(now-pT)/800));ctx.globalAlpha=e*(.3+.7*sa)*(1-(1-pa)**2);ctx.drawImage(L.paint,ox(Z.neb*1.2),sy*.5+oy(Z.neb*1.2),W,H)}
   {const tg=ctx.createLinearGradient(0,0,0,92);tg.addColorStop(0,hexA(pal.sky[0],.55*e));tg.addColorStop(1,hexA(pal.sky[0],0));ctx.fillStyle=tg;ctx.fillRect(0,0,W,92)}  // 导航后面压暗一点
   for(const r of avoid){const cx0=(r.left+r.right)/2,cy0=(r.top+r.bottom)/2,rx0=(r.right-r.left)*.62+40,ry0=(r.bottom-r.top)*.62+30;ctx.save();ctx.translate(cx0,cy0);ctx.scale(1,ry0/rx0);const sg=ctx.createRadialGradient(0,0,0,0,0,rx0);sg.addColorStop(0,hexA(pal.sky[1],.5*e));sg.addColorStop(.6,hexA(pal.sky[1],.3*e));sg.addColorStop(1,hexA(pal.sky[1],0));ctx.fillStyle=sg;ctx.fillRect(-rx0,-rx0,rx0*2,rx0*2);ctx.restore()}ctx.globalAlpha=e*(.4+.6*sa);ctx.drawImage(L.stars,ox(Z.st),sy*.55+oy(Z.st),W,H);ctx.globalAlpha=1;
+  if(root.dataset.light==='sunset'||root.dataset.light==='dawn'){
+   const late=root.dataset.light==='sunset',tint=ctx.createLinearGradient(0,0,0,hz);
+   tint.addColorStop(0,late?'#614ba644':'#b5e7ff73');
+   tint.addColorStop(.54,late?'#de8baf54':'#d4f6ff44');
+   tint.addColorStop(1,late?'#ff9749b5':'#ffdeb785');
+   ctx.fillStyle=tint;ctx.fillRect(0,0,W,hz)
+  }
   // 地平线后面的暖光：整片蓝色里唯一的暖色光源
   const gx=c.cx-c.r*.4*c.mh+ox(Z.glow),gy=hz+sy*.35+oy(Z.glow),grx=W*(.42+.2*c.mh),gry=c.mh*Math.max(grx*.3,MHh*.75)+(1-c.mh)*MHb*1.5;
   ctx.save();ctx.translate(gx,gy);ctx.scale(1,gry/grx);const hg=ctx.createRadialGradient(0,0,0,0,0,grx);
@@ -1976,12 +2216,21 @@ const scene=(()=>{
   const lift=(1-e)*26+(anim?Math.sin(tt*.51)*1.9:0),b0x=c.cx,b0y=c.cy+sy*.3+lift,pc={cx:b0x+ox(Z.pl),cy:b0y+oy(Z.pl),r:c.r*(.95+.05*e)};
   const gl=ctx.createRadialGradient(pc.cx,pc.cy,c.r*.6,pc.cx,pc.cy,c.r*3.2);gl.addColorStop(0,rgba(pal.glow,.28*e));gl.addColorStop(1,rgba(pal.glow,0));ctx.fillStyle=gl;ctx.fillRect(pc.cx-c.r*3.3,pc.cy-c.r*3.3,c.r*6.6,c.r*6.6);
   if(c.r>40)for(const[sx,sy2,s]of SP){const bx=b0x+sx*c.r,by=b0y+sy2*c.r;if(bx>8&&bx<W-8&&by>8&&!hit(bx,by))vgStar(bx+pc.cx-b0x,by+pc.cy-b0y,Math.min(9,s*c.r*.5),e*(anim?.7+.3*Math.sin(tt*1.7+sx*5):.88),rot)}
-  const th=anim?tt*.09+1.2:2.2,mxo=1.94*pc.r*Math.cos(th),myo=.17*1.94*pc.r*Math.sin(th);
-  const mpx=pc.cx+mxo*Math.cos(TILT)-myo*Math.sin(TILT),mpy=pc.cy+mxo*Math.sin(TILT)+myo*Math.cos(TILT),ms=Math.max(2.5,pc.r*.065);
+  const th=(anim?tt*.09+1.2:2.2)+phase,mxo=1.94*pc.r*Math.cos(th),myo=.17*1.94*pc.r*Math.sin(th);
+  const mpx=pc.cx+mxo*Math.cos(tilt)-myo*Math.sin(tilt),mpy=pc.cy+mxo*Math.sin(tilt)+myo*Math.cos(tilt),ms=Math.max(2.5,pc.r*.065)*(1+hot*.44);
   ring(false,pc,e,ip);
   if(Math.sin(th)<0)moon(mpx,mpy,ms);
-  ctx.globalAlpha=e;const s=pc.r/R0*(L.planet.width/2);ctx.save();ctx.translate(pc.cx,pc.cy);ctx.rotate(anim?Math.sin(tt*.03)*.12:0);ctx.drawImage(L.planet,-s,-s,s*2,s*2);ctx.restore();ctx.globalAlpha=1;
+  ctx.globalAlpha=e;const s=pc.r/R0*(L.planet.width/2);ctx.save();ctx.translate(pc.cx,pc.cy);ctx.rotate((anim?Math.sin(tt*.03)*.12:0)+spin);ctx.drawImage(L.planet,-s,-s,s*2,s*2);ctx.restore();ctx.globalAlpha=1;
   ring(true,pc,e,ip);
+  if(hot>.01){
+   ctx.save();ctx.lineCap='round';ctx.lineWidth=1.8;
+   for(let i=0;i<3;i++){
+    const a=phase*.5+(anim?tt*.72:0)+i*2.094;
+    ctx.beginPath();ctx.strokeStyle=rgba(pal.halo[0],hot*.94);
+    ctx.ellipse(pc.cx,pc.cy,pc.r*1.065,pc.r*1.065,0,a,a+.54);ctx.stroke()
+   }
+   ctx.restore()
+  }
   if(Math.sin(th)>=0)moon(mpx,mpy,ms);
   if(c.dm>.02)crescent(pc.cx+1.8*pc.r,Math.max(92,pc.cy-1.13*pc.r),pc.r*.09,c.dm*e,rot);
   // 偶尔划过的流星
@@ -1990,6 +2239,7 @@ const scene=(()=>{
    const sg=ctx.createLinearGradient(hx,hy,hx-shoot.dx*tl,hy-shoot.dy*tl);sg.addColorStop(0,rgba(pal.shoot,.95*a));sg.addColorStop(1,rgba(pal.shoot,0));
    ctx.strokeStyle=sg;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx-shoot.dx*tl,hy-shoot.dy*tl);ctx.stroke();
    const hd=ctx.createRadialGradient(hx,hy,0,hx,hy,7);hd.addColorStop(0,rgba(pal.shoot,.9*a));hd.addColorStop(1,rgba(pal.shoot,0));ctx.fillStyle=hd;ctx.beginPath();ctx.arc(hx,hy,7,0,7);ctx.fill()}}
+  if(skyHits.length)sparks(now);
   ctx.restore();
   const ml=(1-e)*30,PH=[.24,.16,.08,0];
   const layers=(arr,y0,MH,a,k)=>{ctx.globalAlpha=a;for(let j=0;j<4;j++)ctx.drawImage(arr[j],-PADX+ox(Z.mt[j]*k),y0+ml*(1.3-j*.2)+sy*PH[j]*k+oy(Z.mt[j]*k),W+PADX*2,MH)};
@@ -2005,6 +2255,17 @@ const scene=(()=>{
   if(from){const k=Math.max(0,Math.min(1,(now-t0)/650)),e=1-(1-k)**4;for(const key in tgt)cur[key]=(from[key]??tgt[key])+(tgt[key]-(from[key]??tgt[key]))*e;if(k>=1)from=null;busy=true}
   // 临界阻尼弹簧：起步柔和、停下不回弹，和屏幕刷新率无关
   const dt=pt.t?Math.max(0,Math.min(.05,(now-pt.t)/1000)):0;pt.t=now;
+  if(pad){
+   const h=hover||drag?1:0;
+   if(Math.abs(h-hot)>.005){hot=reduce.matches?h:hot+(h-hot)*Math.min(1,dt*10);busy=true}
+   if(!drag&&(Math.abs(speed)>.002||Math.abs(tilt-TILT)+Math.abs(spin)>.0005)){
+    phase+=speed*dt;spin+=speed*dt*.22;speed*=Math.exp(-3.6*dt);
+    const ease=reduce.matches?0:Math.exp(-6*dt);
+    tilt=TILT+(tilt-TILT)*ease;spin*=ease;busy=true
+   }
+   if(skyHits.length)busy=true;
+   pad.style.setProperty('--lift',reduce.matches?'0px':Math.min(scrollY,cur.base)*.3+'px')
+  }
   if(Math.abs(pt.tx-pt.x)+Math.abs(pt.ty-pt.y)+Math.abs(pt.vx)+Math.abs(pt.vy)>.004){
    pt.vx+=((pt.tx-pt.x)*PW*PW-2*PW*pt.vx)*dt;pt.vy+=((pt.ty-pt.y)*PW*PW-2*PW*pt.vy)*dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;busy=true
   }else if(pt.x!==pt.tx||pt.y!==pt.ty){pt.x=pt.tx;pt.y=pt.ty;pt.vx=pt.vy=0;busy=true}
@@ -2057,7 +2318,7 @@ const scene=(()=>{
   el.style.height=H+'px';
   if(T.base+40>H){H=Math.round(T.base+60);el.height=Math.round(H*D);el.style.height=H+'px';L.stars=stars();L.neb=nebula();schedulePaint()}
   if(!cur||!animate||reduce.matches){cur={...T};from=null;last=performance.now();draw(last)}else{from={...cur};tgt=T;t0=performance.now()}
-  kick();placeRS();
+  controls(T);kick();placeRS();
  }
  let rt=0;
  addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===lastW&&Math.abs(innerHeight-lastH)<160&&cur){layout(false);return}lastW=innerWidth;size();build();layout(false)},160)});
@@ -2128,7 +2389,7 @@ document.addEventListener('error',e=>{
 },true);
 document.addEventListener('load',e=>{if(e.target.matches?.('main img'))e.target.classList.add('decoded')},true);
 // A slow or unavailable feature should not make the article or gallery disappear.
-const modules={photos:'showroom.js?v=prints1',demos:'cases.js?v=folio2',walk:'assets/walk/tour.js?v=folio2'};
+const modules={photos:'showroom.js?v=prints1',demos:'cases.js?v=orbit4',walk:'assets/walk/tour.js?v=orbit4'};
 const failures=new Set();
 let waiting=false;
 function extensionStatus(){
@@ -2141,7 +2402,7 @@ function extensionStatus(){
  const needsDemo=[12,17].includes(id);
  const problem=walk&&failures.has('walk')?'三维漫游':needsDemo&&failures.has('demos')?'互动演示':photos&&failures.has('photos')?(cur==='photo'?'虚拟摄影':'影像展示'):'';
  for(const button of $$('main [data-tour]'))button.disabled=!window.JunTour;
- for(const button of $$('main [data-print]'))button.disabled=!show.ready;
+ for(const button of $$('main [data-print],main .stop-photo'))button.disabled=!show.ready;
  const message=waiting?(cur==='photo'?'正在加载虚拟摄影…':isWork?'正在加载互动演示…':cur==='space'&&!window.JunTour?'正在准备三维漫游…':''):'';
  if(!message&&!problem&&!failures.size)return;
  const host=document.createElement('div');host.className='wrap extension-note';

@@ -8,11 +8,11 @@ window.JunTour=(()=>{
   return `<section class="walk-gate">
    <div><h2>${campus?'到山财走一圈':'走进四人宿舍'}</h2>
    <p>${campus?'从东门出发，穿过操场，沿镜月湖散步。可漫游室外区域。':'从门边的共享屏走到生活阳台。切到夜灯，看看晚归时脚下能看清多少。'}</p></div>
-   <div class="trip-choice"><button type="button" data-tour="${i}" data-guide>${ico('play')} 自动导览</button><button type="button" data-tour="${i}">${ico('box')} 自由漫游</button><a href="#photo">虚拟摄影 ${ico('chevron-right')}</a></div>
+   <div class="trip-choice"><button type="button" data-tour="${i}" data-guide>${ico('play')} 自动导览</button><button type="button" data-tour="${i}">${ico('box')} 自由漫游</button>${campus?'<a href="#space">校园地图</a>':''}<a href="#photo">虚拟摄影 ${ico('chevron-right')}</a></div>
     </section>`
  }
  let closeCurrent;
- async function open(id,guided){
+ async function open(id,guided,stop=0){
   if(closeCurrent)return;
   document.querySelector('[data-spin="auto"][aria-label="暂停旋转"]')?.click();
   document.querySelectorAll('video').forEach(v=>v.pause());
@@ -57,9 +57,9 @@ window.JunTour=(()=>{
    const hint=panel.querySelector('.walk-load');
    hint.textContent='准备三维场景…';
    try{
-   const {enter}=await import('./world.js?v=guide3'+(retry?'&retry='+Date.now():''));
+   const {enter}=await import('./world.js?v=stops1'+(retry?'&retry='+Date.now():''));
    if(closed)return;
-   dispose=enter(panel,id);
+   dispose=enter(panel,id,stop);
   }catch(err){
    if(closed)return;
    hint.textContent=location.protocol==='file:'?'请通过 JunSpace 网站或作品管理里的本地预览打开漫游。':'当前无法启动 3D 漫游，请检查浏览器图形加速与网络，或退出后使用高清环视。';
@@ -69,7 +69,7 @@ window.JunTour=(()=>{
   }
   start()
  }
- document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)open(+b.dataset.tour,b.hasAttribute("data-guide"))});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)open(+b.dataset.tour,b.hasAttribute("data-guide"),Number(b.dataset.stopId||0))});
  addEventListener('hashchange',()=>closeCurrent?.(true));
  return {gate,back}
 })();

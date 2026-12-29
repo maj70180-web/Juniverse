@@ -29,16 +29,19 @@ window.JunCases=(()=>{
   return `<section class="case-panel quant-case" style="view-transition-name:art-17">
   <div class="case-heading"><h2>晚一个月开始，结果还一样吗？</h2>${tab('months',[[12,'12 个月'],[36,'36 个月']])}</div>
   <p>我把同一个模型的起点每次往后挪一个月，数一数跑完以后，有多少段时间的净利润大于零。</p>
-  <p class="scenario">改变一个条件，和基准比较</p><div class="experiment-tabs scenarios" role="group" aria-label="研究情景">${tests.map((t,k)=>`<button data-test="${k}" aria-pressed="${k===4}">${t}</button>`).join('')}</div>
+  <p class="scenario">选一个历史情景，再到表格下方切换对照组</p><div class="experiment-tabs scenarios" role="group" aria-label="研究情景">${tests.map((t,k)=>`<button data-test="${k}" aria-pressed="${k===4}">${t}</button>`).join('')}</div>
   <div class="study-table" role="table" aria-label="股金控波再入，历史回测">
   <div role="row"><span role="columnheader">情景</span><span role="columnheader">盈利窗口</span><span role="columnheader">最大回撤</span></div>
   ${tests.map((label,i)=>`<div role="row"><b role="rowheader">${label}</b><span role="cell"><i aria-hidden="true"></i><strong></strong></span><span role="cell"></span></div>`).join('')}</div>
+  <div class="contrast-study"><label>和哪一组比 <select aria-label="对照情景">${tests.map((s,j)=>`<option value="${j}">${s}</option>`).join('')}</select></label><div class="delta" aria-live="polite"></div></div>
   <p class="finding" aria-live="polite"></p>
   <small>股金控波再入 · 2019.01.02 — 2026.11.30<br>禁买黄金只限制买入，信号生成方式保持不变。相邻窗口共享大部分行情，这个比例不能当成未来盈利的概率。</small></section>`
  }
  function wireChart(panel){
   const buttons=panel.querySelectorAll('[data-months]');
   let period=12,pick=4;
+  const reference=panel.querySelector('.contrast-study select');
+  reference.onchange=()=>show(period);
   function show(months){
    period=months;
    panel.querySelectorAll('[data-test]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===pick)));
@@ -58,8 +61,12 @@ window.JunCases=(()=>{
     '去掉分红，价格以外的这笔收入也被去掉。盈利窗口数相同，也可能有不同的回撤。',
     '只限制买入黄金，其他信号照常产生。候选资产变少了，收益和波动的来源也会变化。'
    ];
-   const label=pick?`和基准相比，盈利窗口从 ${rows[0][0]} 个变为 ${profit} 个（共 ${total} 个），最大回撤从 ${rows[0][1].toFixed(2)}% 变为 ${loss.toFixed(2)}%。`:`${total} 个窗口中有 ${profit} 个盈利，最大回撤为 ${loss.toFixed(2)}%。`;
-   panel.querySelector('.finding').textContent=label+notes[pick];
+   const baseline=Number(reference.value),[refCount,refLoss]=rows[baseline];
+   const diff=(v,d)=>Math.abs(v)<.0001?'持平':(v>0?'+':'−')+Math.abs(v).toFixed(d);
+   const delta=panel.querySelector('.delta');
+   delta.innerHTML=`<div>盈利窗口比例<strong>${(profit/total*100).toFixed(1)}%</strong><small>${diff((profit-refCount)/total*100,2)}${profit===refCount?'':' 个百分点'}</small></div>
+    <div>最大回撤<strong>${loss.toFixed(2)}%</strong><small>${diff(loss-refLoss,2)}${loss===refLoss?'':' 个百分点'}</small></div>`;
+   panel.querySelector('.finding').textContent=(pick===baseline?'当前两组相同。':(profit===refCount?tests[pick]+'和'+tests[baseline]+'的盈利窗口数相同。':tests[pick]+'比'+tests[baseline]+(profit>refCount?'多':'少')+Math.abs(profit-refCount)+' 个盈利窗口。'))+notes[pick];
   }
   panel.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{pick=+b.dataset.test;show(period)});
   buttons.forEach(b=>b.onclick=()=>show(+b.dataset.months));show(12)
@@ -71,9 +78,85 @@ window.JunCases=(()=>{
  <h3>有些表现更好的版本，我也没换上去</h3><p>后来我又试了分批建仓、分散持仓和退出后重新进场。一次实验没过事先定好的标准，我把条件逐个去掉，反倒找到了一个历史表现更好的组合。可那时我已经看过结果了。它留在实验记录里，等新数据再检验。</p>
  <h3>模拟账户如何过一天</h3><p>短趋势、稳趋势和低波趋势分别记账。每天先核对两份行情。遇到价格冲突、交易日缺失，或以前用过的数据被修改，就停下来复核。错过的成交也不会事后补写。这样回头看一笔操作时，还能还原当天知道什么、做了什么。</p>
  <h3>下一步要验证什么</h3><p>先固定交易规则，再用这轮筛选没见过的新行情检验。还要分开看交易费用、成交延迟和资产范围，避免把几种影响混在一起。</p><small>项目展示仅使用历史模拟汇总。模拟账户不连接券商，回测结果不代表实际收益，不构成投资建议。</small></section>`;
+ // Independent variation on a smooth floor. The original problems keep their own constants.
+ function freeLab(){
+  const params=[['mass','木块质量',1,6,.5,2,'kg'],['board','木板质量',1,10,.5,4,'kg'],['mu','动摩擦因数',.05,.6,.05,.2,''],['speed','初速度',1,8,.5,4,'m/s']];
+  return `<div class="free-lab" hidden>
+    <p>木块会先和木板同速，还是先滑到右端？改变质量、摩擦和速度，再拖动木块看过程。</p>
+    <div class="desk">
+     <svg viewBox="0 0 500 152" aria-label="向右滑动的木块和木板，水平箭头表示摩擦力">
+      <defs><pattern id="measure" patternUnits="userSpaceOnUse" width="20" height="10"><path d="M0 0v6" stroke="#b4cffc" stroke-width="1.5"/></pattern></defs>
+      <path d="M12 120H488" stroke="#a5c3f2"/><path fill="url(#measure)" d="M12 120H488v10H12z"/>
+      <g data-body="board"><rect y="91" width="260" height="28" rx="5" fill="#6599f7"/><path class="push" fill="#fff6d1" d="M-2 103h29v-5l10 7-10 7v-5H-2z"/></g>
+      <g data-body="block"><rect x="-19" y="53" width="38" height="38" rx="5" fill="#ffce74"/><path class="push" fill="#fff6d1" d="M-16 70h-30v-5l-10 7 10 7v-5h30z"/></g>
+     </svg>
+     <div class="speeds"></div>
+    </div>
+    <div class="scrub"><button type="button" class="run-block">播放</button>
+     <input type="range" min="0" max="1000" value="0" aria-label="实验时间"><output></output></div>
+    <div class="vary">${params.map(([id,name,min,max,step,start,unit])=>`<label><span>${name} <output></output></span><input type="range" data-var="${id}" min="${min}" max="${max}" step="${step}" value="${start}" data-unit="${unit}"></label>`).join('')}</div>
+    <div class="free-result"><p aria-live="polite"></p><button type="button" class="reset-block">重置</button></div>
+    <small>独立变式 · 光滑地面，木板长 4 m，木块视为质点，从左端滑入。取 g = 10 m/s²。图中仅标水平摩擦力，滑到右端即停止推演。</small>
+   </div>`
+ }
+ function wireFree(box){
+  const find=s=>box.querySelector(s),vars=[...box.querySelectorAll('[data-var]')];
+  const svg=find('svg'),clock=find('.scrub input'),play=find('.run-block'),board=find('[data-body=board]'),block=find('[data-body=block]');
+  let raf=0,last=0,duration=0,frac=0,compute,drag;
+  function stop(){cancelAnimationFrame(raf);raf=last=0;play.textContent=frac>=1?'重播':'播放'}
+  function set(f){
+   frac=Math.max(0,Math.min(1,f));clock.value=Math.round(frac*1000);compute(frac*duration);
+   if(!raf)play.textContent=frac>=1?'重播':'播放'
+  }
+  function reset(){
+   stop();
+   const [m,M,mu,v]=vars.map(v=>{
+    v.parentElement.querySelector('output').textContent=(v.dataset.var==='mu'?(+v.value).toFixed(2):v.value)+' '+v.dataset.unit;
+    return +v.value
+   });
+   const a=mu*10,b=a*m/M,rel=a+b,sync=v/rel,slip=v*sync/2;
+   const falls=slip>4+1e-8,hit=falls?8/(v+Math.sqrt(v*v-8*rel)):sync;
+   duration=hit*(falls?1:1.3);
+   const travel=t=>b*Math.min(t,sync)**2/2+Math.max(0,t-sync)*b*sync;
+   const scale=395/(travel(duration)+4);
+   board.querySelector('rect').setAttribute('width',4*scale);
+   board.querySelector('path').setAttribute('transform','translate('+2*scale+' 0)');
+   find('.free-result p').textContent=falls?
+    hit.toFixed(2)+' 秒到达右端，木块仍比木板快 '+(v-rel*hit).toFixed(2)+' m/s。':
+    sync.toFixed(2)+' 秒后同速，木块在板上滑过 '+slip.toFixed(2)+' m，之后一起做匀速运动。';
+   compute=t=>{
+    const u=Math.min(sync,t),s=v*u-rel*u*u/2,pos=69+travel(t)*scale;
+    const force=t>=sync?0:m*a;
+    block.setAttribute('transform','translate('+(pos+s*scale)+' 0)');
+    board.setAttribute('transform','translate('+pos+' 0)');
+    for(const arrow of box.querySelectorAll('.push'))arrow.style.opacity=force?'1':'0';
+    find('.speeds').textContent='木块 '+(v-a*u).toFixed(2)+' m/s　木板 '+(b*u).toFixed(2)+' m/s　摩擦力 '+Number(force.toFixed(2))+' N';
+    find('.scrub output').textContent=t.toFixed(2)+' s';
+    clock.setAttribute('aria-valuetext',t.toFixed(2)+' 秒')
+   };
+   set(0)
+  }
+  function frame(t){
+   if(!box.isConnected||box.hidden||document.hidden){stop();return}
+   if(last)set(frac+Math.min(65,t-last)/Math.max(1600,duration*1000));
+   if(frac>=1){stop();return}
+   last=t;raf=requestAnimationFrame(frame)
+  }
+  for(const input of vars)input.oninput=reset;
+  clock.oninput=()=>{stop();set(clock.value/1000)};
+  play.onclick=()=>{if(raf){stop();return}if(frac>=1)set(0);play.textContent='暂停';raf=requestAnimationFrame(frame)};
+  find('.reset-block').onclick=()=>{for(const el of vars)el.value=el.defaultValue;reset()};
+  svg.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return;stop();drag={x:e.clientX,frac,id:e.pointerId};
+   svg.setPointerCapture(e.pointerId)
+  };
+  svg.onpointermove=e=>{if(e.pointerId===drag?.id)set(drag.frac+(e.clientX-drag.x)/(.65*svg.getBoundingClientRect().width))};
+  svg.onlostpointercapture=()=>{drag=null};
+  reset();return stop
+ }
  function lab(bounce){
   return `<section class="case-panel lab-case">
-  <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['board','板块模型'],['moon','环月轨道'],['drop','篮球反弹']])}</div>
+  <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['board','板块模型'],['free','自由实验'],['moon','环月轨道'],['drop','篮球反弹']])}</div>
   <div class="board-example">
    <p>第 3 题，木块以 4 m/s 滑上静止的木板。两者速度相同的那一刻，它们之间还有摩擦力吗？</p>
    <div class="experiment-tabs prediction"><button data-guess="yes">有摩擦力</button><button data-guess="no">没有摩擦力</button></div>
@@ -87,6 +170,7 @@ window.JunCases=(()=>{
    <p><strong>第 4 题 · 反向出发</strong> 这次从木板右端开始。先找木块掉头的时刻，再找第一次共速。二者之间隔了整整一秒。地面上量到的路程和木板上划过的距离，到底差在哪儿？</p></div>
    <small>实验以地面为参考系，取 g = 10 m/s²。木板长度按示意绘制，最大静摩擦力按滑动摩擦力大小处理。三维实验需要浏览器支持 WebGL 2。</small>
   </div>
+  ${freeLab()}
   <div class="lunar" hidden><p>近月点和远月点，卫星在哪边飞得更快？沿轨道每隔相同时间做一个标记，看看哪些点离得更远。</p>
   <svg viewBox="0 0 620 396" class="orbit-diagram" role="img" aria-label="月球在椭圆焦点，白点是等时间间隔的卫星位置">
    <defs><radialGradient id="moon-lit" cx=".26" cy=".29" r=".8"><stop stop-color="#eef6ff"/><stop offset=".64" stop-color="#8eaacc"/><stop offset="1" stop-color="#3c557e"/></radialGradient>
@@ -181,7 +265,8 @@ window.JunCases=(()=>{
   }
   addEventListener('message',onmessage);
   const escape=e=>{if(e.key==='Escape')collapse()};addEventListener('keydown',escape);
-  panel.teardown=()=>{clearTimeout(timeout);removeEventListener('message',onmessage);removeEventListener('keydown',escape);collapse()};
+  const stopFree=wireFree($('.free-lab'));
+  panel.teardown=()=>{stopFree();run(false);clearTimeout(timeout);removeEventListener('message',onmessage);removeEventListener('keydown',escape);collapse()};
   function load(){
    ready=false;clearTimeout(timeout);retry.hidden=true;info.textContent='正在载入板块模型…';
    const frame=document.createElement('iframe');
@@ -201,6 +286,8 @@ window.JunCases=(()=>{
   function show(which){
    for(const item of buttons)item.setAttribute('aria-pressed',String(item.dataset.sample===which));
    $('.lunar').hidden=which!=='moon';$('.ball-example').hidden=which!=='drop';$('.board-example').hidden=which!=='board';
+   $('.free-lab').hidden=which!=='free';
+   if(which!=='free')stopFree();
    if(which!=='moon')run(false);
    if(which==='board'){if(!slot.childElementCount)load()}
    else {clearTimeout(timeout);slot.replaceChildren();pending=false;ready=false;solution.hidden=true}

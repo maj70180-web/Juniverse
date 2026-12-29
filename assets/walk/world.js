@@ -214,7 +214,7 @@ function build(world,name,data,renderer){
  }
  return {update,lighting:uniforms.uNight,dispose(){world.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();if(m.isInstancedMesh)m.dispose()});world.clear();depthMat.dispose();shadow.dispose();solid.dispose();glass.dispose()}}
 }
-export function enter(panel,project){
+export function enter(panel,project,startIndex=0){
  const $=q=>panel.querySelector(q),canvas=$('canvas'),loading=$('.walk-load'),notice=$('.walk-tip'),bar=$('.walk-links'),night=$('.dorm-night');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.045,1200);
@@ -443,7 +443,8 @@ export function enter(panel,project){
   on(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.vertical);dirty()});
   on(b,'lostpointercapture',()=>keys.delete(b.dataset.vertical))
  }
- change(project===7?'campus':'dorm');
+ const initial=project===7?'campus':'dorm';
+ change(initial,places[initial].stops[startIndex]?startIndex:0);
  return ()=>{
   destroyed=true;controller.abort();task?.abort();clearTimeout(tipTimer);cancelAnimationFrame(frame);
   if(document.pointerLockElement===canvas)document.exitPointerLock();
