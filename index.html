@@ -448,8 +448,8 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 </style>
 <link rel="stylesheet" href="assets/vendor/photoswipe.css">
 <link rel="stylesheet" href="exhibition.css">
-<link rel="stylesheet" href="assets/walk/tour.css">
-<link rel="stylesheet" href="cases.css">
+<link rel="stylesheet" href="assets/walk/tour.css?v=room3">
+<link rel="stylesheet" href="cases.css?v=room3">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -477,10 +477,10 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 
 <!-- 内容数据：每条依次是 类别、标题、平台或分类、日期、简介、正文、可选链接。可以直接改这里，也可以在本地打开时用“写记录”。 -->
 <script src="assets/vendor/photoswipe.umd.min.js"></script>
-<script src="shelf.js"></script>
-<script src="showroom.js"></script>
-<script src="assets/walk/tour.js"></script>
-<script src="cases.js"></script>
+<script src="shelf.js?v=room3"></script>
+<script src="showroom.js?v=room3"></script>
+<script src="assets/walk/tour.js?v=room3"></script>
+<script src="cases.js?v=room3"></script>
 <script id="data" type="application/json">[
 ["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里刚发完一大段活动通知，我又得翻课表。什么时候去？在哪儿？那节课有没有空？要是临出门再找一次，通知早就被新消息顶走了。\n\n粘贴通知就能提取时间、地点和截止日期，放进日程和当天的课比一比。后来我又做了紧凑版桌面小组件，只留下一节课和近期安排。想看整周的时候，再打开应用。"],
 ["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","在微信里发条语音很顺手，问助手问题时却还要停下来打字、读一大段回复。我想试试，把一问一答都放进语音里会怎样。\n\n小程序录音，后端把语音转成文字，交给 DeepSeek 回答，再把文字合成语音。录音识别、回答和播报可以分开检查，方便定位哪一步出了错。目前展示原型，在线服务尚未开放。"],
@@ -494,7 +494,7 @@ null,
 ["作品","WiFi 测速","Windows · Python","2026-12-28","网有点慢，先看看电脑到路由器这一段，再看外网下载。","WiFi 信号满格，文件却下不动。我想弄清楚，是电脑到路由器这一段出了问题，还是外网或代理慢。\n\n把本地网关延迟、直连上传和下载、代理线路分开测。我也会把 Mbps 和下载窗口里的 MB/s 换算到同一个单位，再去比较结果。"],
 ["作品","随练","本地 Web","2026-12-22","把不同格式的题库整理到一起，能按章节刷，也能只捡做错的重来。","我的题目有的在 Word 里，有的在 PDF 里，偶尔答案还单独放了一份。导入以后，第一件事是核对题目和答案有没有错位。\n\n我在 reiqr 的 Shiroha Quiz 基础上做了这个本地版。按科目和章节建库，复习时可以挑未做的题、重做错题，或者开一场限时模拟。题库和进度保存在电脑上。","https://github.com/reiqr/shiroha-quiz"],
 ["作品","见字如面","Remotion · 短片","2026-12-04","一张寄给同学的校园明信片，翻过秋天的树、傍晚的倒影和夜里的灯。","如果要把一段校园时光塞进信封，会挑哪几个画面？\n\n我给这支片子选了明信片的形式。镜头从秋天走到晚霞，经过图书馆前的倒影，再落到夜里的灯光。用 Remotion 把不同场景排到同一条时间线上。"],
-["作品","PhysLab 物理实验台","Web · 物理建模与仿真","2026-12-12","把题图拆成物体、力和约束，再算出运动。调一下环月轨道，或看看球落地那一帧。","物理题的图上，球和地面碰到一起。可它是刚要落下，还是已经弹起来了？如果把这一瞬间前后的运动都画出来，受力什么时候变，一眼就能看见。\n\n我想把这件事做成一个可以反复试验的平台。小到一次碰撞，大到卫星绕月，换掉一个条件，就能重算过程，回放到自己没想明白的那一刻。"],
+["作品","PhysLab 物理实验台","Web · 物理建模与仿真","2026-12-12","木块和木板速度相同的那一刻，摩擦力会消失吗？把时间停在 0.80 秒，看看前后发生了什么。","板块模型里有个地方很容易看漏。两条速度曲线碰到了一起，木块和木板还在往前走。只看这一帧，根本看不出摩擦力刚刚变了。\n\n我想让做题的人自己抓住这个时刻。把时间停下来，选中木块看一次，再换成木板和整体看一次。换了研究对象，哪些力还在，哪些变成了内力，图上看得很清楚。"],
 ["作品","乡音相伴","微信小程序","2026-12-17","让家里人猜一段乡音，听一张老照片背后的故事。","一张老照片，长辈能聊出许多往事。换成手机里一个陌生的按键，又轮到我们慢慢讲。我参与这个小程序，想把这两种交流都留在里面。\n\n给长辈和子女各做了一个入口。可以猜方言、听老照片里的故事，也可以把家里常用电器的按键逐个讲清楚。"],
 ["作品","资源雷达","本地 Web","2026-12-24","学生权益、免费额度和工具试用，放到一个能从桌面打开的清单里。","我找工具时常碰上一个问题，看完一长串英文名字，还是不知道它能帮我干什么。\n\n在 ZiChuanLan 的 freebie-radar 基础上，我整理了适合自己用的本地版本。重点看 AI 工具的免费额度和学生权益，再配一两句中文用途说明。能不能领、什么时候截止，还得看各家当时的页面。","https://github.com/ZiChuanLan/freebie-radar"],
 null,
@@ -514,7 +514,7 @@ null,
 ["作品","人工智能概论刷题册","离线网页","2026-12-16","同一份题，先做一遍，再切到背诵模式。合上页面，下次还能接着来。","复习的时候，我有时想认真答完再看结果，有时只想快速过一遍知识点。两种节奏放在一页里，来回切换就方便多了。\n\n答题卡能直接跳题，做错的题和收藏的题可以各自回看。进度自动留在这个浏览器里。"],
 ["作品","光锥之外的 14 封未读信","Remotion · 科幻短片","2026-12-06","在聊天框里问了句「宇宙里有没有别人」，电脑开始接收来自深空的未读信号。","这支片子的开头，只是一台电脑上的一次普通对话。接着，窗口里出现了对接深空观测阵列的请求，屏幕上的坐标一路延伸到星系之外。\n\n我把聊天窗口、桌面弹窗和深空来信排进同一段动画里。故事绕了那么远，最后想说的还是一件很小的事。趁还来得及，回一回身边人的消息。"],
 ["作品","深夜 AI 三部曲","Remotion · 系列短片","2026-12-07","让 AI 帮忙赚钱、问它随机数为什么重复，再让它抢一张便宜机票。三次对话，三个岔子。","这组短片里，故事都从宿舍里的一次提问开始。第一个人想赚一笔钱，第二个开始怀疑自己活在模拟里，第三个只想买张特价机票。\n\n我把剧情藏在聊天记录、任务管理器和订票窗口里。观众跟着屏幕上的变化，一步步发现事情有点不对劲。"],
-["作品","复利公寓","Blender · 空间设计","2026-11-21","四个人，一间宿舍。怎么让晚归的人看得清脚下，又不把室友都照醒？","一张四人间平面图能看清床铺摆在哪里，却很难回答一个问题，晚上从门口走回床边，开哪盏灯才合适？\n\n我把宿舍放进 Blender，沿着门口、书桌、床铺和阳台走了一遍。侧面的控制面板、低处的脚灯，还有白天和夜间的两种光线，都留在了漫游镜头里。"],
+["作品","四人宿舍","Blender · 室内设计","2026-11-22","推开门，看看四个人的书桌、洗漱台和生活阳台。熄灯后，脚下还有一小段光。","四个人挤在同一个早晨出门，杯子往哪放？下雨回来了，湿伞搁在哪儿才不把过道弄湿？建这间宿舍时，我把进门、洗漱、看书和晾衣服的动作挨个走了一遍。\n\n卫生间里的更衣板不用时贴着墙。要换衣服了，先转出两边的支架，再把板放下来。书桌背后留了理线槽，插头就卡在手边。像这样的细节，在平面图上只占很小的一块。"],
 ["作品","CampusRun 校园路线","Android","2026-12-12","在地图上点出一条跑步路线，看看跑完一圈有多远。","操场跑几圈容易算。想换条路，绕过教学楼再从另一头回来，就得把弯也算进去。\n\n我做了一个校园路线预览工具，依次标出起点和转弯的位置，把路线闭合，再设定圈数和步频。路线可以保存在手机上，预演中的距离和步数都是模拟值。"],
 ["作品","微信待办助手","Windows · Python","2026-09-10","从一段群通知里拆出几件要做的事，把截止时间放到每件事旁边。","群里一条消息有时要交两份材料，截止时间还不一样。整段复制到待办里，第二天还是得重读一遍。\n\n我给电脑做了一个整理工具，把消息里的任务分开，提取时间，遇到重复通知再对照已有条目。最后留下的是一张能逐项核对的清单。"],
 ["作品","英语跟读录音","本地 Web · 音频","2026-12-18","挑一小段英文读出来，回放听听，满意了再留下一条。","一句话念到第三遍，前两遍哪个地方读得更顺，已经有点记不清了。\n\n我把选段、录音、试听放在了同一页里。中间读错了就重录，满意了再保存。每段对应的录音都留在本机，可以回头逐条选。"],
@@ -667,7 +667,7 @@ const info=[
 ["人工智能概论刷题册","校园学习","book","","答题卡的状态示意，未引用实际题目。"],
 ["光锥之外的 14 封未读信","影像创作","letters","","用轨道和信封重绘的短片意象。"],
 ["深夜 AI 三部曲","影像创作","trilogy","短片初剪","三集短片的窗口示意。"],
-["复利公寓","创意实验","room","","四人间的动线和脚灯示意。"],
+["四人宿舍","创意实验","room","","四人间的动线和脚灯示意。"],
 ["CampusRun 校园路线","日常工具","route","试验版","虚构地图上的路线示意，不包含个人位置。"],
 ["微信待办助手","日常工具","todo","","以虚构的材料提交任务演示拆分过程。"],
 ["英语跟读录音","校园学习","tape","","选段、试听和保留录音的示意。"],
@@ -676,7 +676,7 @@ const info=[
 ["生活里的经济学","影像创作","economics","","两期竖屏口播封面的排版示意。"],
 ["我的毕设去外地打工了","影像创作","render","","把渲染进度画成聊天里的两台电脑。"]
 ];
-Object.assign(HUE,{'复利公寓':['#ffcd8e','#925010'],'CampusRun 校园路线':['#74e1c3','#096753'],'时光铸币':['#f6d18a','#8d5715'],'拾片 PickFrame':['#ffd18e','#a74a10'],'章丘入夜':['#aecaff','#18469b'],'PhysLab 物理实验台':['#ffab73','#b64617'],'给晚归的人留一盏灯':['#ffd398','#8c470c'],'WiFi 测速':['#6ae0cf','#006865']});
+Object.assign(HUE,{'四人宿舍':['#ffcd8e','#925010'],'CampusRun 校园路线':['#74e1c3','#096753'],'时光铸币':['#f6d18a','#8d5715'],'拾片 PickFrame':['#ffd18e','#a74a10'],'章丘入夜':['#aecaff','#18469b'],'PhysLab 物理实验台':['#ffab73','#b64617'],'给晚归的人留一盏灯':['#ffd398','#8c470c'],'WiFi 测速':['#6ae0cf','#006865']});
 for(const [name,group,key,tag,caption] of info){
  groupOf[name]=group;CAP[name]=caption;
  if(tag)REL[name]=tag;
@@ -836,7 +836,7 @@ function pHome(){
  const [f,...rest]=[...featured,...w.filter(r=>!featured.includes(r))];
  return `<section class="hero"><div class="wrap"><div class="hero-copy">
   <h1>你好，我是<span class="lat">Jun</span></h1>
-  <p class="lead">我喜欢拍照、写程序，也在 Blender 里搭了一座校园和一栋公寓。</p>
+  <p class="lead">我喜欢拍照、写程序，也在 Blender 里搭了一座校园和一间四人宿舍。</p>
   <div class="acts"><a class="btn solid" href="#work">看作品 ${ic('right')}</a><a class="btn ghost" href="#photo">${ic('camera')} 虚拟摄影</a></div>
   ${layout.now?`<div class="now"><a href="#archive">近况</a><span>${esc(layout.now)}</span></div>`:''}
  </div></div></section>
@@ -845,7 +845,7 @@ function pHome(){
    ${f?`<a class="work feature" style="${hs(f)}" href="#p-${f.i}">${art(f)}${workCopy(f)}</a>`:'<p class="empty">还没有作品。</p>'}
    ${rest.length?`<div class="pair">${rest.slice(0,2).map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')}</div>`:''}
   </section>
-  ${photosOn().length?`<section class="sec home-strip"><div class="sec-head"><h2>虚拟摄影</h2><a class="more" href="#photo">逛影展 ${ic('right')}</a></div>${show.photos(show.gallery.filter(g=>photosOn().includes(g[3])).filter(g=>['lake','desk','track','stairs','balcony','front'].includes(g[0])).sort((a,b)=>['lake','desk','track'].indexOf(a[0])<0?1:['lake','desk','track'].indexOf(a[0])-(['lake','desk','track'].includes(b[0])?['lake','desk','track'].indexOf(b[0]):8)).slice(0,3),true)}</section>`:''}
+  ${photosOn().length?`<section class="sec home-strip"><div class="sec-head"><h2>虚拟摄影</h2><a class="more" href="#photo">逛影展 ${ic('right')}</a></div>${show.photos(show.gallery.filter(g=>photosOn().includes(g[3])).filter(g=>['lake','dorm-desk','track','dorm-stairs','dorm-night','front'].includes(g[0])).sort((a,b)=>['lake','dorm-desk','track'].indexOf(a[0])<0?1:['lake','dorm-desk','track'].indexOf(a[0])-(['lake','dorm-desk','track'].includes(b[0])?['lake','dorm-desk','track'].indexOf(b[0]):8)).slice(0,3),true)}</section>`:''}
   <section class="sec"><div class="sec-head"><h2>手记</h2><a class="more" href="#notes">全部手记 ${ic('right')}</a></div>
    ${n.length?`<ol class="log">${n.slice(0,4).map(logItem).join('')}</ol>`:'<p class="empty">还没写手记。</p>'}
    <div class="sign"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6Q56 47 94 50 56 53 50 94 44 53 6 50 44 47 50 6Z"/></svg><p>这里会慢慢多起来。想知道我是谁、为什么做这些，可以看看<a href="#about">关于我</a>。</p></div>
@@ -863,7 +863,7 @@ function pWork(){
  if(!platforms.includes(platform))platform='';
  const shown=picked.filter(r=>!platform||r.plat===platform).sort((a,b)=>rank(a)-rank(b));
  visibleWorks=shown;
- return head('作品','逛逛校园和公寓，做个小实验，或是看看我平时写的工具。')+`<div class="wrap">
+ return head('作品','逛逛校园和宿舍，做个小实验，或是看看我平时写的工具。')+`<div class="wrap">
   <div class="controls"><div class="chips" role="group" aria-label="按用途筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${esc(g)}" aria-label="${esc(g)} ${group(g).length}" aria-pressed="${g===filter}">${shortGroup[g]?`<span class="full">${esc(g)}</span><span class="short">${shortGroup[g]}</span>`:esc(g)}<span class="n">${group(g).length}</span></button>`).join('')}</div>
   ${platforms.length>1?`<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>
   <div class="shelf">${shown.map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')||'<p class="empty">还没有作品。</p>'}</div>
@@ -875,7 +875,7 @@ function pNotes(){
 }
 function pArchive(){
  const list=byDate(),months=[...new Set(list.map(r=>r.date.slice(0,7)))];
- const steps=[['2026.09',34,'从群聊里找出待办，试着把一段话拆成几件事。'],['2026.10',6,'第一次把自己的选片习惯做成桌面软件。'],['2026.11',32,'在 Blender 里从一张床、一盏灯，搭到一整栋公寓。'],['2026.12',7,'把镜头带到校园上空，记录傍晚亮起来的灯。']];
+ const steps=[['2026.09',34,'从群聊里找出待办，试着把一段话拆成几件事。'],['2026.10',6,'第一次把自己的选片习惯做成桌面软件。'],['2026.11',32,'在 Blender 里搭了一间四人宿舍，给晚归的人留了一盏脚灯。'],['2026.12',7,'把镜头带到校园上空，记录傍晚亮起来的灯。']];
  return head('成长轨迹','按月回看走过的路。星图里的每颗星都能打开一条记录。')+`<div class="wrap">
  <section class="timeline">${steps.filter(([,i])=>isVisible(i)).map(([date,i,line])=>`<div class="step"><time>${date}</time><p>${line} <a href="#p-${i}">${esc(rec(i).title)}</a></p></div>`).join('')}</section>
   <div class="chart" id="chart" aria-hidden="true"></div>
@@ -886,7 +886,7 @@ function pAbout(){
  return head('关于我')+`<div class="wrap about">
   <div class="prose"><p>我是 Jun，一名喜欢摄影、金融和编程的大学生。</p><p>我拍照片，也剪短片。拍完一场活动，最难的是在十几张很像的连拍里挑一张。我把自己反复翻照片的习惯做成了拾片，把两张照片摆在一起比较。</p><p>学金融的时候，我喜欢追问一个数字是怎么来的。做数据分析时，我会把一条线索沿着时间往回翻，看看当时究竟能读到哪些材料。</p><p>最近，我把相机搬进了 Blender。上一次还在试宿舍的脚灯能照多远，下一次，镜头已经飞到了教学楼上空。</p><p><a href="#photo">逛虚拟摄影展</a>　<a href="#archive">看成长轨迹</a></p></div>
   <aside class="side"><h2>这个网站</h2>
-   <p>我用 Canvas 画了页顶的行星、星环和山。公寓和校园用 Three.js 实时绘制，也保留了 Blender 渲染的高清环视。影展用 PhotoSwipe 浏览大图。</p>
+   <p>我用 Canvas 画了页顶的行星、星环和山。宿舍和校园用 Three.js 实时绘制，校园也保留了 Blender 渲染的高清环视。影展用 PhotoSwipe 浏览大图。</p>
    <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>西文字体</dt><dd>Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
    <a class="btn ghost" href="https://github.com/maj70180-web/Juniverse" target="_blank" rel="noopener noreferrer">${ic('code')} 网站源码</a>
   </aside></div>`;

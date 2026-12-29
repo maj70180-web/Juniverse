@@ -6,8 +6,8 @@ window.JunTour=(()=>{
   if(i!==7&&i!==32)return '';
   const campus=i===7;
   return `<section class="walk-gate">
-   <div><h2>${campus?'到山财走一圈':'进公寓看看'}</h2>
-   <p>${campus?'从东门出发，穿过操场，沿镜月湖散步。可漫游室外区域。':'从正门走进大厅，再切换到独立的四人间，穿过书桌走到阳台。'}</p></div>
+   <div><h2>${campus?'到山财走一圈':'走进四人宿舍'}</h2>
+   <p>${campus?'从东门出发，穿过操场，沿镜月湖散步。可漫游室外区域。':'从门边的共享屏走到生活阳台。切到夜灯，看看晚归时脚下能看清多少。'}</p></div>
    <button type="button" data-tour="${i}">${ico('box')} 自由漫游 ${ico('chevron-right')}</button>
   </section>`
  }
@@ -18,18 +18,18 @@ window.JunTour=(()=>{
   document.querySelectorAll('video').forEach(v=>v.pause());
   const panel=document.createElement('dialog');
   panel.className='walk-view';
-  panel.setAttribute('aria-label',id===7?'山财校园漫游':'复利公寓漫游');
+  panel.setAttribute('aria-label',id===7?'山财校园漫游':'四人宿舍漫游');
   panel.innerHTML=`<canvas class="walk-scene" tabindex="0" aria-label="三维场景，WASD 移动，拖动转向，F 飞行，E 上升，Q 下降，R 复位"></canvas>
    <div class="walk-north"><button class="leave-tour">${arrow}退出漫游</button><span class="walk-tag"></span>
    <div class="walk-modes">
     <button class="lock" title="锁定鼠标，Esc 释放">${ico('maximize')}<span>锁定鼠标</span></button>
     <button class="recenter" title="回到最近的地点 (R)">${ico('rotate-ccw')}<span>复位</span></button>
+    ${id===32?'<button class="dorm-night" aria-pressed="false" title="切换日光和夜灯">夜灯</button>':''}
     <button class="sprint" aria-pressed="false" title="加速 (Shift)">加速</button>
     <button class="fly" aria-pressed="false" title="切换飞行 (F)">飞行</button>
    </div></div>
    <canvas width="200" height="200" aria-label="当前位置和朝向" class="walk-map"></canvas>
    <div class="walk-tip" role="status" hidden></div>
-   <button class="doorway" hidden></button>
    <div class="walk-stick" role="presentation"><i></i></div>
    <div class="height-pair" hidden><button aria-label="上升" data-vertical="KeyE">${ico('arrow-up')}</button><button aria-label="下降" data-vertical="KeyQ">${ico('arrow-down')}</button></div>
    <nav class="walk-links" aria-label="选择出发地点"></nav>
@@ -49,7 +49,7 @@ window.JunTour=(()=>{
   panel.addEventListener('cancel',e=>{e.preventDefault();leave()});
   panel.showModal();panel.querySelector('canvas').focus({preventScroll:true});
   try{
-   const {enter}=await import('./world.js');
+   const {enter}=await import('./world.js?v=dorm2');
    if(closed)return;
    dispose=enter(panel,id);
   }catch(err){

@@ -1,11 +1,10 @@
 import * as T from '../vendor/three.module.min.js';
 
 const places={
- fuli:{file:'fuli',title:'复利公寓',speed:3.1,far:310,stops:[
- ['楼前广场',0,-33,0,0,.315],['正门',0,-15,0,-3,.07],['一楼大厅',0,-4,0,1,-.04],['公共空间',-7,.23,-18,0,-.08]]},
- room:{file:'room',title:'四人间',speed:1.78,far:118,stops:[
- ['房间门口',.13,-1.95,0,4,-.085],['床下书桌',0,3,-1.6,5,-.16],['生活阳台',0,8.48,0,3,-.12]]},
- campus:{file:'campus',title:'章丘校区',speed:6,far:1280,stops:[
+ dorm:{title:'四人宿舍',speed:1.65,far:118,stops:[
+ ['进门',.13,-.84,0,4,-.11],['更衣板',.67,1.57,2.1,1.56,-.51],['洗漱台',-.13,2.21,-1.74,1.95,-.37],
+ ['书桌',0,3.17,-1.77,4.44,-.22],['储物梯',0,4.7,1.42,5.58,-.23],['洗烘柜',.14,8.94,-1.69,9.09,-.32],['看全景',0,8.94,0,3,-.1]]},
+ campus:{title:'章丘校区',speed:6,far:1280,stops:[
  ['东门',351,-372,308,-381,.06],['图书馆',-108,178,-108,284,.32],['七号楼',22,-376,18,-285,.16],['运动场',124,-51,200,50,.04],['镜月湖',-23,471,-95,284,.082],['北门',-134,592,-151,638,.19]]}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -22,7 +21,7 @@ const F=`
 precision highp float;
 varying vec4 vColor; varying vec3 vWorld;
 uniform vec3 uSun;uniform float uType,uFog;uniform sampler2D uShadow;uniform mat4 uLight;
-uniform float uDim;
+uniform float uDim,uNight;
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0)),f.x),mix(hash(i+vec2(0,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -94,11 +93,24 @@ void main(){
  }
  float fog=1.-exp(-pow(dist/uFog,1.62));
  c=mix(c,vec3(.84,.86,.91),clamp(fog,0.,.99));
+ if(room&&uNight>0.){
+  float path=0.;
+  for(int j=0;j<4;j++){
+   vec3 offset=w-vec3(0.,.10,float(j)*-2.24-1.18);
+   path+=exp(-dot(offset*vec3(.8,1.7,1.18),offset*vec3(.8,1.7,1.18)));
+  }
+  vec3 atDesk=w-vec3(w.x<0.?-1.85:1.85,1.4,-4.18);
+  float desk=exp(-dot(atDesk,atDesk)*1.5);
+  vec3 dim=c*vec3(.30,.31,.42)+vec3(1.,.60,.26)*c*(.98*path+.90*desk);
+  if(m==3.&&w.y<1.75)dim=vec3(1.,.76,.41);
+  if(m==9.)dim=c*.79;
+  c=mix(c,dim,uNight);
+ }
  gl_FragColor=vec4(c,alpha);
 }`;
 
 const skyFrag=`
-varying vec3 v;uniform vec3 uSun;uniform float uType;
+varying vec3 v;uniform vec3 uSun;uniform float uType,uNight;
 float h(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1.,0)),f.x),mix(h(i+vec2(0,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
@@ -117,7 +129,7 @@ void main(){
    c=mix(c,mix(vec3(.51,.61,.68),vec3(.83,.82,.81),k/2.),(1.-smoothstep(row-.002,row+.002,d.y))*(i==0?1.:.54));
   }
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(mix(c,c*vec3(.10,.16,.31),uNight),1.);
 }`;
 function trees(meta,group){
  const geo=new T.IcosahedronGeometry(1,0);
@@ -153,13 +165,13 @@ async function decode(name,signal){
  return {meta,verts,colors,cells}
 }
 function build(world,name,data,renderer){
- const {meta,verts,colors}=data,zone=name==='room'?0:name==='campus'?2:1;
+ const {meta,verts,colors}=data,zone=name==='dorm'?0:2;
  const sun=new T.Vector3(...(zone===0?[.26,.46,-1]:[-.52,.77,.65])).normalize();
  const isSmall=matchMedia('(pointer:coarse)').matches;
  const dim=Math.min(renderer.capabilities.maxTextureSize,isSmall?1024:2048);
  const shadow=new T.WebGLRenderTarget(dim,dim,{depthTexture:new T.DepthTexture(dim,dim,T.UnsignedIntType),depthBuffer:true,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const lm=new T.Matrix4();
- const uniforms={uType:{value:zone},uFog:{value:[114,193,500][zone]},uSun:{value:sun},uShadow:{value:shadow.depthTexture},uLight:{value:lm},uDim:{value:dim}};
+ const uniforms={uNight:{value:0},uType:{value:zone},uFog:{value:[114,193,500][zone]},uSun:{value:sun},uShadow:{value:shadow.depthTexture},uLight:{value:lm},uDim:{value:dim}};
  const solid=new T.ShaderMaterial({vertexShader:V,fragmentShader:F,uniforms,side:T.DoubleSide});
  const glass=new T.ShaderMaterial({vertexShader:V,fragmentShader:F,uniforms,side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true});
  const model=new T.Group();world.add(model);
@@ -178,7 +190,7 @@ function build(world,name,data,renderer){
  if(zone===2)trees(meta,model);
  world.add(new T.HemisphereLight(0xf0f7ff,0xc2b499,1.85));
  const sunLamp=new T.DirectionalLight(0xffead0,1.82);sunLamp.position.copy(sun);world.add(sunLamp);
- const sky=new T.Mesh(new T.SphereGeometry(1,40,20),new T.ShaderMaterial({uniforms:{uSun:{value:sun},uType:{value:zone}},side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:skyFrag}));
+ const sky=new T.Mesh(new T.SphereGeometry(1,40,20),new T.ShaderMaterial({uniforms:{uNight:uniforms.uNight,uSun:{value:sun},uType:{value:zone}},side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:skyFrag}));
  sky.scale.setScalar(places[name].far*.92);sky.renderOrder=-100;world.add(sky);
  const span=[9,46,115][zone],lightCam=new T.OrthographicCamera(-span,span,span,-span,.1,span*6);
  const depthMat=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide});
@@ -200,10 +212,10 @@ function build(world,name,data,renderer){
   for(const m of sectors)if(m.material===glass)m.visible=true;
   sky.visible=true;world.overrideMaterial=null;
  }
- return {update,dispose(){world.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();if(m.isInstancedMesh)m.dispose()});world.clear();depthMat.dispose();shadow.dispose();solid.dispose();glass.dispose()}}
+ return {update,lighting:uniforms.uNight,dispose(){world.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();if(m.isInstancedMesh)m.dispose()});world.clear();depthMat.dispose();shadow.dispose();solid.dispose();glass.dispose()}}
 }
 export function enter(panel,project){
- const $=q=>panel.querySelector(q),canvas=$('canvas'),loading=$('.walk-load'),notice=$('.walk-tip'),bar=$('.walk-links'),jump=$('.doorway');
+ const $=q=>panel.querySelector(q),canvas=$('canvas'),loading=$('.walk-load'),notice=$('.walk-tip'),bar=$('.walk-links'),night=$('.dorm-night');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.045,1200);
  const controller=new AbortController(),events={signal:controller.signal};
@@ -212,10 +224,10 @@ export function enter(panel,project){
  let current='',spec,engine,map,task=null,frame=0,last=0,active=0,destroyed=false,ground=0,tipTimer=0,fly=false,flyY=0,tread=0;
  const joystick=$('.walk-stick'),knob=$('.walk-stick i'),touch={x:0,y:0};
  const radar=$('.walk-map'),ctx=radar.getContext('2d');
- let drag=null,stickID=null,nearDoor=false;
+ let drag=null,stickID=null,nightAim=0;
  const walkingSpeed=()=>spec.speed*(keys.has('ShiftLeft')||keys.has('ShiftRight')||$('.sprint').ariaPressed==='true'?2.35:1);
  const panelTitle=$('.walk-tag');
- const ranges={room:[-2.28,2.28,-2.44,9.1],fuli:[-38,38,-34,27],campus:[-303,379,-509,663]};
+ const ranges={dorm:[-2.28,2.28,-1.38,9.7],campus:[-303,379,-509,663]};
  function announce(text,ms=4400){
   clearTimeout(tipTimer);notice.textContent=text;notice.hidden=false;tipTimer=setTimeout(()=>{notice.hidden=true},ms)
  }
@@ -225,7 +237,7 @@ export function enter(panel,project){
   if(fly)return true;
   if(current==='campus'&&Math.abs(x+103)<41&&y>243.4&&y<326)return false;
   const [x0,y0,w,h,step]=map.grid;
-  const r=current==='campus'?.45:current==='room'?.15:.235;
+  const r=current==='campus'?.45:.15;
   const a=Math.floor((x-r-x0)/step),b=Math.floor((x+r-x0)/step);
   for(let k=Math.floor((y-r-y0)/step);k<=Math.floor((y+r-y0)/step);k++)for(let j=a;j<=b;j++)if(map.data[k*w+j])return false;
   return true;
@@ -248,7 +260,6 @@ export function enter(panel,project){
    if(dx<44&&y>148&&y<210)return .32;
    return .24+(Math.abs(x-146)<61&&Math.abs(y-5)<92?.16:0)
   }
-  if(current==='fuli')return Math.abs(x)<24.2&&y<8.5&&y>-10.56?.33:0;
   return .025
  }
  function setFly(enabled){
@@ -274,16 +285,15 @@ export function enter(panel,project){
   const revision=++counter;
   task?.abort();task=new AbortController();loading.hidden=false;loading.textContent='正在进入'+places[name].title+'…';
   if(document.pointerLockElement===canvas)document.exitPointerLock();
-  jump.hidden=true;keys.clear();nearDoor=false;
+  keys.clear();
   if(engine){engine.dispose();engine=null}
   try{
    const data=await decode(name,task.signal);
    if(destroyed||revision!==counter)return;
    current=name;spec=places[name];map={grid:data.meta.grid,data:data.cells};
    engine=build(scene,name,data,renderer);
-   cam.far=spec.far;cam.near=name==='campus'?.23:name==='fuli'?.075:.028;resize();
-   const targets=project===7?['campus']:['fuli','room'];
-   bar.innerHTML=targets.flatMap(key=>places[key].stops.map(([title],n)=>[key,n,title])).filter(([k,n])=>k!=='fuli'||n!==3).map(([k,n,t])=>'<button data-zone="'+k+'" data-go="'+n+'">'+(k==='room'&&n===0?'进入四人间':t)+'</button>').join('');
+   cam.far=spec.far;cam.near=name==='campus'?.23:.028;resize();
+   bar.innerHTML=spec.stops.map(([t],n)=>'<button data-zone="'+name+'" data-go="'+n+'">'+t+'</button>').join('');
    spawn(index);loading.hidden=true;
    announce(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动，右侧滑动看四周':'WASD 移动，按住鼠标拖动转向。按 Shift 加速，F 切换飞行',5200);
    dirty()
@@ -296,7 +306,7 @@ export function enter(panel,project){
   renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:68;cam.updateProjectionMatrix();dirty()
  }
  function radarPaint(){
-  const s=current==='campus'?.92:current==='fuli'?6:26;
+  const s=current==='campus'?.92:26;
   const [xx,yy,w,h,step]=map.grid;
   ctx.clearRect(0,0,200,200);ctx.fillStyle='#c9e3ff70';
   const px=Math.max(step*s,1.5);
@@ -329,15 +339,16 @@ export function enter(panel,project){
    }
    tread+=dt*8;
   }
-  if(fly)flyY=clamp(flyY+dt*up*speed*(current==='campus'?2.6:1),.36,current==='campus'?480:current==='room'?3.05:58);
+  if(fly)flyY=clamp(flyY+dt*up*speed*(current==='campus'?2.6:1),.36,current==='campus'?480:3.05);
   ground+=(floorAt(state.x,state.y)-ground)*Math.min(1,dt*13);
   const sway=v>.04&&!matchMedia('(prefers-reduced-motion:reduce)').matches?.019*Math.sin(tread):0;
   cam.position.set(state.x,fly?flyY:ground+1.61+sway,-state.y);cam.rotation.set(state.pitch,-state.dir,0,'YXZ');
+  if(engine.lighting.value!==nightAim){
+   const v=engine.lighting.value;
+   engine.lighting.value=matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(nightAim-v)<.015?nightAim:v+(nightAim-v)*Math.min(1,dt*7);
+   if(engine.lighting.value!==nightAim)dirty()
+  }
   engine.update(cam.position);renderer.render(scene,cam);
-  const inHall=current==='fuli'&&Math.abs(state.x)<3&&state.y>-7.6&&state.y<1.35;
-  nearDoor=!fly&&(inHall||(current==='room'&&state.y<-.32&&Math.cos(state.dir)<0));
-  jump.hidden=!nearDoor;
-  if(nearDoor)jump.textContent=(inHall?'进入四人间':'返回大厅')+(document.pointerLockElement===canvas?' · 空格':'  ›');
   let closest=0,best=Infinity;
   spec.stops.forEach(([,x,y],i)=>{const d=(x-state.x)**2+(y-state.y)**2;if(d<best){best=d;closest=i}});
   if(closest!==active){active=closest;panelTitle.textContent=spec.stops[closest][0];bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===active&&b.dataset.zone===current)))}
@@ -354,7 +365,6 @@ export function enter(panel,project){
    if(!engine)return;
    setFly(!fly);announce(fly?(matchMedia('(pointer:coarse)').matches?'按住右侧箭头上升或下降':'飞行模式 · Q 下降、E 上升，可以越过建筑'):'已落地 · 沿着道路走走');dirty()
  }
- function enterDoor(){if(nearDoor)change(current==='room'?'fuli':'room',current==='room'?2:0)}
  function stop(){keys.clear();touch.x=touch.y=0;stickID=null;drag=null;knob.style.transform='';dirty()}
  on(window,'blur',stop);
  on(document,'visibilitychange',stop);
@@ -364,7 +374,6 @@ export function enter(panel,project){
   if(e.metaKey||e.altKey||e.ctrlKey||!engine)return;
   if(e.code==='KeyF'&&!e.repeat)toggleFly();
   if(e.code==='KeyR'&&!e.repeat)spawn(active);
-  if(e.code==='Space'&&nearDoor&&document.activeElement===canvas){e.preventDefault();enterDoor();return}
   if(/^(Key[WASDQE]|Arrow(Left|Right|Up|Down)|Shift(Left|Right))$/.test(e.code)){e.preventDefault();keys.add(e.code);dirty()}
  });
  on(window,'keyup',e=>keys.delete(e.code));
@@ -383,7 +392,10 @@ export function enter(panel,project){
  on(joystick,'pointermove',e=>{if(stickID===e.pointerId)stick(e)});
  on(joystick,'lostpointercapture',()=>{stickID=null;touch.x=touch.y=0;knob.style.transform='';dirty()});
  on(bar,'click',e=>{const b=e.target.closest('button');if(b)change(b.dataset.zone,+b.dataset.go)});
- on(jump,'click',enterDoor);
+ if(night)on(night,'click',()=>{
+  nightAim=1-nightAim;night.setAttribute('aria-pressed',String(!!nightAim));night.textContent=nightAim?'日光':'夜灯';
+  announce(nightAim?'晚归模式 · 留一点光看清脚下':'日光模式',2200);dirty()
+ });
  on($('.fly'),'click',toggleFly);
  on($('.sprint'),'click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))});
  on($('.recenter'),'click',()=>{if(engine)spawn(active)});
@@ -393,7 +405,7 @@ export function enter(panel,project){
   on(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.vertical);dirty()});
   on(b,'lostpointercapture',()=>keys.delete(b.dataset.vertical))
  }
- change(project===7?'campus':'fuli');
+ change(project===7?'campus':'dorm');
  return ()=>{
   destroyed=true;controller.abort();task?.abort();clearTimeout(tipTimer);cancelAnimationFrame(frame);
   if(document.pointerLockElement===canvas)document.exitPointerLock();

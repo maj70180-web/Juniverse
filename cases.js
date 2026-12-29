@@ -14,7 +14,15 @@ window.JunCases=(()=>{
  const tab=(key,items)=>`<div class="experiment-tabs" role="group" aria-label="切换实验设置">${items.map(([v,t],j)=>`<button data-${key}="${v}" aria-pressed="${!j}">${t}</button>`).join('')}</div>`;
  function thumb(id){
   if(id===17)return `<svg viewBox="0 0 480 270" aria-hidden="true"><g transform="translate(35 43)" font-family="var(--lat)" font-size="14" fill="var(--ink)"><text y="12" font-size="16" font-weight="700">ETF　/　滚动回测</text><text x="410" y="12" text-anchor="end">12 个月</text>${study[12][1].map(([n],i)=>`<g transform="translate(0 ${43+32*i})"><text y="5">${tests[i]}</text><rect x="80" y="-6" width="266" height="12" rx="5" fill="var(--art-line)"/><rect x="80" y="-6" height="12" rx="5" width="${266*n/84}" fill="${i===4?'var(--accent)':'var(--logo)'}"/><text x="410" y="5" text-anchor="end">${n} / 84</text></g>`).join('')}</g></svg>`;
-  if(id===12)return `<svg viewBox="0 0 480 270" aria-hidden="true"><g transform="rotate(-18,240,135)"><ellipse cx="240" cy="135" rx="187" ry="84" stroke="var(--link)" fill="none" stroke-width="1.4"/><path d="M93 135 L274 52 A187 84 0 0 1 364 72Z" fill="var(--art-hl)"/><circle cx="93" cy="135" r="29" fill="var(--logo)"/><circle cx="81" cy="124" r="10" fill="var(--art-hl)"/><circle cx="274" cy="52" r="9" fill="var(--accent)"/></g><text x="28" y="44" font-family="var(--lat)" font-size="19" font-weight="700" fill="var(--ink)">PhysLab</text><text x="452" y="236" font-size="14" text-anchor="end" fill="var(--mute)">环月轨道</text></svg>`;
+  if(id===12)return `<svg viewBox="0 0 480 270" aria-hidden="true">
+   <defs><pattern id="plank-dots" patternUnits="userSpaceOnUse" width="18" height="18"><circle cx="2" cy="2" r=".9" fill="var(--art-dim)"/></pattern></defs>
+   <rect width="480" height="270" fill="url(#plank-dots)"/>
+   <g font-family="var(--lat)" fill="var(--ink)" font-weight="700"><text x="29" y="44" font-size="22">PhysLab</text><text x="450" y="44" font-size="15" text-anchor="end">0.80 s</text></g>
+   <g stroke-linejoin="round"><path d="M58 177h312v29H58z" fill="#a96b43"/><path d="M370 177l47-22v27l-47 24z" fill="#78472c"/><path d="M58 177l47-22h312l-47 22z" fill="#f7cf9c"/>
+   <path d="M149 166v-66h79v66z" fill="#e4b17f"/><path d="M228 166v-66l28-14v66z" fill="#925537"/><path d="M149 100l28-14h79l-28 14z" fill="#ffe0ab"/>
+   <g stroke="var(--link)" fill="none" stroke-linecap="round" stroke-width="4"><path d="M260 119h96m-10-9 10 9-10 9"/><path d="M260 148h96m-10-9 10 9-10 9"/></g></g>
+   <path d="M28 218h424" stroke="var(--mute)" stroke-width="1.4"/>
+   <text x="240" y="246" font-size="15" fill="var(--mute)" text-anchor="middle">板块模型　·　首次共速</text></svg>`;
   return ''
  }
  function chart(){
@@ -51,8 +59,16 @@ window.JunCases=(()=>{
  <small>项目展示仅使用历史模拟汇总。模拟账户不连接券商，回测结果不代表实际收益，不构成投资建议。</small></section>`;
  function lab(bounce){
   return `<section class="case-panel lab-case">
-  <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['moon','环月轨道'],['drop','篮球反弹']])}</div>
-  <div class="lunar"><p>近月点和远月点，卫星在哪边飞得更快？沿轨道每隔相同时间做一个标记，看看哪些点离得更远。</p>
+  <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['board','板块模型'],['moon','环月轨道'],['drop','篮球反弹']])}</div>
+  <div class="board-example">
+   <p>先试第 3 题。木块以 4 m/s 滑上静止的木板，选「木块受力」，点时间轴上方的「开始共速」。两者刚好一样快，摩擦力也会跟着归零吗？</p>
+   <div class="board-mount"></div>
+   <div class="board-link"><span>拖动时间轴，点选木块或木板看受力</span><a href="assets/physlab/planks.html" target="_blank" rel="noopener noreferrer">单独打开实验台 ${ico('maximize')}</a></div>
+   <div class="board-results"><p><strong>第 3 题 · 左侧滑入</strong> 0.80 秒时，二者的速度都是 2.40 m/s。切换「变化前」和「变化后」，木块受到的摩擦力从向左 16 N 变为向左 8 N。共速后，正是这 8 N 的静摩擦力让木块跟着木板一起减速。</p>
+   <p><strong>第 4 题 · 反向出发</strong> 这次从木板右端开始。先找木块掉头的时刻，再找第一次共速。二者之间隔了整整一秒。地面上量到的路程和木板上划过的距离，到底差在哪儿？</p></div>
+   <small>实验以地面为参考系，取 g = 10 m/s²。木板长度按示意绘制，最大静摩擦力按滑动摩擦力大小处理。三维实验需要浏览器支持 WebGL 2。</small>
+  </div>
+  <div class="lunar" hidden><p>近月点和远月点，卫星在哪边飞得更快？沿轨道每隔相同时间做一个标记，看看哪些点离得更远。</p>
   <svg viewBox="0 0 620 396" class="orbit-diagram" role="img" aria-label="月球在椭圆焦点，白点是等时间间隔的卫星位置">
    <defs><radialGradient id="moon-lit" cx=".26" cy=".29" r=".8"><stop stop-color="#eef6ff"/><stop offset=".64" stop-color="#8eaacc"/><stop offset="1" stop-color="#3c557e"/></radialGradient>
    <pattern id="sky-dots" width="31" height="31" patternUnits="userSpaceOnUse"><circle r=".96" cx="2" cy="2" fill="#80a2db" opacity=".48"/></pattern></defs>
@@ -110,13 +126,21 @@ window.JunCases=(()=>{
   }
   slider.oninput=update;play.onclick=()=>run(!playing);
   const buttons=panel.querySelectorAll('[data-sample]');
-  for(const b of buttons)b.onclick=()=>{
-   const moon=b.dataset.sample==='moon';
-   for(const item of buttons)item.setAttribute('aria-pressed',String(item===b));
-   $('.lunar').hidden=!moon;$('.ball-example').hidden=moon;
-   if(!moon)run(false)
-  };
-  update();
+  const mount=$('.board-mount'),link=$('.board-link a');
+  function show(which){
+   for(const item of buttons)item.setAttribute('aria-pressed',String(item.dataset.sample===which));
+   $('.lunar').hidden=which!=='moon';$('.ball-example').hidden=which!=='drop';$('.board-example').hidden=which!=='board';
+   if(which!=='moon')run(false);
+   if(which==='board'&&!mount.firstElementChild){
+    const frame=document.createElement('iframe');
+    link.href='assets/physlab/planks.html'+(document.documentElement.dataset.sky==='day'?'':'?dark');
+    frame.title='PhysLab 板块模型 · 左侧滑入与反向出发';
+    frame.setAttribute('sandbox','allow-scripts');frame.src=link.href;
+    mount.appendChild(frame)
+   }else if(which!=='board')mount.replaceChildren();
+  }
+  for(const b of buttons)b.onclick=()=>show(b.dataset.sample);
+  update();show('board');
  }
  const physics=`<section class="field-notes"><h2>从一张题图到一段能检查的运动</h2>
  <h3>先读懂谁在动</h3><p>机器人站在木板上，走了几步又跳起来。题里一句话，到了程序里要分清楚，速度是相对木板还是相对地面？脚还踩在板上吗？离开以后，木板还该受多大的力？我做 PhysLab 时，很多时间都花在这些问题上。</p>
@@ -125,7 +149,7 @@ window.JunCases=(()=>{
  <p>我在回放里看轨迹，也查能量收支、约束误差和关键事件。比如一根绳子只能拉，算出负拉力就值得回头查。把时间步减半再算一次，也能发现一些看起来平滑、结果却不稳定的运动。</p>
  <h3>一次自检通过的错题</h3><p>有次拿整卷题图盲测，程序把一道题里的金属液读成了固定方块。它一动不动，数值自检却能通过。我要的是液体压强，程序连研究对象都认错了。</p>
  <p>后来我把提示改成「数值自检（不核验题意）」，也加了静止场景检查。原来那道题离线重放时被拦了下来。能拦住这次错误，离自动解对这类题还有一段路。</p>
- <small>以上是本地实验平台的开发记录。网页只提供两个独立的简化演示。手工整理好的场景和直接输入题图的盲测分开评估。</small></section>`;
+ <small>以上是本地实验平台的开发记录。网页提供板块实验台、环月轨道和篮球反弹演示。手工整理好的场景和直接输入题图的盲测分开评估。</small></section>`;
  function intro(id,body,paras){
   const parts=body.split(/\n{2,}/);
   if(headings[id]&&parts.length>1)return `<section class="tool-story"><div><h2>为什么做</h2>${paras(parts.shift())}</div><div><h2>${headings[id]}</h2>${paras(parts.join('\n\n'))}</div></section>`;

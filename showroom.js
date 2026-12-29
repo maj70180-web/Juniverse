@@ -4,7 +4,7 @@ window.JunShow=(function createExhibits(){
  const $=(q,el=document)=>el.querySelector(q);
  const gallery=[
  ['lake','水面留住了最后一盏灯','镜月湖',7],['front','图书馆正面','南广场',7],['glass','窗里窗外','阶梯幕墙',7],['track','第六道','田径场',7],['gate','穿过东门','东门',7],['college','走廊尽头','七号教学楼',7],['night','入夜以后','校园鸟瞰',7],
- ['desk','灯下的书桌','学习区',32],['stairs','藏在台阶里','储物步梯',32],['lamp','从走廊回来','玄关',32],['paper','写到一半','桌面',32],['balcony','晾晒之前','阳台',32]
+ ['dorm-entry','推开门','四人宿舍',32],['dorm-desk','把线头留在手边','学习区',32],['dorm-lights','晚归','玄关',32],['dorm-fold','翻下来的更衣板','卫浴区',32],['dorm-stairs','藏在台阶里','储物步梯',32],['dorm-night','走廊尽头的灯','寝室过道',32]
  ];
  const stories={
   0:['通知助手','消息整理','把通知里分散的时间、地点和事项拆开，再跟当天的课程排在一起。','桌面课表','后来把最常看的下一节课和近期日程做成桌面小组件。完整周课表留在应用里。'],
@@ -16,20 +16,20 @@ window.JunShow=(function createExhibits(){
   23:['字幕整理','从时间轴开始','先读每段的起止时间，找出重叠和停留过短的句子。','批量调整','剪掉片头就整体提前，补了片头就整体延后。网页小样支持直接粘贴和导出 SRT，所有操作都在浏览器里完成。'],
   26:['链证','从表格到图','同一笔示例流水既保留时间和金额，也在图上连接起点和终点。','再回到表格','沿着某条线索逐笔核对记录，区分汇合、分散、中转和闭环。图里用的是演示数据。'],
   30:['光锥之外','先写窗口，再写宇宙','把桌面、对话框和观测仪器拆成独立图层，安排好观众先读哪句话，何时移开视线。','最后的十四封信','镜头从宿舍一路走到深空，最后又回到一台电脑前。最远和最近的两条消息，放在同一个屏幕上。'],
-  32:['复利公寓','楼里的一天','从六层建筑的公共空间开始，沿着书吧、自习区和生活服务区，走到住四个人的房间。','半夜回来','再把视角降到人眼的高度。书桌下的灯、步梯里的抽屉、洗手台到床边的距离，都要从这条路上重新看一遍。'],
+  32:['四人宿舍','把东西放回顺手的地方','门边留了一个小托盘，钥匙和门卡进屋就能放下。洗漱杯分成四个颜色，底下接水的托盘可以单独拆下来洗。','熄灯以后','我把镜头降到人眼的高度，从阳台往回看。过道和踏步的光只落在脚边，床帘后面还是暗的。'],
   33:['CampusRun','画出一圈','往地图上依次添加折点，把各段距离加在一起。','换个走法','闭合路线以后再设置圈数和步频，方便比较路线。预演只在应用里进行。'],
   35:['跟读录音','一句一句录','每次只呈现一个小段落。先读一遍，再回放刚才的录音。','留下合适的那一遍','重录之前能先试听，确认后再保存。录音留在本机，展示页只用示例句。']
  };
  const screens={0:['notice.png','待办页的空白状态'],6:['pick.jpg','用校园模型的环拍画面测试并排选片'],8:['plan.jpg','复习首页，考试信息为示例'],10:['quiz.jpg','随练的独立试刷模式'],23:['subtitle.jpg','导入示例字幕后的检查结果'],26:['trace.jpg','演示数据生成的交易关系图'],33:['route.jpg','圣井校区地图与路线预演'],35:['english.jpg','跟读录音页，示例句']};
- const views={7:[['library','图书馆'],['campus','全校鸟瞰']],32:[['room','四人间'],['fuli','六层外观']]};
- const films={7:[['campus','章丘入夜','00:48','gate']],32:[['room','走进四人间','00:59','room'],['fuli','六层公寓漫游','00:59','fuli']],30:[['lightcone','光锥之外的 14 封未读信','02:56','lightcone']]};
+ const views={7:[['library','图书馆'],['campus','全校鸟瞰']]};
+ const films={7:[['campus','章丘入夜','00:48','gate']],32:[['dorm','四人宿舍 · 从白天到熄灯','01:00','dorm-entry']],30:[['lightcone','光锥之外的 14 封未读信','02:56','lightcone']]};
  const img=id=>'assets/pics/'+id+'.webp';
  const frame=(k,i)=>`assets/turn/${k}/${String(i).padStart(2,'0')}.webp`;
- const cover=id=>views[id]?frame(views[id][0][0],0):id===30?img('lightcone'):screens[id]?'assets/apps/'+screens[id][0]:'';
+ const cover=id=>id===32?img('dorm-entry'):views[id]?frame(views[id][0][0],0):id===30?img('lightcone'):screens[id]?'assets/apps/'+screens[id][0]:'';
  function tile(id){
   const src=cover(id);
   if(!src)return '';
-  const portrait=[0,8,33].includes(id),tag=views[id]?ico('box')+'自由漫游':id===30?ico('play')+'02:56':'';
+  const portrait=[0,8,33].includes(id),tag=(views[id]||id===32)?ico('box')+'自由漫游':id===30?ico('play')+'02:56':'';
   return `<div class="real ${portrait?'phone-shot':screens[id]?'ui-shot':''}"><img loading="lazy" decoding="async" src="${src}" alt=""></div>${tag?`<span class="media-tag">${tag}</span>`:''}`;
  }
  function spin(id){
@@ -128,7 +128,7 @@ window.JunShow=(function createExhibits(){
  }
  const setFor=id=>gallery.filter(g=>g[3]===id);
  function develop(list){
-  return `<div class="wall">${[7,32].filter(id=>list.includes(id)).map(id=>`<section><div class="sec-head"><h2>${id===7?'山财 · 章丘入夜':'复利公寓 · 四个人的房间'}</h2><a class="more" href="#p-${id}">看模型 ${ico('box')}</a></div>${photos(setFor(id))}</section>`).join('')||'<p>展厅暂时休整。</p>'}</div>`
+  return `<div class="wall">${[7,32].filter(id=>list.includes(id)).map(id=>`<section><div class="sec-head"><h2>${id===7?'山财 · 章丘入夜':'四人宿舍 · 从白天到熄灯'}</h2><a class="more" href="#p-${id}">看模型 ${ico('box')}</a></div>${photos(setFor(id))}</section>`).join('')||'<p>展厅暂时休整。</p>'}</div>`
  }
  let ps=null,dispose=null;
  function clear(){
@@ -154,10 +154,11 @@ window.JunShow=(function createExhibits(){
  const body=id=>{
    const a=stories[id];if(!a)return '';
    return `<section class="process"><h2>制作手记</h2><div>${[1,3].map(n=>`<div><h3>${a[n]}</h3><p>${a[n+1]}</p></div>`).join('')}</div></section>
-    ${views[id]?film(id)+`<div class="sec-head"><h2>虚拟摄影</h2><a href="#photo" class="more">进入影展 ${ico('chevron-right')}</a></div>`+photos(setFor(id).slice(0,3),true):''}${id===23?screen(id):''}`
+    ${views[id]||id===32?(id===32?'':film(id))+`<div class="sec-head"><h2>虚拟摄影</h2><a href="#photo" class="more">进入影展 ${ico('chevron-right')}</a></div>`+photos(setFor(id).slice(0,3),true):''}${id===23?screen(id):''}`
  };
  function lead(id){
   if(views[id])return spin(id);
+  if(id===32)return film(id)+`<div class="dorm-cuts" aria-label="跳到短片中的设计细节">${[[5.1,'共享屏'],[11.1,'折叠更衣板'],[23.9,'抽拉衣篮'],[27.65,'桌面理线'],[41.92,'洗烘柜'],[51.3,'晚归脚灯']].map(([s,label])=>`<button data-seek="${s}"><small>0:${String(Math.floor(s)).padStart(2,'0')}</small> ${label}</button>`).join('')}</div>`;
   if(id===30)return film(id);
   if(id===23)return subtitleDemo();
   if(screens[id])return screen(id);
@@ -165,6 +166,13 @@ window.JunShow=(function createExhibits(){
  }
  function init(id){
   const el=$('.spin');if(el)dispose=viewer(el);
+  if(id===32){
+   const film=$('.cinema video'),marks=document.querySelectorAll('[data-seek]');
+   if(film){
+    for(const b of marks)b.onclick=()=>{film.currentTime=Number(b.dataset.seek);film.play().catch(()=>{})};
+    film.ontimeupdate=()=>{for(const [idx,b] of marks.entries())b.setAttribute('aria-pressed',String(+b.dataset.seek<=film.currentTime&&(!marks[idx+1]||film.currentTime<+marks[idx+1].dataset.seek)))}
+   }
+  }
   if(id===23)wireSubtitles();
   if(id===12)wireBall();
   document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>{dispose?.();document.querySelectorAll('video').forEach(w=>{if(w!==v)w.pause()})}))

@@ -36,16 +36,15 @@ dialog.walk-view.leaving{animation:glide-out .2s ease-in forwards}
 .walk-view .walk-map{position:absolute;top:calc(var(--top) + 68px);right:var(--safe);width:112px;height:112px;border-radius:50%;pointer-events:none;animation:glide-in .5s var(--out)}
 .walk-links{position:absolute;bottom:var(--bottom);left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 2 * var(--safe));overflow:auto;scrollbar-width:none;touch-action:pan-x}
 .walk-links button{flex:none}
-.walk-view button:where(:not(.doorway,[aria-pressed="true"])):hover{background-color:#274a88}
-.walk-view button[aria-pressed="true"],.walk-view .doorway{background:#edf6ff;color:#0c285b}
+.walk-view button:where(:not([aria-pressed="true"])):hover{background-color:#274a88}
+.walk-view button[aria-pressed="true"],
 .walk-view button:is(:focus-visible,:hover){transform:scale(1.03)}
 .walk-view button:active,.orbit-back:active,.walk-gate button:active{transform:scale(.96)}
-.walk-view :is(.walk-load,.walk-tip,.doorway){position:absolute;inset-inline:0;margin:auto;width:fit-content;max-width:80%;text-align:center;line-height:1.65;animation:glide-in .3s var(--ease)}
+.walk-view :is(.walk-load,.walk-tip){position:absolute;inset-inline:0;margin:auto;width:fit-content;max-width:80%;text-align:center;line-height:1.65;animation:glide-in .3s var(--ease)}
 .walk-view .walk-tip,.walk-view .walk-load{padding:9px 18px;border-radius:18px;pointer-events:none}
 .walk-view .walk-load{inset-block:0;height:fit-content}
 .walk-tip{bottom:calc(var(--bottom) + 69px);font-size:13px}
-.walk-view .doorway{top:58%;padding:12px 22px;box-shadow:0 5px 20px #06194255;font-size:16px}
-.walk-tip:has(+.doorway:not([hidden])){display:none}
+
 .walk-credit{position:absolute;right:8px;bottom:1px;font:11px/1.5 var(--lat);text-shadow:0 1px 3px #000;background:#061b3d99;color:white;padding:0 6px;border-radius:5px}
 .walk-stick,.height-pair{position:absolute;bottom:calc(68px + var(--bottom));touch-action:none}
 .walk-stick{display:none;left:var(--safe);width:110px;height:110px;border-radius:50%;background:#0f25585e;border:1px solid #ffffff9e;place-items:center}
@@ -56,7 +55,7 @@ dialog.walk-view.leaving{animation:glide-out .2s ease-in forwards}
  .walk-view .walk-stick{display:grid}.walk-view .lock{display:none}
  .walk-view .walk-tip{bottom:auto;top:calc(var(--top) + 65px);left:var(--safe);right:auto;max-width:calc(100% - 134px);text-align:left}
  .walk-view .walk-map{width:82px;height:82px}
- .walk-view .doorway{top:44%}
+
 }
 @media(max-width:660px){
  .walk-gate{align-items:stretch;flex-direction:column;gap:13px}.walk-gate button{min-height:49px}
@@ -65,6 +64,11 @@ dialog.walk-view.leaving{animation:glide-out .2s ease-in forwards}
  .walk-view button{padding:0 11px;font-size:13px}.walk-view .leave-tour{padding:4px 13px 4px 8px;font-size:14px;gap:6px}
  .walk-modes,.walk-links{padding:3px}
  .orbit-back{min-height:50px;padding:6px 20px 6px 9px;font-size:15px;margin-bottom:20px}
+}
+@media(max-width:399px){
+ .walk-view .walk-modes button{padding:0 8px}
+ .walk-view .leave-tour{font-size:13px;gap:3px;padding-inline:6px 10px}
+ .walk-view .walk-modes{gap:0}
 }
 @media(max-height:470px){
  .walk-view .walk-tip,.walk-view .walk-map{display:none}
