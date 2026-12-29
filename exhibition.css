@@ -6,7 +6,7 @@ button:disabled{cursor:default;opacity:.43}
 .real.ui-shot>img{position:static;width:86%;height:84%;object-position:top;object-fit:cover;border-radius:6px;box-shadow:0 9px 24px #07102930}
 .real.phone-shot>img{position:static;width:53%;height:145%;object-fit:cover;object-position:top;border-radius:18px;border:4px solid #24334a;box-shadow:0 5px 25px #02143230;transform:translateY(10%) rotate(-6deg)}
 .work[href="#p-0"] .phone-shot>img{width:38%;height:121%;transform:translate(-50%,9%) rotate(-5deg)}
-.work[href="#p-0"] .phone-shot:after{content:"下一节课\A高等数学\A08:30 · 18 分钟后";white-space:pre;position:absolute;right:6%;bottom:25%;font-size:clamp(12px,1.05vw,18px);font-weight:600;line-height:1.8;transform:rotate(3deg);background:linear-gradient(125deg,#447be2,#274cb7);color:#fff;box-shadow:0 10px 30px #06122f33;border-radius:15px;padding:5% 7%}
+.work[href="#p-0"] .phone-shot:after{content:"下一节课\A高等数学\A 08:30 · 18 分钟后";white-space:pre;position:absolute;right:6%;bottom:25%;font-size:clamp(12px,1.05vw,18px);font-weight:600;line-height:1.8;transform:rotate(3deg);background:linear-gradient(125deg,#447be2,#274cb7);color:#fff;box-shadow:0 10px 30px #06122f33;border-radius:15px;padding:5% 7%}
 .art:not(.on) .real{transform:scale(1.07)}
 .work:hover .real{transform:scale(1.045)}
 .art .media-tag{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:7px;color:white;background:#071833ab;backdrop-filter:blur(10px);font:550 12px var(--lat);padding:7px 12px;border-radius:80px;left:14px;bottom:14px}
