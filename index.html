@@ -1,0 +1,308 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%23155aff%22%3E%3Cpath%20d%3D%22M46%2015h27L61%2065C54%2093%2018%2093%2012%2070l16-7c4%2011%2014%2010%2017-2l7-29H41Z%22/%3E%3Cpath%20d%3D%22M12%2059C-1%2060%2012%2044%2038%2034%2022%2043%2014%2051%2017%2052%2029%2056%2072%2034%2078%2022c3-6-4-5-4-5%2022-4%205%2015-8%2023S30%2059%2012%2059Z%22/%3E%3Cpath%20d%3D%22M80%2045Q82%2059%2095%2060%2082%2062%2080%2075%2078%2062%2065%2060%2078%2059%2080%2045Z%22/%3E%3C/svg%3E"><title>Juniverse · Jun 的创作手记</title>
+<meta name="theme-color" content="#080f20">
+<script>try{if(localStorage.getItem('juniverse.sky')==='day')document.documentElement.dataset.sky='day'}catch{}</script>
+<style>
+/* 夜空是默认主题。浅色阅读时使用雾蓝色。 */
+:root{color-scheme:dark;--bg:#080f20;--ink:#ecf3ff;--muted:#a5b6d2;--blue:#83b7ff;--line:#20304b;--soft:#132645;--panel:#101d35;--focus:#a3d5ff;--logo:#578aff;--hover:#122340;--shadow:#03091abd;--rim:#304566;--tint:#173971;--star:#c9e5ff;background:var(--bg);color:var(--ink)}
+:root[data-sky="day"]{color-scheme:light;--bg:#d2e3f9;--ink:#0b203f;--muted:#3d5674;--blue:#104fb9;--line:#aabfdf;--soft:#bed5f4;--panel:#e1edff;--focus:#184cb1;--logo:#155aff;--hover:#bcd4f3;--shadow:#375b8560;--rim:#9bb5da;--tint:#a8c8fd;--star:#164fd9}
+*{box-sizing:border-box;transition:color .24s,background-color .28s,border-color .24s,transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s,opacity .24s,fill .24s}
+body{margin:0;min-height:100vh;background:var(--bg);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+button,a,input,textarea,select{font:inherit;color:inherit;border:0;background:none;text-decoration:none}
+button,a{cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:hover,a:hover,.active{color:var(--blue)}
+button:active,a:active{transform:scale(.965)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+::selection{background:#345db9;color:#f4f8ff}
+svg{width:19px;height:19px;vertical-align:middle;flex:none}
+header,main,footer{width:min(1000px,90%);margin:auto}
+header,nav,.row,.tools,footer,.brand{display:flex;align-items:center;gap:18px}
+header,footer,.row{justify-content:space-between}
+header{height:86px}
+nav{gap:30px}
+nav button{position:relative;padding:7px 0}
+nav button:after{content:"";position:absolute;bottom:0;left:26%;width:48%;height:3px;background:var(--blue);border-radius:3px;transform:scaleX(0);transition:transform .27s}
+nav button:hover:after{transform:scaleX(.45)}
+nav .active:after,nav .active:hover:after{transform:scaleX(1)}
+.brand{font:bold 23px Arial,sans-serif;letter-spacing:-1px;gap:4px}
+.brand svg{fill:var(--logo);width:44px;height:44px}
+.brand:hover svg{transform:rotate(-9deg) scale(1.09)}
+.tools{gap:4px;margin-right:-9px}
+.tools button,dialog .row>button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%}
+.tools button:hover,dialog .row>button:hover{background:var(--soft);color:var(--blue);transform:scale(1.06)}
+#theme:hover svg{transform:rotate(24deg)}
+.tools button:active{transform:scale(.9)}
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;aspect-ratio:1080/340;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1{font:700 clamp(62px,7.6vw,100px)/1.07 Arial,sans-serif;letter-spacing:-.076em;margin:0 0 0 -.045em}
+.hero p{font-size:16px;margin:16px 0 0;color:var(--muted);line-height:1.9}
+.hero p::first-line{color:var(--ink);font-weight:500}
+small,time,footer{font-size:13px;color:var(--muted)}
+.primary{background:#215ed6;color:#f9fbff!important;padding:10px 19px;border-radius:10px;display:inline-flex;gap:12px;align-items:center;font-size:14px}
+.primary:hover{background:#184fbf;transform:translateY(-1px)}
+section{margin-top:32px}
+h2{font-size:23px;margin:0;letter-spacing:-.6px}
+section .row>button{font-size:14px;color:var(--blue);padding:5px 0}
+section .row>button:hover{color:var(--ink);transform:translateX(2px)}
+section .row>button svg{display:none}
+.grid{margin-top:10px}
+.card,.note{border-bottom:1px solid var(--line);text-align:left;width:100%;position:relative}
+.card{padding:21px 0;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center}
+.card .row{display:contents}
+.card .row>svg{grid-area:1/3/3/4;color:var(--muted)}
+.card:hover .row>svg{transform:translate(3px,-3px);color:var(--blue)}
+.icon{display:grid;place-items:center;grid-area:1/1/3/2;background:var(--soft);color:var(--blue);width:46px;height:46px;border-radius:14px}
+.icon svg{width:23px;height:23px}
+.card:hover .icon{transform:rotate(-6deg) scale(1.07);background:var(--tint)}
+.card strong{grid-area:1/2;font-size:18px}
+.card p{grid-area:2/2;margin:3px 12px 0 0;color:var(--muted);font-size:14px}
+.card small{display:none}
+.note{display:flex;align-items:center;gap:18px;padding:18px 0}
+.note svg:last-child{margin-left:auto;color:var(--muted)}
+.note:hover svg{transform:translateX(3px);color:var(--blue)}
+.note time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note:active,.card:active{transform:scale(.99)}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:22px 0}
+footer button:hover{transform:translateY(-2px)}
+dialog{color:inherit;background:var(--panel);border:1px solid var(--rim);box-shadow:0 20px 65px var(--shadow);border-radius:20px;width:min(540px,94%);padding:28px;max-height:88dvh}
+dialog::backdrop{background:var(--shadow);backdrop-filter:blur(5px)}
+input,textarea,select{display:block;width:100%;padding:10px;border:1px solid var(--rim);border-radius:9px;background:var(--soft);margin:10px 0}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+textarea{height:145px}
+article{white-space:pre-wrap;margin:20px 0;line-height:2}
+article,.note,.card,h2{overflow-wrap:anywhere}
+#q{margin-top:18px}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px) scale(.984)}}
+header,footer,.hero h1,.hero p,section,.card,.note,dialog[open] #panel>*{animation:enter .48s backwards}
+.hero canvas{animation:fade .7s backwards}
+.hero p{animation-delay:.05s}
+section{animation-delay:.09s}
+.card:nth-child(2){animation-delay:.04s}
+.card:nth-child(3){animation-delay:.08s}
+dialog[open]{animation:rise .25s backwards}
+dialog[open]::backdrop{animation:fade .24s backwards}
+dialog.out,dialog.out::backdrop{opacity:0;transition:opacity .18s,transform .18s}
+dialog.out{transform:scale(.97)}
+::view-transition-old(root){animation:fade .19s reverse both}
+::view-transition-new(root){animation:fade .36s both}
+@media(max-width:760px){
+header{height:auto;flex-wrap:wrap;padding:14px 0 0;row-gap:10px}
+nav{order:3;width:100%;justify-content:space-around;gap:5px;font-size:14px}
+.brand{font-size:21px}.brand svg{width:36px;height:36px}
+.hero{aspect-ratio:auto;padding:32px 0 46vw}
+.hero canvas{width:155%;height:auto;left:-55%;bottom:0;top:auto}
+.hero p{font-size:14px;margin-top:10px}
+h1{font-size:min(17vw,90px)}
+.note{gap:10px;font-size:14px}.note time{font-size:12px}
+.card{grid-template-columns:54px minmax(0,1fr) 20px;padding:17px 0}
+.icon{width:40px;height:40px}.icon svg{width:21px;height:21px}
+.card p{font-size:13px}.card strong{font-size:17px}
+section{margin-top:22px}h2{font-size:21px}
+dialog{padding:20px}input,select,textarea{font-size:16px}
+footer{font-size:12px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before,dialog::backdrop,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}}
+</style></head><body>
+<header><button class="brand" onclick="go(0)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#155aff"><path d="M46 15h27L61 65C54 93 18 93 12 70l16-7c4 11 14 10 17-2l7-29H41Z"/><path d="M12 59C-1 60 12 44 38 34 22 43 14 51 17 52 29 56 72 34 78 22c3-6-4-5-4-5 22-4 5 15-8 23S30 59 12 59Z"/><path d="M80 45Q82 59 95 60 82 62 80 75 78 62 65 60 78 59 80 45Z"/></svg>Juniverse</button><nav></nav><div class="tools"><button title="搜索" onclick="searchAll()"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button><button title="切换为雾蓝" id="theme" onclick="darkMode()"><svg class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button></div></header>
+<main></main><footer>© 2026 Juniverse <button onclick="scrollTo({top:0,behavior:'smooth'})">回到顶部 <svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></button></footer>
+<dialog><div class="row"><h2 id="heading"></h2><button title="关闭" onclick="hide()"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="panel"></div></dialog>
+<script id="data" type="application/json">[["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里发来一大段活动通知，我最想知道两件事。什么时候去？那节课有没有空？\n\n这个 Android 项目把通知提取和课表放到一起。粘贴一段文字，就能把时间、事项和截止日期整理出来。"],["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","这是一个语音对话原型。小程序负责录音，后端把声音转换成文字，交给 DeepSeek 回答，再将回答合成为语音。\n\n目前展示的是设计思路，在线服务尚未开放。"],["作品","桌面课表","Android 小组件","2026-11-26","把下一节课和近期安排放在手机桌面，解锁就能看见。","通知助手里的一个独立组件。桌面空间有限，所以我把时间和接下来的安排放在最显眼的位置，详细周课表留在应用里。"],["手记","一段语音从录音到回答，要经过哪几步？","开发笔记","2026-11-28","","做微信语音助手时，我把一次对话拆成了三步。\n\n第一步，把录音识别成文字。第二步，把问题交给对话模型。第三步，把回答合成为语音，传回小程序播放。\n\n分开看每一步的结果，就容易判断问题出在听错了、答错了，还是播放出了问题。"],["手记","把课表搬到桌面上","设计笔记","2026-11-26","","桌面上的位置只够放几行字。比起一整周的安排，出门前更需要的是下一节课的时间和地点。\n\n所以我给通知助手做了紧凑版小组件，把完整的课程表留给周视图。"]]</script>
+<script>
+const $=s=>document.querySelector(s),d=$('dialog'),data=JSON.parse($('#data').textContent),local=location.protocol=='file:',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),names=['首页','作品','手记','关于'],icons=['<svg class="lucide lucide-bell-ring" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /> </svg>','<svg class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg>','<svg class="lucide lucide-calendar-days" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /> </svg>','<svg class="lucide lucide-box" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /> <path d="m3.3 7 8.7 5 8.7-5" /> <path d="M12 22V12" /> </svg>']
+let page=0
+function go(i){location.hash=['home','work','notes','about'][i];scrollTo(0,0)}
+onhashchange=()=>document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(render):render()
+function render(){
+page=Math.max(0,['home','work','notes','about'].indexOf(location.hash.slice(1)))
+$('nav').innerHTML=names.map((n,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+n+'</button>').join('')
+let cards='',notes='',count=0
+data.forEach(([k,t,a,date,desc],i)=>{if(k==='作品'){if(!page&&count++>=3)return;cards+='<button class="card" onclick="detail('+i+')"><div class="row"><span class="icon i'+i%3+'">'+(icons[['通知助手','微信语音助手','桌面课表'].indexOf(t)]||icons[3])+'</span><svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></div><strong>'+esc(t)+'</strong><p>'+esc(desc)+'</p><small>'+esc(a)+'</small></button>'}else notes+=line(i)})
+$('main').innerHTML=(!page?'<div class="hero"><canvas width="2160" height="680" aria-hidden="true"></canvas><h1>Juniverse</h1><p>你好，我是 Jun<br>我把做过的软件和开发时的笔记放在这里</p></div>':'')+(page<2?section(1,'作品','<div class="grid">'+cards+'</div>'):'')+(page===0||page===2?section(2,'手记',notes):'')+(page===3?'<section><h2>关于我</h2><article>你好，我是 Jun。\n\n我喜欢从日常生活里找开发灵感，比如把群通知整理成日程，或者让手机桌面直接显示下一节课。\n\n这里收集了我做过的工具、还在试验的想法，以及开发过程中写下的笔记。</article></section>':'')
+if(!page)paint()
+}
+function section(i,title,html){return '<section><div class="row"><h2>'+(page?names[i]:title)+'</h2>'+(!page?'<button onclick="go('+i+')">全部'+names[i]+' <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button>':'')+'</div>'+html+'</section>'}
+function line(i){return '<button class="note" onclick="detail('+i+')"><time>'+esc(data[i][3])+'</time>'+esc(data[i][1])+'<svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></button>'}
+function show(t,h){$('#heading').textContent=t;$('#panel').innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0}
+function hide(){d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},200)}
+d.oncancel=e=>{e.preventDefault();hide()}
+function detail(i){let [k,t,a,date,s,b,u]=data[i];show(t,'<small>'+esc(a)+' · '+esc(date)+'</small><article>'+esc(b||s)+'</article>'+(u&&/^https?:\/\//i.test(u)?'<a class="primary" rel="noopener noreferrer" target="_blank" href="'+esc(u)+'">访问项目 <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a> ':'')+(local?'<button onclick="edit('+i+')">编辑记录</button>':''))}
+function searchAll(){show('搜索','<input placeholder="搜索作品和手记" id="q"><div id="hits"></div>');let q=$('#q');q.oninput=()=>$('#hits').innerHTML=data.map((r,i)=>r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase())?line(i):'').join('')||'没有找到相关内容';q.oninput();q.focus()}
+const root=document.documentElement,themeButton=$('#theme')
+const sunIcon='<svg class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg>',moonIcon='<svg class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg>'
+function syncTheme(){
+ const day=root.dataset.sky==='day'
+ themeButton.innerHTML=day?moonIcon:sunIcon
+ themeButton.title=day?'切换为深夜蓝':'切换为雾蓝'
+ themeButton.setAttribute('aria-label',themeButton.title)
+ $('meta[name="theme-color"]').content=day?'#d2e3f9':'#080f20'
+}
+function darkMode(){
+ const day=root.dataset.sky!=='day'
+ const update=()=>{
+   if(day)root.dataset.sky='day'
+   else root.removeAttribute('data-sky')
+   syncTheme()
+   if($('canvas'))paint()
+ }
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(update)
+ else update()
+ try{localStorage.setItem('juniverse.sky',day?'day':'night')}catch{}
+}
+syncTheme()
+
+/* 在透明画布上绘制星空，切换主题时重绘。 */
+function paint(){
+ const canvas=$('canvas'),c=canvas.getContext('2d'),day=root.dataset.sky==='day'
+ c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,1080,340)
+ let seed=109
+ const r=()=> (seed=seed*16807%2147483647)/2147483647
+ function dot(x,y,radius,col){
+   c.fillStyle=col;c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill()
+ }
+ function radial(x,y,size,stops){
+   const g=c.createRadialGradient(x,y,0,x,y,size)
+   for(const [t,color] of stops) g.addColorStop(t,color)
+   return g
+ }
+ function glow(x,y,size,color){
+   dot(x,y,size,radial(x,y,size,[[0,color+'99'],[.34,color+'38'],[1,color+'00']]))
+ }
+ const blue=day?'#154fce':'#b6dcff',cx=800,cy=151,rad=115,tilt=-.365
+ glow(cx,cy-7,252,day?'#8ab9ff':'#144edc')
+ for(let i=0;i<400;i++){
+   const x=431+r()*650,y=3+r()*318,a=r()**3
+   c.globalAlpha=(.25+r()*.65)*Math.min(1,(x-431)/115,y/28,(1080-x)/30)
+   dot(x,y,.3+a, r()>.5?blue:(day?'#3479d8':'#7798f4'))
+ }
+ c.globalAlpha=1
+ function star(x,y,a){
+   glow(x,y,a*2.3,day?'#6699ee':'#468bff')
+   c.fillStyle=day?'#1254cc':'#e0f1ff';c.beginPath();c.moveTo(x,y-a)
+   for(let j=0;j<4;j++){
+     const t=j*Math.PI/2
+     c.quadraticCurveTo(x,y,x+a*Math.cos(t)*.79,y+a*Math.sin(t))
+   }
+   c.fill()
+ }
+ for(const p of [[622,68,13],[1037,146,8],[511,169,6],[923,50,5],[729,24,4],[550,98,3],[990,209,4]])star(...p)
+ function orbit(a,b,rx,ry,w,col){
+   c.beginPath();c.ellipse(cx,cy,rx,ry,tilt,a,b);c.lineWidth=w;c.strokeStyle=col;c.stroke()
+ }
+ function rings(front){
+   const a=front?0:Math.PI,b=front?Math.PI:2*Math.PI
+   orbit(a,b,248,43,1,blue+'a0')
+   orbit(a,b,237,38,2.3,day?'#194dc9':'#d0eaff')
+   orbit(a,b,232,36,.85,blue)
+   orbit(a,b,223,33,4,day?'#2c63cd62':'#729bfa6b')
+   orbit(a,b,204,28,.9,blue+'97')
+ }
+ rings(false)
+ // 星球的昼夜边界和细密的印刷颗粒
+ c.save()
+ dot(cx,cy,rad,radial(cx-74,cy-87,220,[[0,'#edfaff'],[.08,'#a6e1ff'],[.28,'#549eff'],[.52,'#245fff'],[.78,'#15349d'],[1,'#071746']]))
+ c.clip()
+ c.translate(cx,cy);c.rotate(tilt)
+ for(let i=-rad*2;i<rad*2;i++){
+   const y=i/2
+   const band=Math.sin(y*.17)*.036+Math.cos(y*.36)*.024+r()*.035
+   c.strokeStyle=band>0?'#dbf4ff':'#04144f';c.globalAlpha=Math.abs(band);c.lineWidth=.95
+   c.beginPath();c.moveTo(-rad,y);c.bezierCurveTo(-35,y+32,50,y+28,rad,y);c.stroke()
+ }
+ c.globalAlpha=1
+ for(let i=0;i<33000;i++){
+   const x=r()*230-115,y=r()*230-115
+   c.fillStyle=r()>.52?'#bde6ff47':'#061d673d'
+   const sz=r()*.96+.26;c.fillRect(x,y,sz,sz)
+ }
+ c.restore()
+ c.lineWidth=1.15
+ c.strokeStyle=radial(cx-76,cy-75,225,[[0,'#ebfbff'],[.5,'#7dbfff'],[1,'#406dff55']])
+ c.beginPath();c.arc(cx,cy,rad,0,7);c.stroke()
+ rings(true)
+ for(const [x,y,size] of [[578,226,7],[984,46,12]]){
+   dot(x,y,size,radial(x-size*.65,y-size*.7,size*2,[[0,'#dcf4ff'],[.45,'#679fff'],[1,'#14359c']]))
+ }
+ // 三层山脊
+ for(let j=0;j<3;j++){
+   let n=0
+   for(let x=360;x<1080;x++){
+     n=n*.91+r()*4.1-2.05
+     const y=314+j*27-(x-460)*.13+Math.sin(x/52+j*1.8)*21+Math.sin(x/17+j)*6+n
+     c.fillStyle=(day?['#82abef','#426fe0','#174995']:['#4476cc','#1c4389','#0d244b'])[j]
+     c.fillRect(x,y,1,350-y)
+     c.fillStyle=day?'#cee4ff82':'#9acedf66'
+     c.fillRect(x,y,1,1.4)
+     for(let k=0;k<10;k++)c.fillRect(x,y+r()**2*44,r()*1.5,.85)
+   }
+ }
+ // 让边缘融入页面底色
+ function mask(x,y,stops){
+   const g=c.createLinearGradient(0,0,x,y)
+   for(const [pos,alpha] of stops)g.addColorStop(pos,'rgba(0,0,0,'+alpha+')')
+   c.fillStyle=g;c.fillRect(0,0,1080,340)
+ }
+ c.globalCompositeOperation='destination-in'
+ mask(1080,0,[[0,0],[.36,0],[.515,1],[.957,1],[1,0]])
+ mask(0,340,[[0,0],[.06,1],[.8,1],[.94,.66],[1,0]])
+ c.globalCompositeOperation='source-over'
+}
+const storageKey='mqj-'+location.pathname+'-'+(document.documentElement.dataset.version||'initial');if(local){
+$('.tools').insertAdjacentHTML('afterbegin','<button title="写记录" onclick="edit(-1)"><svg class="lucide lucide-square-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /> </svg></button>')
+$('footer').insertAdjacentHTML('beforeend','<button onclick="save()">导出网站</button>')
+try{let v=localStorage.getItem(storageKey);if(v)data.splice(0,data.length,...JSON.parse(v))}catch{}
+}
+function edit(i){
+let row=data[i]||['作品','','',new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),'','','']
+show('写记录','<form><select><option>作品</option><option>手记</option></select><input placeholder="标题" required maxlength="55"><input placeholder="平台或分类" required><input type="date" required><input placeholder="作品简介" maxlength="95"><textarea placeholder="正文" required></textarea><input type="url" pattern="https?://.+" placeholder="项目链接（选填）"><button class="primary">保存到本机</button> '+(i>=0?'<button type="button" id="del">删除</button>':'')+'<p><small>保存后请从页底导出网站，保留最新文件作为备份。</small></p></form>')
+let f=$('form');row.forEach((v,j)=>f.elements[j].value=v)
+f.onsubmit=e=>{e.preventDefault();let v=Array.from(f.elements).slice(0,7).map(x=>x.value.trim());if(!v[1]||!v[5])return alert('请填写标题和正文');if(i<0)data.unshift(v);else data[i]=v;syncData()}
+if(i>=0)$('#del').onclick=()=>{if(confirm('确定删除这条记录？')){data.splice(i,1);syncData()}}
+}
+function syncData(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{alert('浏览器无法保存，请立即导出网站')}hide();render()}
+function save(){let doc=document.documentElement.cloneNode(true);doc.dataset.version=Date.now();doc.querySelector('#data').textContent=JSON.stringify(data).replaceAll('<','\\u003c');for(let s of ['main','nav','#panel','#heading'])doc.querySelector(s).innerHTML='';doc.querySelector('.tools button').remove();doc.querySelector('footer button:last-child').remove();doc.querySelector('body').className='';doc.querySelector('dialog').removeAttribute('open');doc.querySelector('dialog').className='';doc.removeAttribute('data-sky');doc.querySelector('meta[name="theme-color"]').content='#080f20';doc.querySelector('#theme').innerHTML=sunIcon;doc.querySelector('#theme').title='切换为雾蓝';doc.querySelector('#theme').setAttribute('aria-label','切换为雾蓝');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.outerHTML],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+render()
+</script><!-- ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ --></body></html>
