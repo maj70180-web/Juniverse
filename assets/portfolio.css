@@ -1,0 +1,136 @@
+/* JunSpace / portfolio index */
+.hero{min-height:0}
+.top.solid{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.brand,.shelf .work h3{color:var(--ink)}
+.hero-copy{padding-top:clamp(48px,8vh,96px);max-width:min(52vw,570px)}
+.hero h1{font-size:clamp(41px,5.1vw,70px);letter-spacing:-.035em}
+.hero .lead{font-size:clamp(16px,1.4vw,18px);line-height:1.85;max-width:28em;letter-spacing:.01em;margin-top:17px}
+.hero .acts{align-items:center;gap:22px;margin-top:24px}
+.hero .btn{padding-inline:24px;border-radius:13px;min-height:46px}
+.try-scene,.section-link,.dispatch a{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:600;line-height:1.5;transition:transform .28s var(--ease),color .28s}
+.try-scene{padding:12px 4px}
+.try-scene .i,.section-link .i,.dispatch .i{width:19px;height:19px;transition:transform .45s var(--out)}
+.try-scene:hover,.section-link:hover,.dispatch a:hover{color:var(--link);transform:translateY(-2px)}
+.try-scene:hover .i{transform:rotate(-12deg) scale(1.14)}
+.try-scene:active,.hero .btn:active,.section-link:active,.dispatch a:active{transform:scale(.965)}
+.home-edition{padding-top:clamp(18px,3vh,36px)}
+.edition-title{display:flex;align-items:center;gap:22px;margin:0 0 21px}
+.edition-title:after{content:"";height:1px;flex:1;background:var(--line)}
+.edition-title h2,.journal h2{font-size:clamp(21px,2vw,25px)}
+.shelf.highlights{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.highlights .art{border-radius:14px;aspect-ratio:16/9}
+.shelf .work h3{font-size:clamp(18px,1.55vw,22px);transition:color .28s var(--ease)}
+.shelf .work:hover h3{color:var(--link)}
+.highlights .work h3{font-size:clamp(17px,1.44vw,20px)}
+.highlights .work .desc{font-size:14px;line-height:1.65;margin:6px 0 0}
+.highlights .copy{padding:15px 0 0}
+.highlights .art .media-tag{display:none}
+.dispatch{display:flex;gap:20px;align-items:baseline;border-top:1px solid var(--line);margin-top:clamp(42px,5vw,64px);padding:28px 0 0}
+.dispatch h2{font-size:16px;white-space:nowrap}
+.dispatch p{margin:0;color:var(--mute);font-size:15px;line-height:1.8}
+.dispatch a{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--link)}
+.dispatch .i{align-self:center;width:16px}
+body[data-page=home] footer{margin-top:clamp(20px,4vh,60px)}
+.foot .secondary{display:flex;gap:26px}
+.foot .local:empty{display:none}
+.pagehead{padding-top:clamp(78px,10vh,126px);padding-bottom:clamp(68px,10vh,108px)}
+.pagehead:has(.orbit-back){padding-top:clamp(56px,8vh,108px)}
+.pagehead .section-link{color:var(--link);font-size:15px;padding:4px 0}
+.collection .controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.collection,.journal{padding-top:15px}
+.collection .chips{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(18px,3vw,40px);margin:0}
+.collection .chip{position:relative;box-shadow:none;border-radius:0;line-height:1.5;background:transparent;color:var(--mute);padding:0 0 13px;height:auto;font-size:16px}
+.collection .chip[aria-pressed=true]{color:var(--ink);font-weight:700}
+.collection .chip:after{position:absolute;left:0;right:0;bottom:-1px;height:3px;content:"";border-radius:3px;background:var(--logo);transform:scaleX(0);transition:transform .36s var(--out)}
+.collection .chip[aria-pressed=true]:after{transform:scaleX(1)}
+.collection .chip:hover{color:var(--link);transform:none}
+.collection .chip:active{transform:scale(.97)}
+.platform-pick{margin:0 0 12px auto;display:flex;align-items:center;color:var(--mute);position:relative;gap:6px;font-size:14px;transition:color .24s,transform .24s}
+.platform-pick:is(.chosen,:hover){color:var(--link)}
+.platform-pick:hover{transform:translateY(-1px)}
+.platform-pick .i{width:16px;height:16px}
+.collection .platform-pick select{cursor:pointer;opacity:0;position:absolute;inset:0;width:100%;min-width:100%;height:100%;padding:0}
+.platform-pick:focus-within{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
+.clear-platform{display:none}
+.journal .log,.journal .sec-head{max-width:980px}
+.journal section+section{margin-top:52px}
+.journal .sec-head{margin:0}
+.journal .log{margin:10px 0 0}
+@media(min-width:760px) and (max-width:980px){
+ .hero h1{font-size:5.18vw}.hero-copy{max-width:44vw}.hero .lead{font-size:15px}
+ .shelf.highlights{gap:17px}.highlights .art{border-radius:12px}
+}
+@media(max-width:840px){
+ .shelf.highlights{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
+ .collection .controls{gap:14px}
+ .collection .chips{gap:18px}
+ .collection .chip{font-size:15px}
+}
+@media(max-width:759px){
+ .hero-copy{padding-top:clamp(18px,3.4svh,40px);max-width:none;text-align:center}
+ .hero h1{font-size:clamp(33px,10.55vw,50px)}
+ .hero .lead{margin:15px auto 0;line-height:1.85;font-size:clamp(13px,3.86vw,16px);letter-spacing:0}
+ .hero .acts{justify-content:center;gap:18px;margin-top:14px}
+ .hero .btn,.hero .try-scene{font-size:14px}
+ .hero .btn{flex:none;min-height:44px;height:44px;padding-inline:20px}
+ .home-edition{padding-top:14px}
+ .edition-title{margin-bottom:16px;gap:14px}
+ .dispatch{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:35px;padding-top:20px}
+ .dispatch p{grid-row:2;grid-column:1/-1;font-size:14px}
+ .dispatch h2{font-size:16px}
+ .pagehead,.pagehead:has(.orbit-back){padding:60px 0 68px}
+ .pagehead .sub{margin-top:8px}
+ .pagehead h1{font-size:clamp(30px,8vw,44px)}
+ .collection .chip{font-size:14px}
+ .collection .controls{margin-bottom:22px}
+ .platform-pick{font-size:13px}
+ .dock{width:min(calc(100vw - 32px),340px)}
+ .dock a{padding:7px 0}
+ .foot .secondary{gap:14px}
+}
+@media(max-width:620px){
+ .collection .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .collection .chips{justify-content:space-between;gap:0}
+ .collection .chip{height:41px;padding:0 0 8px;min-width:32px}
+ .collection .platform-pick{margin:0 0 8px 5px;justify-self:end;position:relative;height:36px;min-width:32px;justify-content:center}
+ .collection .platform-pick span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ .collection .platform-pick .i{height:18px;width:18px}
+ .collection .platform-pick.chosen:after{content:"";position:absolute;right:0;top:4px;border-radius:50%;width:6px;height:6px;background:var(--logo)}
+ .collection .clear-platform{display:inline-flex;align-items:center;gap:6px;margin:-8px 0 20px;padding:6px 11px;color:var(--link);background:var(--hover);border-radius:9px;font-size:13px;transition:transform .25s var(--out);animation:glide-in .32s var(--out)}
+ .clear-platform:active{transform:scale(.96)}
+ .clear-platform .i{width:15px;height:15px}
+ .collection .shelf{gap:30px}
+ .shelf.highlights{gap:23px 14px}
+ .highlights .work h3{font-size:clamp(15px,3.9vw,18px);text-wrap:pretty}
+ .highlights .copy{padding:10px 0 0}
+ .highlights .art{border-radius:10px;aspect-ratio:1.65}
+ .highlights .work .desc{font-size:13px;line-height:1.6;margin-top:4px}
+ .highlights .phone-shot:after{display:none}
+ .foot{justify-content:space-between}
+ .foot .secondary{order:3;flex-basis:100%}
+}
+@media(max-width:540px) and (max-height:759px){
+ .hero-copy{padding-top:14px}
+ .hero .lead{margin-top:10px}
+ .hero .acts{margin-top:10px}
+ .home-edition{padding-top:8px}
+ .edition-title{margin-bottom:12px}
+ .highlights .art{aspect-ratio:1.78}
+}
+@media(max-width:360px){
+ .hero .lead{font-size:clamp(12px,3.83vw,14px)}
+ .hero .acts{gap:10px}
+ .hero .btn{padding-inline:15px}
+ .hero .try-scene{font-size:13px}
+ .highlights .work .desc{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .dispatch,.edition-title,.collection .controls,.journal section,.section-link{animation:glide-in .48s var(--out) both}
+ .intro .hero-copy>:nth-child(2){animation-delay:.22s}
+ .intro .hero-copy>:nth-child(3){animation-delay:.33s}
+ .intro .hero h1{animation-delay:0s}
+ .highlights .work{animation:glide-in .6s var(--out) backwards}
+ .highlights .work:nth-child(2){animation-delay:.05s}
+ .highlights .work:nth-child(3){animation-delay:.1s}
+ .highlights .work:nth-child(4){animation-delay:.15s}
+}
