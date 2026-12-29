@@ -130,6 +130,33 @@ window.JunShow=(function createExhibits(){
  function develop(list){
   return `<div class="wall">${[7,32].filter(id=>list.includes(id)).map(id=>`<section><div class="sec-head"><h2>${id===7?'山财 · 章丘入夜':'四人宿舍 · 从白天到熄灯'}</h2><a class="more" href="#p-${id}">看模型 ${ico('box')}</a></div>${photos(setFor(id))}</section>`).join('')||'<p>展厅暂时休整。</p>'}</div>`
  }
+ function addPlayback(viewer){
+  let button,playing=false,timer;
+  function reset(){
+   clearTimeout(timer);
+   if(playing&&!document.hidden)timer=setTimeout(()=>viewer.next(),4500)
+  }
+  function setPlay(on){
+   playing=on;
+   const label=on?'暂停播放':'自动播放相册';
+   button.title=label;button.setAttribute('aria-label',label);button.innerHTML=ico(on?'pause':'play');
+   reset()
+  }
+  viewer.on('uiRegister',()=>viewer.ui.registerElement({
+   name:'slideshow',order:9,isButton:true,title:'自动播放相册',
+   onInit:el=>{button=el;setPlay(false)},
+   onClick:()=>setPlay(!playing)
+  }));
+  viewer.on('change',reset);
+  viewer.on('pointerDown',e=>{if(playing&&!button.contains(e.originalEvent.target))setPlay(false)});
+  viewer.on('zoomPanUpdate',()=>{
+   const s=viewer.currSlide;
+   if(playing&&s&&s.currZoomLevel>s.zoomLevels.initial+.001)setPlay(false)
+  });
+  const stop=()=>{playing=false;clearTimeout(timer);document.removeEventListener('visibilitychange',reset)};
+  document.addEventListener('visibilitychange',reset);
+  viewer.on('close',stop);viewer.on('destroy',stop)
+ }
  let ps=null,dispose=null;
  function clear(){
   dispose?.();dispose=null;
@@ -149,6 +176,7 @@ window.JunShow=(function createExhibits(){
   }
   if(!window.PhotoSwipe){window.open(dataSource[index].src,'_blank','noopener');return}
   ps=new window.PhotoSwipe({dataSource,index,bgOpacity:.96,showHideAnimationType:'fade',closeTitle:'关闭',zoomTitle:'放大或缩小',arrowPrevTitle:'上一张',arrowNextTitle:'下一张',errorMsg:'画面暂时打不开',wheelToZoom:true});
+  if(target.closest('.portraits')&&dataSource.length>1)addPlayback(ps);
   ps.on('destroy',()=>{ps=null});ps.init()
  });
  const body=id=>{

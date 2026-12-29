@@ -95,11 +95,11 @@ setSky(currentSky());
 html{scroll-padding-top:88px;-webkit-text-size-adjust:100%;scrollbar-color:var(--line-2) transparent;background:var(--bg)}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.75 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;position:relative}
 /* 颗粒只铺在天空上：在画布之上、文字和按钮之下，字和按钮保持干净 */
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:var(--grain);opacity:.06}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:var(--grain);opacity:.06}
 :root[data-sky=day] body::after{opacity:.045}
 /* 背景小星星单独一层：内容那一栏淡一些，免得星点落在字上 */
-#app::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--stars,none) 0 0/360px 360px,var(--brushBg,none) 0 0/420px 420px;-webkit-mask-image:linear-gradient(90deg,#000,#000 calc(50% - 650px),rgba(0,0,0,.35) calc(50% - 470px),rgba(0,0,0,.35) calc(50% + 470px),#000 calc(50% + 650px));mask-image:linear-gradient(90deg,#000,#000 calc(50% - 650px),rgba(0,0,0,.35) calc(50% - 470px),rgba(0,0,0,.35) calc(50% + 470px),#000 calc(50% + 650px))}
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(70vmax 46vmax at 105% 16%,rgba(124,98,232,.14),transparent 70%),radial-gradient(80vmax 50vmax at -10% 94%,rgba(64,140,255,.11),transparent 70%),radial-gradient(60vmax 32vmax at 62% 122%,rgba(255,160,130,.09),transparent 70%)}
+#app::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:var(--stars,none) 0 0/360px 360px,var(--brushBg,none) 0 0/420px 420px;-webkit-mask-image:linear-gradient(90deg,#000,#000 calc(50% - 650px),rgba(0,0,0,.35) calc(50% - 470px),rgba(0,0,0,.35) calc(50% + 470px),#000 calc(50% + 650px));mask-image:linear-gradient(90deg,#000,#000 calc(50% - 650px),rgba(0,0,0,.35) calc(50% - 470px),rgba(0,0,0,.35) calc(50% + 470px),#000 calc(50% + 650px))}
+body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(70vmax 46vmax at 105% 16%,rgba(124,98,232,.14),transparent 70%),radial-gradient(80vmax 50vmax at -10% 94%,rgba(64,140,255,.11),transparent 70%),radial-gradient(60vmax 32vmax at 62% 122%,rgba(255,160,130,.09),transparent 70%)}
 :root[data-sky=day] body::before{background:radial-gradient(70vmax 46vmax at 105% 16%,rgba(196,176,255,.3),transparent 70%),radial-gradient(80vmax 50vmax at -10% 94%,rgba(160,200,255,.36),transparent 70%),radial-gradient(60vmax 32vmax at 62% 122%,rgba(255,190,165,.32),transparent 70%)}
 ::selection{background:#3d6ee0;color:#fff}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -546,11 +546,11 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <link rel="stylesheet" href="assets/walk/tour.css?v=room3">
 <link rel="stylesheet" href="cases.css?v=room3">
 <link rel="stylesheet" href="assets/portfolio.css?v=1">
-<link rel="stylesheet" href="assets/journal.css?v=1">
+<link rel="stylesheet" href="assets/journal.css?v=cycle2">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
-<canvas id="scene" aria-hidden="true"></canvas>
+<div class="sky-window" aria-hidden="true"><canvas id="scene"></canvas></div>
 <div id="rstars" aria-hidden="true"></div>
 <header class="top">
  <div class="wrap">
@@ -577,7 +577,7 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <!-- 内容数据：每条依次是 类别、标题、平台或分类、日期、简介、正文、可选链接。可以直接改这里，也可以在本地打开时用“写记录”。 -->
 <script src="assets/vendor/photoswipe.umd.min.js"></script>
 <script src="shelf.js?v=journal1"></script>
-<script src="showroom.js?v=journal1"></script>
+<script src="showroom.js?v=cycle2"></script>
 <script src="assets/walk/tour.js?v=room3"></script>
 <script src="cases.js?v=room3"></script>
 <script id="data" type="application/json">[
@@ -961,15 +961,66 @@ function pPhoto(){
  return head('虚拟摄影','我在 Blender 里取景，沿着校园走到宿舍。点开照片可以放大细看。',JunTour.back(from==='work'?'work':'lens',from==='work'?'作品':'影像'))+'<div class="wrap">'+show.develop(photosOn())+'</div>'
 }
 const albums = {
-  40:{key:'field',name:'绿野红裙',cover:1,alt:['蓝天下，红裙沿着田间小路走来','草帽的阴影下，女孩倚着树干','红裙旁的竹篮里装着几颗苹果','树荫里，篮子和手里的红苹果','白云下举着草帽的女孩','草叶后的女孩抬手望向天空']},
-  41:{key:'light',name:'漫展与窗边',cover:3,alt:['蓝色卷发和银蓝色的星星帘幕','粉色蝴蝶结与格纹衣袖','戴格纹帽的女孩坐在窗边，阳光落在发梢'],size:[null,null,[898,1400]]}
+  40:{key:'field',name:'绿野红裙',alt:['蓝天下，红裙沿着田间小路走来','草帽的阴影下，女孩倚着树干','红裙旁的竹篮里装着几颗苹果','树荫里，篮子和手里的红苹果','白云下举着草帽的女孩','草叶后的女孩抬手望向天空']},
+  41:{key:'light',name:'漫展与窗边',alt:['蓝色卷发和银蓝色的星星帘幕','粉色蝴蝶结与格纹衣袖','戴格纹帽的女孩坐在窗边，阳光落在发梢'],size:[null,null,[898,1400]]}
 };
 const albumIds=()=>Object.keys(albums).map(Number).filter(isVisible);
 const still=(album,n,small=true)=>`assets/album/${album.key}-${n}${small?'-sm':''}.webp`;
+const covers={40:[6,4],41:[3,1,2]},coverIndex={40:0,41:0};
+let coversPaused=reduce.matches,stopCovers;
 const albumCover=id=>{
- const a=albums[id],n=a.cover;
- return `<a href="#p-${id}" class="album-cover"><span class="pairs"><img src="${still(a,n)}" width="${a.size?.[n-1]?400:416}" height="624" alt="${a.alt[n-1]}" style="view-transition-name:photo-${id}-${n}"></span><span class="label">${a.name}<small>${a.alt.length} 张</small></span></a>`
+ const a=albums[id],n=covers[id][coverIndex[id]];
+ return `<a href="#p-${id}" data-album="${id}" class="album-cover"><span class="pairs" style="view-transition-name:photo-${id}-${n}"><img src="${still(a,n)}" width="${a.size?.[n-1]?400:416}" height="624" alt="${a.alt[n-1]}"></span><span class="label">${a.name}<small>${a.alt.length} 张</small></span></a>`
 };
+function cycleCovers(){
+ const panel=$('.glimpse'),toggle=$('#cycle-photos');
+ if(!panel||!toggle)return;
+ const cleanup=new AbortController(),opts={signal:cleanup.signal};
+ let visible=false;
+ const groups=$$('.album-cover',panel).map((link,j)=>{
+  const id=link.dataset.album,frame=$('.pairs',link),order=covers[id],album=albums[id];
+  let timer,held=false,revision=0;
+  const ready=()=>visible&&!document.hidden&&!coversPaused&&!held&&!link.matches(':focus-visible')&&!cleanup.signal.aborted;
+  function schedule(){
+   clearTimeout(timer);revision++;
+   if(ready())timer=setTimeout(advance,4200+j*1300,revision);
+  }
+  async function advance(token){
+   if(token!==revision||!ready())return;
+   const index=(coverIndex[id]+1)%order.length,n=order[index];
+   const next=new Image();next.alt=album.alt[n-1];next.src=still(album,n);
+   try{await next.decode()}catch{if(token===revision)schedule();return}
+   if(token!==revision||!ready())return;
+   const prev=frame.firstElementChild;
+   prev.alt='';frame.append(next);coverIndex[id]=index;
+   frame.style.viewTransitionName=`photo-${id}-${n}`;
+   if(!reduce.matches&&next.animate){
+    const fade=next.animate([{opacity:0},{opacity:1}],{duration:850,easing:'ease-in-out'});
+    await fade.finished.catch(()=>{});
+   }
+   prev.remove();
+   if(token===revision)schedule()
+  }
+  link.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){held=true;schedule()}},opts);
+  link.addEventListener('pointerleave',()=>{held=false;schedule()},opts);
+  link.addEventListener('focus',schedule,opts);
+  link.addEventListener('blur',schedule,opts);
+  return schedule;
+ });
+ function update(){
+  const label=coversPaused?'播放相册封面':'暂停相册封面';
+  toggle.title=label;toggle.setAttribute('aria-label',label);
+  toggle.innerHTML=show.ico(coversPaused?'play':'pause');
+  groups.forEach(reset=>reset())
+ }
+ const watcher=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;groups.forEach(reset=>reset())});
+ watcher.observe(panel);
+ toggle.addEventListener('click',()=>{coversPaused=!coversPaused;update()},opts);
+ reduce.addEventListener('change',()=>{coversPaused=reduce.matches;update()},opts);
+ document.addEventListener('visibilitychange',update,opts);
+ update();
+ stopCovers=()=>{watcher.disconnect();cleanup.abort();groups.forEach(reset=>reset());stopCovers=null}
+}
 function albumBody(i){
  const a=albums[i];
  return `<section class="portraits" aria-label="${a.name}">${a.alt.map((text,j)=>`<button class="print" type="button" data-width="${a.size?.[j]?.[0]||1080}" data-height="${a.size?.[j]?.[1]||1620}" data-print="${a.key}-${j+1}" data-full="${still(a,j+1,false)}" aria-label="放大第 ${j+1} 张 · ${text}"><span><img style="view-transition-name:photo-${i}-${j+1}" src="${still(a,j+1)}" width="${a.size?.[j]?400:416}" height="624" loading="${j<3?'eager':'lazy'}" alt="${text}"></span></button>`).join('')}</section>`
@@ -990,23 +1041,34 @@ const written=()=>notes().filter(r=>['手记','随笔','碎碎念'].includes(r.k
 const lessons=()=>notes().filter(r=>r.kind==='学习');
 const forReading=ids=>ids.filter(isVisible).map(rec);
 const subpage={notes:'手记',study:'学习',work:'作品',lens:'影像',about:'关于我',archive:'归档',photo:'虚拟摄影',now:'近况',logs:'开发日志','':'首页'};
-const sectionHeading=(title,href,label)=>`<div class="edition-title"><h2>${title}</h2>${label?`<a class="more" href="#${href}"${href==='work'?' data-collection':''}>${label} ${ic('right')}</a>`:''}</div>`;
+const sectionHeading=(title,href,label,extra='')=>`<div class="edition-title"><h2>${title}</h2>${extra}${label?`<a class="more" href="#${href}"${href==='work'?' data-collection':''}>${label} ${ic('right')}</a>`:''}</div>`;
 const recentRows=list=>`<ol class="recent">${list.map((r,i)=>`<li style="--seq:${i}"><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date.slice(5))}</time><span class="entry-title">${esc(r.title)}</span><span class="entry-topic">${esc(r.kind)}</span></a></li>`).join('')}</ol>`;
+function homepageReading(){
+ const latest=written()[0]||lessons()[0];
+ const remaining=byDate().filter(r=>r.i!==latest?.i&&r.kind!=='摄影');
+ return latest?[latest,...remaining.slice(0,3)]:remaining.slice(0,5)
+}
+function readingBlock(){
+ const [lead,...others]=homepageReading();
+ if(!lead)return '';
+ return `<a class="lead-story" href="#p-${lead.i}"><h3 style="view-transition-name:t-${lead.i}">${esc(lead.title)} ${ic('right')}</h3><p>${esc(excerpt(lead))}</p></a>${recentRows(others)}`
+}
 function pHome(){
+ const lead=homepageReading()[0];
  const featured=curated(works()),tour=featured.find(r=>[32,7].includes(r.i));
  const tourLink=tour?`<button type="button" class="try-scene" data-tour="${tour.i}">${show.ico('box')}${tour.i===32?'走进四人宿舍':'逛逛山财校园'}</button>`:`<a href="#work" class="try-scene" data-collection>${ic('work')}逛逛作品</a>`;
  return `<section class="hero"><div class="wrap"><div class="hero-copy">
   <h1>你好，我是<span class="lat">Jun</span></h1>
   <p class="lead">我在读金融，喜欢拍照，也爱折腾代码。<br>在这里写写大学生活，记下最近学会的事。</p>
-  <div class="acts"><a class="btn solid" href="#notes">读手记 ${ic('right')}</a>${tourLink}</div>
+  <div class="acts"><a class="btn solid" href="#${lead?'p-'+lead.i:'notes'}">${lead?.kind==='学习'?'读最新笔记':lead?.kind==='作品'?'看看新作品':'读最新手记'} ${ic('right')}</a></div>
  </div></div></section>
  <div class="wrap home-edition">
   <div class="desk">
-   <section>${sectionHeading('最近更新','archive','全部归档')}${recentRows(byDate().slice(0,5))}</section>
-   <section>${sectionHeading('镜头里','lens','更多影像')}<div class="albums glimpse">${albumIds().map(albumCover).join('')}</div></section>
+   <section>${sectionHeading('最近写的','archive','全部归档')}${readingBlock()}</section>
+   <section>${sectionHeading('镜头里','lens','更多影像','<button id="cycle-photos" type="button" aria-label="暂停相册封面"></button>')}<div class="albums glimpse">${albumIds().map(albumCover).join('')}</div></section>
   </div>
   ${layout.now?`<a href="#now" class="dayline"><b>近况</b><span>${esc(layout.now)}</span>${ic('right')}</a>`:''}
-  ${featured.length?`<section class="playground">${sectionHeading('随便逛逛','work','全部作品')}<div class="shelf highlights">${featured.map(cardFor).join('')}</div></section>`:''}
+  ${featured.length?`<section class="playground">${sectionHeading('精选作品','work','全部作品',tour?tourLink:'')}<div class="shelf highlights">${featured.map(cardFor).join('')}</div></section>`:''}
  </div>`;
 }
 function pNow(){
@@ -1032,7 +1094,7 @@ function pNotes(logsOnly=false){
   ${logs.length?`<section>${sectionHeading('开发日志','logs','查看全部 '+logs.length+' 篇')}<ol class="log">${logs.slice(0,4).map(logItem).join('')}</ol></section>`:''}</div>`;
 }
 function siblings(origin,r){
- const items=origin===''?(r.kind==='摄影'?albumIds().map(rec):curated(works()).some(x=>x.i===r.i)?curated(works()):byDate().slice(0,5))
+ const items=origin===''?(r.kind==='摄影'?albumIds().map(rec):curated(works()).some(x=>x.i===r.i)?curated(works()):homepageReading())
   :origin==='work'?visibleWorks:origin==='photo'?works().filter(x=>photosOn().includes(x.i))
   :origin==='archive'?byDate():origin==='logs'?notes().filter(x=>x.kind==='日志')
   :origin==='now'?byDate():origin==='study'&&r.kind!=='学习'?studyExtras()
@@ -1068,13 +1130,28 @@ function pArchive(){
  </div>`;
 }
 function pAbout(){
- return head('关于我')+`<div class="wrap about">
-  <div class="prose"><p>我是 Jun，一名喜欢摄影、金融和编程的大学生。</p><p>我拍照片，也剪短片。拍完一场活动，最难的是在十几张很像的连拍里挑一张。我把自己反复翻照片的习惯做成了拾片，把两张照片摆在一起比较。</p><p>学金融的时候，我喜欢追问一个数字是怎么来的。做数据分析时，我会把一条线索沿着时间往回翻，看看当时究竟能读到哪些材料。</p><p>最近，我把相机搬进了 Blender。上一次还在试宿舍的脚灯能照多远，下一次，镜头已经飞到了教学楼上空。</p><p><a href="#lens">翻翻相册</a>　<a href="#now">最近在忙什么</a>　<a href="#archive">看成长轨迹</a></p></div>
-  <aside class="side"><h2>这个网站</h2>
-   <p>页顶的星空、行星、星环和山是用 Canvas 一笔一笔画出来的，笔触学的是梵高的《星月夜》，每次打开都会重新画一遍。宿舍和校园用 Three.js 实时绘制，校园也保留了 Blender 渲染的高清环视。影展用 PhotoSwipe 浏览大图。</p>
-   <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>西文字体</dt><dd>Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
+ const item=(id,label)=>isVisible(id)?`<a href="#p-${id}">${label}</a>`:label;
+ return head('我是 Jun','<span>在大学读金融，</span><span>课余拍照、写代码。</span>')+`<div class="wrap profile">
+ <div class="about">
+  <section class="prose">
+   <h2>从相机里到电脑上</h2>
+   <p>拍完一场活动，我常在十几张连拍里来回翻。看清了这张的表情，又忘了上一张。后来我写了${item(6,'「拾片」')}，把两张照片并排放，一次只换一张。</p>
+   <p>学金融时，我也爱做这样的对照。把同一套投资规则的起点往后挪一个月，结果会差多少？我把这个问题带进了${item(17,'量化研究')}。</p>
+   <p>最近，我把相机搬进了 Blender。镜头能低到看清宿舍台阶下的灯，也能飞到教学楼上空，看整座校园入夜。</p>
+  </section>
+  ${photosOn().includes(7)?`<a class="profile-photo" href="#p-7">
+    <figure><img width="1600" height="900" src="assets/pics/lake.webp" alt="傍晚的镜月湖和湖边灯光，Blender 渲染">
+    <figcaption><span>章丘入夜<small>镜月湖 · Blender</small></span><b>逛逛校园 ${ic('right')}</b></figcaption></figure></a>`:''}
+ </div>
+ <nav class="profile-nav" aria-label="更多关于 Jun"><a href="#lens">${ic('camera')}翻翻相册</a><a href="#now">${ic('pen')}最近在忙什么</a><a href="#archive">${ic('archive')}成长轨迹</a></nav>
+ <section class="credits">
+  <button type="button" aria-expanded="false" aria-controls="credits-panel" id="credits-toggle">${ic('code')}这个网站是怎么做的${ic('right')}</button>
+  <div id="credits-panel" inert><div class="side">
+   <p>我用 Canvas 画了页顶的星空、行星、星环和山。每次打开网页，画布都会重新铺上笔触，灵感来自梵高的《星月夜》。宿舍和校园用 Three.js 实时绘制，相册用 PhotoSwipe 浏览大图。</p>
+   <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>字体</dt><dd>得意黑、Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
    <a class="btn ghost" href="https://github.com/maj70180-web/Juniverse" target="_blank" rel="noopener noreferrer">${ic('code')} 网站源码</a>
-  </aside></div>`;
+  </div></div>
+ </section></div>`;
 }
 let from='',detailSource=null;
 function pDetail(i){
@@ -1114,6 +1191,7 @@ function navs(h){
 }
 let cur=null;const pos={};
 function render(h){
+ stopCovers?.();
  show.clear();
  const page=h===''?'home':h.startsWith('p-')?'detail':h;
  document.body.dataset.page=page==='home'?'home':'inner';
@@ -1123,6 +1201,11 @@ function render(h){
  const names={...subpage,home:'',photo:'虚拟摄影',work:'作品',notes:'手记',logs:'开发日志',archive:'按月归档',about:'关于我'};
  document.title=page==='detail'?(isVisible(+h.slice(2))&&rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
  chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail'){setupPreview();show.init(+h.slice(2));JunCases.init(+h.slice(2))}
+ if(page==='about'){
+  const btn=$('#credits-toggle'),panel=$('#credits-panel');
+  btn.onclick=()=>{const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));panel.inert=!open}
+ }
+ if(page==='home')cycleCovers();
  if(page==='lens')show.init(-1);
  watchArt();
  scene.layout(true);
