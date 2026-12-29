@@ -162,12 +162,14 @@ Object.assign(window.JunShow,(function createExhibits(){
     const slides=[...(target.closest('.portraits')||document).querySelectorAll('.print')];index=slides.indexOf(target);
     dataSource=slides.map(el=>({src:el.dataset.full||img(el.dataset.print),width:Number(el.dataset.width)||1600,height:Number(el.dataset.height)||900,alt:$('img',el).alt}))
   }
-  if(!window.PhotoSwipe){
-   target.setAttribute('aria-busy','true');
-   try{await window.loadLightbox()}catch{
-    const hint=document.createElement('p');hint.className='retry';hint.textContent='大图加载失败，请再次点击照片重试。';target.after(hint);setTimeout(()=>hint.remove(),3600);return
-   }finally{target.removeAttribute('aria-busy')}
-  }
+  if(target.getAttribute('aria-busy')==='true')return;
+  target.setAttribute('aria-busy','true');
+  try{await window.loadLightbox()}catch{
+   if(!target.isConnected)return;
+   const hint=document.createElement('p');hint.className='retry';hint.role='status';
+   hint.textContent='大图加载失败，请再次点击照片重试。';target.after(hint);
+   setTimeout(()=>hint.remove(),3600);return
+  }finally{target.removeAttribute('aria-busy')}
   if(ps||!target.isConnected)return;
   const tiles=screenId?[target]:[...(target.closest('.portraits')||document).querySelectorAll('.print')];
   if(preview)dataSource[index].element=target;

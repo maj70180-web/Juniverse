@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" as="script" href="shelf.js?v=folio2">
-<link rel="preload" as="style" href="assets/vendor/photoswipe.css">
 <link rel="preload" as="style" href="exhibition.css">
 <link rel="preload" as="style" href="assets/walk/tour.css?v=room3">
 <link rel="preload" as="style" href="cases.css?v=room3">
 <link rel="preload" as="style" href="assets/portfolio.css?v=1">
 <link rel="preload" as="style" href="assets/journal.css?v=folio2">
-<link rel="preload" as="style" href="assets/folio.css?v=2">
+<link rel="preload" as="style" href="assets/folio.css?v=prints1">
 <link rel="preload" as="font" type="font/woff2" href="fonts/junspace-display.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <title>JunSpace · Jun 的个人空间</title>
 <meta name="description" content="Jun 的个人空间。写写大学生活，记下金融和物理课上的疑问，也分享人像摄影、短片、三维校园和自己做的小工具。">
 <meta name="theme-color" content="#0f2256">
@@ -550,19 +550,18 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
  .art:not(.on){clip-path:inset(0 round 18px)}
 }
 </style>
-<link rel="stylesheet" href="assets/vendor/photoswipe.css">
 <link rel="stylesheet" href="exhibition.css">
 <link rel="stylesheet" href="assets/walk/tour.css?v=room3">
 <link rel="stylesheet" href="cases.css?v=room3">
 <link rel="stylesheet" href="assets/portfolio.css?v=1">
 <link rel="stylesheet" href="assets/journal.css?v=folio2">
-<link rel="stylesheet" href="assets/folio.css?v=2">
+<link rel="stylesheet" href="assets/folio.css?v=prints1">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
 <div class="sky-window" aria-hidden="true"><canvas id="scene"></canvas></div>
 <div id="rstars" aria-hidden="true"></div>
-<header class="top">
+<header class="top"><span class="read-progress" aria-hidden="true"></span>
  <div class="wrap">
   <a class="brand" href="#" aria-label="JunSpace 首页"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M46 15h27L61 65C54 93 18 93 12 70l16-7c4 11 14 10 17-2l7-29H41Z"/><path d="M12 59C-1 60 12 44 38 34 22 43 14 51 17 52 29 56 72 34 78 22c3-6-4-5-4-5 22-4 5 15-8 23S30 59 12 59Z"/><path class="tw" d="M80 45Q82 59 95 60 82 62 80 75 78 62 65 60 78 59 80 45Z"/></svg>JunSpace</a>
   <nav class="main" aria-label="主导航"></nav>
@@ -601,17 +600,17 @@ window.JunShow=(()=>{
  const img=id=>'assets/pics/'+id+'.webp';
  const frame=(k,i)=>`assets/turn/${k}/${String(i).padStart(2,'0')}.webp`;
  const cover=id=>id===32?img('dorm-entry'):views[id]?frame(views[id][0][0],0):id===30?img('lightcone'):screens[id]?'assets/apps/'+screens[id][0]:'';
- function tile(id){
+ function tile(id,defer=false){
   const src=cover(id);
   if(!src)return '';
   const portrait=[0,8,33].includes(id),tag=(views[id]||id===32)?ico('box')+'自由漫游':id===30?ico('play')+'02:56':'';
-  return `<div class="real ${portrait?'phone-shot':screens[id]?'ui-shot':''}"><img loading="lazy" decoding="async" src="${src}" alt=""></div>${tag?`<span class="media-tag">${tag}</span>`:''}`;
+  return `<div class="real ${portrait?'phone-shot':screens[id]?'ui-shot':''}"><img decoding="async" ${defer?'data-poster':'src'}="${src}" alt=""></div>${tag?`<span class="media-tag">${tag}</span>`:''}`;
  }
 
  return {icons,ico,$,gallery,screens,views,films,img,frame,cover,tile,active:()=>false,clear(){},lead:()=>'',body:()=>'',init(){},develop:()=>''}
 })();
 </script>
-<script id="data"<script id="data" type="application/json">[
+<script id="data" type="application/json">[
 ["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里刚发完一大段活动通知，我又得翻课表。什么时候去？在哪儿？那节课有没有空？要是临出门再找一次，通知早就被新消息顶走了。\n\n粘贴通知就能提取时间、地点和截止日期，放进日程和当天的课比一比。后来我又做了紧凑版桌面小组件，只留下一节课和近期安排。想看整周的时候，再打开应用。"],
 ["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","在微信里发条语音很顺手，问助手问题时却还要停下来打字、读一大段回复。我想试试，把一问一答都放进语音里会怎样。\n\n小程序录音，后端把语音转成文字，交给 DeepSeek 回答，再把文字合成语音。录音识别、回答和播报可以分开检查，方便定位哪一步出了错。目前展示原型，在线服务尚未开放。"],
 ["作品","桌面课表","Android 小组件","2026-11-26","把下一节课和近期安排放在手机桌面，解锁就能看见。","通知助手里的一个独立组件。桌面空间有限，所以我把时间和接下来的安排放在最显眼的位置，详细周课表留在应用里。"],
@@ -673,7 +672,15 @@ function moduleOnce(path){
  }));
  return loaded.get(path)
 }
-window.loadLightbox=()=>moduleOnce('assets/vendor/photoswipe.umd.min.js');
+let galleryStyle;
+window.loadLightbox=()=>{
+ if(!galleryStyle)galleryStyle=new Promise((resolve,reject)=>{
+  const link=document.createElement('link');link.rel='stylesheet';link.href='assets/vendor/photoswipe.css';
+  link.onload=resolve;link.onerror=()=>{galleryStyle=null;link.remove();reject(new Error('PhotoSwipe CSS'))};
+  document.head.insertBefore(link,document.head.querySelector('link[rel="stylesheet"]'))
+ });
+ return Promise.all([galleryStyle,moduleOnce('assets/vendor/photoswipe.umd.min.js')])
+};
 const JunCases={thumb:()=>'',lead:(_,s)=>s,intro:(_,t,fn)=>'<div class="prose">'+fn(t)+'</div>',more:()=>'',init(){}};
 const JunTour={back:(h,l)=>`<a href="#${h}" class="orbit-back" data-back>${show.ico('chevron-left')}返回${l}</a>`,gate:()=>''};
 if(!window.JUN_SHELF){
@@ -708,6 +715,7 @@ const idx=id=>+id; // 记录编号就是它在列表里的位置：新记录加�
 
 /* Lucide 图标（ISC License），只取用到的几个 */
 const IC={
+ copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M16 8V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/>',
  study:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
  sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
  camera:show.icons.camera,
@@ -985,7 +993,7 @@ function setupPreview(){
  };
 }
 
-const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${JunCases.thumb(r.i)||show.tile(r.i)||((ART[r.original]||(()=>genArt(r.title)))()+'<span class="tag">示意</span>')}</figure>`;
+const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${JunCases.thumb(r.i)||show.tile(r.i,'IntersectionObserver' in window)||((ART[r.original]||(()=>genArt(r.title)))()+'<span class="tag">示意</span>')}</figure>`;
 
 /* ---------- 页面片段 ---------- */
 const head=(title,sub,crumb)=>`<section class="pagehead"><div class="wrap">${crumb||''}<h1>${title}</h1>${sub?`<p class="sub">${/</.test(sub)?sub:tail(sub)}</p>`:''}</div></section>`;
@@ -1013,8 +1021,17 @@ const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(
 const rank=r=>{const pos=layout.order.indexOf(r.i);return pos<0?1e5:pos};
 const curated=w=>[...new Set([w.find(r=>r.i===layout.feature),...w].filter(Boolean))].slice(0,4);
 const photosOn=()=>[7,32].filter(id=>isVisible(id)&&layout.show.includes(id));
+function returnLabel(h){
+ if(!h.startsWith('p-'))return subpage[h]||'上页';
+ const r=rec(+h.slice(2));
+ return r.kind==='作品'&&r.title.length<=9?esc(r.title):r.kind==='摄影'?'相册':r.kind==='学习'?'学习笔记':esc(r.kind||'上页')
+}
+function returnTo(fallback){
+ const h=history.state?.via??fallback;
+ return JunTour.back(h,returnLabel(h))
+}
 function pPhoto(){
- return head('虚拟摄影','我在 Blender 里取景，沿着校园走到宿舍。点开照片可以放大细看。',JunTour.back(from==='work'?'work':'lens',from==='work'?'作品':'影像'))+'<div class="wrap">'+show.develop(photosOn())+'</div>'
+ return head('虚拟摄影','我在 Blender 里取景，沿着校园走到宿舍。点开照片可以放大细看。',returnTo('lens'))+'<div class="wrap">'+show.develop(photosOn())+'</div>'
 }
 const albumIds=()=>Object.keys(albums).map(Number).filter(isVisible).sort((a,b)=>b>=2000||a>=2000?b-a:a-b);
 const still=(a,n,small=true)=>a.photos[n-1][small?'thumb':'src'];
@@ -1026,7 +1043,7 @@ const albumCover=id=>{
 };
 function cycleCovers(){
  const panel=$('.glimpse'),toggle=$('#cycle-photos');
- if(!panel||!toggle)return;
+ if(!panel||!toggle||!window.IntersectionObserver){if(toggle)toggle.hidden=true;return}
  const cleanup=new AbortController(),opts={signal:cleanup.signal};
  let visible=false;
  const groups=$$('.album-cover',panel).map((link,j)=>{
@@ -1103,7 +1120,8 @@ function pLens(section='lens'){
  ${photosOn().length&&section==='lens'?`<a href="#photo" class="virtual"><span>虚拟摄影 ${ic('right')}<small>在 Blender 里取景</small></span></a>`:''}</div>`
 }
 function sectionTabs(items,active){
- return `<nav class="subtabs" aria-label="栏目">${items.map(([id,text])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${text}</a>`).join('')}</nav>`
+ const short={notes:'全部',life:'随笔',study:'学习',short:'碎碎念',logs:'开发',archive:'归档',portrait:'人像',daily:'日常',film:'短片',photo:'虚拟摄影'};
+ return `<nav class="subtabs" aria-label="栏目">${items.map(([id,text])=>`<a href="#${id}" aria-label="${text}" ${active===id?'aria-current="page"':''}><span class="wide-name">${text}</span><span class="narrow-name" aria-hidden="true">${short[id]||text}</span></a>`).join('')}</nav>`
 }
 function postMedia(id,items=layout.media?.[id]||[]){
  const images=items.filter(a=>!a.src.endsWith('.mp4'));
@@ -1115,6 +1133,39 @@ const forReading=ids=>ids.filter(isVisible).map(rec);
 const subpage={space:'三维空间',portrait:'人像摄影',daily:'日常摄影',film:'视频短片',short:'碎碎念',life:'生活随笔',contact:'联系',notes:'手记',study:'学习',work:'作品',lens:'影像',about:'关于我',archive:'归档',photo:'虚拟摄影',now:'近况',logs:'开发日志','':'首页'};
 const sectionHeading=(title,href,label,extra='')=>`<div class="edition-title"><h2>${title}</h2>${extra}${label?`<a class="more" href="#${href}"${href==='work'?' data-collection':''}>${label} ${ic('right')}</a>`:''}</div>`;
 const recentRows=list=>`<ol class="recent">${list.map((r,i)=>`<li style="--seq:${i}"><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date.slice(5))}</time><span class="entry-title" style="view-transition-name:t-${r.i}">${esc(r.title)} ${ic('right')}</span><span class="entry-topic">${esc(r.kind)}</span></a></li>`).join('')}</ol>`;
+// The two exposures follow the original negative even after the album is reordered.
+function pickOrder(){
+ const photos=albums[40]?.photos||[];
+ const pair=['field-6.webp','field-4.webp'].map(f=>photos.find(x=>x.src.endsWith(f))).filter(Boolean);
+ return [...pair,...photos.filter(x=>!pair.includes(x))]
+}
+function notePictures(r){
+ if(r.i===100&&isVisible(40)){
+  const list=pickOrder(),pair=list.slice(0,2);
+  selectionTrail.forEach((k,n)=>{if(list[n+2])pair[1-k]=list[n+2]});
+  return pair.map(p=>p.thumb)
+ }
+ const media=layout.media?.[r.i];
+ if(media?.length)return media.slice(0,2).map(m=>m.thumb);
+ const links=relatedIds(r.i),a=links.find(i=>albums[i]);
+ if(a)return albums[a].photos.slice(0,2).map(p=>p.thumb);
+ if(links.includes(32))return ['assets/pics/dorm-lights.webp'];
+ if(links.includes(7))return ['assets/pics/lake-sm.webp'];
+ return []
+}
+function frontPageNotes(rows){
+ const [lead,...others]=rows,photos=notePictures(lead);
+ const canPick=lead.i===100&&isVisible(40)&&photos.length===2;
+ const strip=photos.length?`<span aria-hidden="true" class="contact-print">${photos.map((src,j)=>`<img src="${esc(src)}" decoding="async" alt="" ${canPick?`style="view-transition-name:choice-${j}"`:''}>`).join('')}</span>`:'';
+ const renderRow=(r,first)=>`<li><a href="#p-${r.i}">
+  ${first?strip:''}<span class="dispatch-copy">
+   <span class="dispatch-info"><time datetime="${esc(r.date)}">${dot(r.date.slice(5))}</time> ${esc(r.plat||r.kind)}</span>
+   <span class="entry-title" style="view-transition-name:t-${r.i}">${esc(r.title)}</span>
+   ${first&&r.desc?`<span class="abstract">${esc(r.desc)}</span>`:''}
+   ${first?`<span class="more">${canPick?'试试选片':'读这篇'} ${ic('right')}</span>`:''}
+  </span>${first?'':ic('right')}</a></li>`;
+ return `<ol class="recent dispatches">${renderRow(lead,true)}${others.map(r=>renderRow(r,false)).join('')}</ol>`
+}
 function homepageReading(){
  const feed=notes().filter(r=>!['摄影','日志'].includes(r.kind));
  const lead=feed.find(r=>r.i===layout.lead)||feed[0];
@@ -1134,9 +1185,9 @@ function spotlight(){
 function pHome(){
  const ids=albumIds().slice(0,2),rows=homepageReading();
  const sections={
-  recent:rows.length?`<section class="dispatch-list">${sectionHeading('最近','notes','全部手记')}${recentRows(rows)}</section>`:'',
+  recent:rows.length?`<section class="dispatch-list">${sectionHeading('最近','notes','全部手记')}${frontPageNotes(rows)}</section>`:'',
   photos:ids.length?`<section class="home-lens">${sectionHeading('镜头里','lens','更多影像','<button id="cycle-photos" type="button" aria-label="暂停相册封面"></button>')}
-   <div class="albums glimpse">${ids.map(albumCover).join('')}${photosOn().includes(7)?`<a class="lake-frame" href="#photo"><span><img loading="lazy" src="assets/pics/lake-sm.webp" width="784" height="441" alt="镜月湖畔的灯光"></span><span class="label">章丘入夜<small>虚拟摄影</small></span></a>`:''}</div>
+   <div class="albums glimpse">${ids.map(albumCover).join('')}${photosOn().includes(7)?`<a class="lake-frame" href="#photo"><span><img data-poster="assets/pics/lake-sm.webp" width="784" height="441" alt="镜月湖畔的灯光"></span><span class="label">章丘入夜<small>虚拟摄影</small></span></a>`:''}</div>
   </section>`:'',
   works:spotlight()
  };
@@ -1150,8 +1201,7 @@ function pHome(){
 const momentRow=r=>`<li class="moment"><a href="#p-${r.i}"><time>${dot(r.date)}</time><div>${r.body?paras(r.body):esc(r.title)}</div><span class="tag">碎碎念 ${ic('right')}</span></a>${postMedia(r.i)}</li>`;
 function pNow(){
  const brief=written().filter(r=>r.kind==='碎碎念');
- const parent=history.state?.source||'';
- return head('近况','',JunTour.back(parent,subpage[parent]||'首页'))+`<div class="wrap journal">
+ return head('近况','',returnTo(''))+`<div class="wrap journal">
  ${layout.now?`<div class="prose now-copy"><p>${esc(layout.now)}</p></div>`:''}
  ${brief.length?`<section><h2>碎碎念</h2><ol class="log">${brief.map(momentRow).join('')}</ol></section>`:''}
  <section>${sectionHeading('最近写下的','archive','按月归档')}${recentRows(byDate().filter(r=>r.kind!=='碎碎念').slice(0,7))}</section></div>`
@@ -1178,7 +1228,7 @@ function siblings(origin,r){
  return r.kind==='作品'?works():r.kind==='学习'?lessons():r.kind==='摄影'?albumIds().map(rec):r.kind==='日志'?notes().filter(x=>x.kind==='日志'):written()
 }
 let filter='全部',platform='',visibleWorks=[];
-const shortGroup={'三维漫游':'漫游','实验与研究':'实验研究','实用工具':'工具','影像创作':'影像'};
+const shortGroup={'全部':'全部','精选作品':'精选','三维漫游':'三维','实验与研究':'研究','实用工具':'工具','影像创作':'影像'};
 const browseType=r=>({'空间建模':'三维漫游','影像创作':'影像创作','数据探索':'实验与研究','创意实验':'实验与研究'}[category(r)]||'实用工具');
 const sideLink=(h,label,icon)=>`<a class="section-link" href="#${h}">${ic(icon)}${label}</a>`;
 function pWork(){
@@ -1190,7 +1240,7 @@ function pWork(){
  const stars=visibleWorks.filter(r=>[7,32,12,17].includes(r.i)),rest=visibleWorks.filter(r=>!stars.includes(r));
  visibleWorks=[...stars,...rest];
  return head('作品',photosOn().length?sideLink('space','走进三维空间','camera'):'')+`<div class="wrap collection">
-  <div class="controls"><div class="chips" role="group" aria-label="按作品类型筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${g}" aria-pressed="${g===filter}">${g==='三维漫游'?'三维空间':g==='全部'?'全部作品':g}</button>`).join('')}</div>
+  <div class="controls"><div class="chips" role="group" aria-label="按作品类型筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${g}" aria-label="${g==='三维漫游'?'三维空间':g==='全部'?'全部作品':g}" aria-pressed="${g===filter}"><span class="wide-name">${g==='三维漫游'?'三维空间':g==='全部'?'全部作品':g}</span><span class="narrow-name" aria-hidden="true">${shortGroup[g]}</span></button>`).join('')}</div>
   ${platforms.length>1?`<label class="platform-pick${platform?' chosen':''}"><span>${esc(platform||'按平台筛选')}</span>${ic('sliders')}<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}</div>
   ${platform?`<button class="clear-platform" type="button" data-reset-platform>清除筛选 · ${esc(platform)}${ic('x')}</button>`:''}
   ${stars.length?`<section><h2>代表作品</h2><div class="shelf major">${stars.map(cardFor).join('')}</div></section>`:''}
@@ -1199,11 +1249,11 @@ function pWork(){
  </div>`
 }
 function pSpace(){
- return head('三维空间','在校园和宿舍里走走',JunTour.back('work','作品'))+`<div class="wrap places">${photosOn().map(i=>`<section><img src="assets/pics/${i===7?'lake':'dorm-entry'}.webp" alt=""><div><h2>${rec(i).title}</h2><p>${i===7?'从学校东门走到镜月湖':'一间关于大学生活的空间设计'}</p><div class="gate-options"><button data-tour="${i}" data-guide>自动导览</button><button data-tour="${i}">${i===7?'进入校园':'推门进去'} · 自由漫游</button><a href="#photo">虚拟摄影</a><a href="#p-${i}">制作手记 ${ic('right')}</a></div></div></section>`).join('')}</div>`
+ return head('三维空间','在校园和宿舍里走走',returnTo('work'))+`<div class="wrap places">${photosOn().map(i=>`<section><img src="assets/pics/${i===7?'lake':'dorm-entry'}.webp" alt=""><div><h2>${rec(i).title}</h2><p>${i===7?'从学校东门走到镜月湖':'一间关于大学生活的空间设计'}</p><div class="gate-options"><button data-tour="${i}" data-guide>自动导览</button><button data-tour="${i}">${i===7?'进入校园':'推门进去'} · 自由漫游</button><a href="#photo">虚拟摄影</a><a href="#p-${i}">制作手记 ${ic('right')}</a></div></div></section>`).join('')}</div>`
 }
 function pArchive(){
  const list=byDate(),months=[...new Set(list.map(r=>r.date.slice(0,7)))];
- return head('按月归档','照片、笔记和作品，各自占着一颗星。',JunTour.back(from===''?'':'notes',from===''?'首页':'手记'))+`<div class="wrap">
+ return head('按月归档','照片、笔记和作品，各自占着一颗星。',returnTo('notes'))+`<div class="wrap">
  ${sectionTabs(noteTabs,'archive')}${timeline()}
   <div class="chart" id="chart" aria-hidden="true"></div>
   ${months.map(m=>`<section class="month"><h2>${esc(m.slice(0,4))} 年 ${Number(m.slice(5))} 月</h2><ol class="arc">${list.filter(r=>r.date.startsWith(m)).map(r=>`<li><a href="#p-${r.id}" data-i="${r.i}"><time datetime="${esc(r.date)}">${albums[r.i]?'相册':esc(r.date.slice(5)).replace('-','.')}</time><span class="kind">${esc(r.kind)}</span><span>${esc(r.title)}</span></a></li>`).join('')}</ol></section>`).join('')||'<p class="empty">还没有记录。</p>'}
@@ -1256,45 +1306,91 @@ function pAbout(){
   </div></div>
  </section></div>`;
 }
-let from='',detailSource=null;
+let detailSource=null;
 const relatedIds=id=>[...new Set([...(layout.links?.[id]||[]),...Object.entries(layout.links||{}).filter(([,ids])=>ids.includes(id)).map(([k])=>+k)])].filter(i=>i!==id&&isVisible(i));
 function related(id){
  const ids=relatedIds(id);
  return ids.length?`<section class="relations"><h2>接着看</h2>${recentRows(ids.map(rec))}</section>`:''
 }
+// Only keep the current comparison in this tab's JS memory. Nothing is sent to the site.
+const selectionTrail=[];
 function pickFrame(){
- return `<section class="pair-test"><h2>如果是你，会留下哪一张？</h2><div class="contest"></div><p role="status"></p>
- <button type="button" class="more" data-restart>再选一次 ${show.ico('rotate-ccw')}</button></section>`
+ return `<section class="pair-test"><h2>如果是你，会留下哪一张？</h2>
+ <p class="pair-hint" role="status"></p><div class="contest"></div>
+ <div class="pair-controls"><button type="button" data-undo class="more">${ic('left')} 撤回上一步</button>
+ <button type="button" data-preview="40" hidden class="more">${ic('camera')} 看大图</button>
+ <button type="button" data-restart hidden class="more">${show.ico('rotate-ccw')} 再选一次</button></div></section>`
 }
 function wirePick(){
  const box=$('.pair-test');if(!box)return;
- const photos=albums[40].photos,first=['field-6.webp','field-4.webp'].map(f=>photos.find(x=>x.src.endsWith(f))).filter(Boolean);
- const list=[...first,...photos.filter(x=>!first.includes(x))];
+ const photos=albums[40].photos,list=pickOrder(),last=list.length-1;
  const arena=$('.contest',box),status=$('[role=status]',box),reset=$('[data-restart]',box);
- let pair,n,version;
- function paint(){
-  version=0;n=2;pair=list.slice(0,2);reset.hidden=true;status.textContent='选中一张，另一边会换成新的照片。';
-  arena.innerHTML=pair.map((img,k)=>`<button data-pick="${k}"><img src="${esc(img.thumb)}" alt="${esc(img.alt)}"><span>保留这张</span></button>`).join('')
- }
- reset.onclick=paint;paint();
- arena.onclick=e=>{
-  const choice=e.target.closest('button');if(!choice||arena.ariaBusy==='true')return;
-  const k=Number(choice.dataset.pick),other=1-k;
-  if(n>=list.length){
-   arena.querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.toggle('discard',b!==choice);$('span',b).textContent=b===choice?'留下了这张':'略过'});
-   status.textContent='选完了。照片只在这里比较，原片不受影响。';reset.hidden=false;return
+ const undo=$('[data-undo]',box),preview=$('[data-preview]',box);
+ const trail=selectionTrail;
+ const pair=[0,1];
+ for(let n=0;n<trail.length;n++)if(n+2<list.length)pair[1-trail[n]]=n+2;
+ arena.innerHTML=pair.map((_,k)=>`<button type="button" data-pick="${k}"><span>保留这张</span></button>`).join('');
+ const buttons=[...arena.children],loaded=new Map();
+ let busy=false;
+ function photo(index){
+  if(!loaded.has(index)){
+   const p=list[index],img=new Image();img.alt=p.alt;img.decoding='async';img.src=p.thumb;
+   loaded.set(index,img)
   }
-  const next=list[n],img=new Image();img.alt=next.alt;img.src=next.thumb;arena.ariaBusy='true';const turn=++version;
-  img.decode().then(()=>{
-   if(turn!==version)return;
-   pair[other]=next;n++;$('img',arena.children[other]).replaceWith(img);
-   if(!reduce.matches)img.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350});
-   status.textContent=n===list.length?'最后一轮，选一张留下。':'已看到 '+n+' / '+list.length+' 张'
-  }).catch(()=>status.textContent='这张照片还没加载好，点一下重试。').finally(()=>{arena.ariaBusy='false'})
+  return loaded.get(index)
  }
+ function draw(){
+  const done=trail.length===last;
+  buttons.forEach((b,k)=>{
+   const winner=done&&trail.at(-1)===k;
+   const old=b.querySelector('img'),img=photo(pair[k]);
+   if(img!==old){
+    img.style.viewTransitionName='choice-'+k;
+    if(old)old.replaceWith(img);else b.prepend(img);
+    if(old&&!reduce.matches)img.animate([{opacity:.3,transform:'scale(1.03)'},{opacity:1,transform:'none'}],{duration:320})
+   }
+   b.disabled=done;b.classList.toggle('discard',done&&!winner);
+   $('span',b).textContent=done?(winner?'留下了这张':'略过'):'保留这张'
+  });
+  undo.disabled=!trail.length;reset.hidden=preview.hidden=!done;
+  if(done)preview.dataset.index=photos.indexOf(list[pair[trail.at(-1)]]);
+  status.textContent=done?'选好了，点「看大图」看看你留下的那张。':'第 '+(trail.length+1)+' / '+last+' 轮　'+(trail.length===last-1?'最后两张，选一张留下。':'留下一张，另一边会自动换图。');
+  if(trail.length+2<list.length&&!navigator.connection?.saveData)photo(trail.length+2)
+ }
+ function back(){
+  if(busy||!trail.length)return;
+  const dropped=1-trail.pop();
+  if(trail.length<last-1){
+   const prev=trail.lastIndexOf(1-dropped);
+   pair[dropped]=prev<0?dropped:prev+2
+  }
+  draw()
+ }
+ undo.onclick=back;
+ reset.onclick=()=>{trail.length=0;pair[0]=0;pair[1]=1;draw();buttons[0].focus({preventScroll:true})};
+ arena.onclick=async e=>{
+  const choice=e.target.closest('[data-pick]');if(!choice||busy||choice.disabled)return;
+  const k=Number(choice.dataset.pick),next=trail.length+2;
+  if(next<list.length){
+   busy=true;undo.disabled=true;arena.ariaBusy='true';
+   const timer=setTimeout(()=>{status.textContent='正在加载下一张照片…'},220);
+   try{
+    const img=photo(next);if(!img.complete||!img.naturalWidth)await img.decode();
+    if(!box.isConnected)return;
+    pair[1-k]=next
+   }catch{
+    loaded.delete(next);status.textContent='这张没能加载，点「保留这张」重试。';return
+   }finally{
+    clearTimeout(timer);busy=false;undo.disabled=!trail.length;arena.ariaBusy='false'
+   }
+  }
+  trail.push(k);draw();
+  if(trail.length===last)preview.focus({preventScroll:true})
+ };
+ draw()
 }
 function postCopy(r){
- if(r.i===100&&albums[40]?.photos.length>1){
+ if(r.i===100&&isVisible(40)&&albums[40]?.photos.length>1){
   const parts=r.body.split(/\n{2,}/);
   return `<div class="prose">${paras(parts.splice(0,2).join('\n\n'))}</div>${pickFrame()}<div class="prose">
    <p>这么来回换着看，就是我平时选片的办法。${isVisible(6)?'后来我把它写成了一个叫 <a href="#p-6">拾片</a> 的桌面软件。':''}</p>${paras(parts.join('\n\n'))}</div>`
@@ -1322,6 +1418,19 @@ function noticeDemo(){
 }
 function wireDetail(){
  wirePick();
+ const copyButton=$('.copy-note');
+ if(copyButton)copyButton.onclick=async()=>{
+  const span=$('span',copyButton),url=new URL(location.pathname+'#'+cur,location.origin).href;
+  try{
+   await navigator.clipboard.writeText(url);
+   span.textContent='链接已复制';clearTimeout(copyButton.resetText);
+   copyButton.resetText=setTimeout(()=>span.textContent='复制链接',2000)
+  }catch{
+   const input=document.createElement('input');
+   input.readOnly=true;input.value=url;input.setAttribute('aria-label','选中后复制链接');
+   copyButton.replaceWith(input);input.select()
+  }
+ };
  const parse=$('[data-parse]');
  if(parse)parse.onclick=()=>{
   const s=$('.notice-demo textarea').value,day=s.match(/今天|明天|后天|(?:周|星期)[一二三四五六日天]/)?.[0],time=s.match(/(?:上午|下午|晚上)?\s*(?:[01]?\d|2[0-3])(?:[:：][0-5]\d|点(?:半|[0-5]?\d分?)?)/)?.[0],place=s.match(/(?:在|到|地点[：:]?)\s*([^，。；\n]+?)(?:集合|参加|开会|上课|签到|报到|[，。；\n]|$)/)?.[1];
@@ -1334,19 +1443,20 @@ function pDetail(i){
  const isWork=r.kind==='作品',origin=detailSource;
  const sib=siblings(origin,r),k=sib.findIndex(x=>x.i===r.i),prev=sib[k-1],next=sib[k+1];
  const back=history.state?.parent??origin??defaultTab(r);
- const crumb=JunTour.back(back,back.startsWith('p-')?esc(rec(+back.slice(2)).kind||'上页'):subpage[back]||'上页');
- const meta=`<div class="meta"${isWork?` style="${hs(r)}"`:''}><span${isWork?' class="pk"':''}>${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span>${REL[r.title]}</span>`:''}<span class="lat">${dot(albums[i]?r.date.slice(0,7):r.date)}</span></div>`;
- return `<section class="pagehead"><div class="wrap">${crumb}<h1${[...r.title].length>9?' class="long"':''} style="view-transition-name:t-${r.i}">${segs(r.kind==='碎碎念'&&!layout.posts?.[i-100]?.[1]?'碎碎念':r.title)}</h1>${meta}</div></section>
+ const crumb=JunTour.back(back,returnLabel(back));
+ const untitled=r.kind==='碎碎念'&&!layout.posts?.[i-100]?.[1];
+ const meta=`<div class="meta"${isWork?` style="${hs(r)}"`:''}>${untitled?'':`<span${isWork?' class="pk"':''}>${esc(r.plat||r.kind)}</span>`}${REL[r.title]?`<span>${REL[r.title]}</span>`:''}<span class="lat">${dot(albums[i]?r.date.slice(0,7):r.date)}</span></div>`;
+ return `<section class="pagehead"><div class="wrap">${crumb}<h1${[...r.title].length>9?' class="long"':''} style="view-transition-name:t-${r.i}">${segs(untitled?'碎碎念':r.title)}</h1>${meta}</div></section>
  <article class="wrap detail ${isWork?'dw':'dn'}">
   ${albums[i]?albumBody(i):JunTour.gate(i)}
   ${postMedia(i)}
   ${JunCases.lead(i,show.lead(i)||(isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.original]||(()=>genArt(r.title)))()}<span class="tag">${i===12?'可交互':'示意'}</span></figure><p class="explain">${esc(CAP[r.original]||'功能示意图')}</p>`:''))}
   ${albums[i]?'':postCopy(r)}
-  ${i===0?noticeDemo():i===6&&albums[40]?.photos.length>1?pickFrame():''}
+  ${i===0?noticeDemo():i===6&&isVisible(40)&&albums[40]?.photos.length>1?pickFrame():''}
   ${practical(i)}${JunCases.more(i)}
   ${related(i)}
   ${(/^https?:\/\//i.test(r.url)||local)?`<div class="acts">${/^https?:\/\//i.test(r.url)?`<a class="btn solid" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${REL[r.title]==='开源改版'?'查看上游开源项目':'访问项目'} ${ic('ext')}</a>`:''}${local?`<button class="btn ghost" type="button" data-edit="${r.i}">${ic('pen')} 编辑这条</button>`:''}</div>`:''}
-  ${crumb}
+  <div class="detail-actions">${crumb}${location.protocol==='https:'?`<button class="copy-note" type="button" aria-live="polite">${ic('copy')}<span>复制链接</span></button>`:''}</div>
   <nav class="pn" aria-label="上一篇和下一篇">${prev?`<a href="#p-${prev.i}"><small>上一${albums[i]?'组':isWork?'个':'篇'}</small><span>${esc(prev.title)}</span></a>`:'<span></span>'}${next?`<a href="#p-${next.i}"><small>下一${albums[i]?'组':isWork?'个':'篇'}</small><span>${esc(next.title)}</span></a>`:''}</nav>
  </article>`;
 }
@@ -1364,7 +1474,8 @@ function navs(h){
  $('nav.main').innerHTML=TABS.map(([k,n])=>`<a href="#${k}"${k===t?' aria-current="page"':''}>${n}${k===t?STAR:''}</a>`).join('');
  $('.dock').innerHTML=TABS.map(([k,n,i])=>`<a href="#${k}"${k===t?' aria-current="page"':''}>${k===t?'<span class="pill"></span>':''}${ic(i)}<span>${n}</span></a>`).join('');
 }
-let cur=null,transition;const pos={};
+let cur=null,transition,entry=0,sequence=0;
+const pos={},visits=new Map();
 history.scrollRestoration='manual';
 window.junLayer=function(name,onExit){
  const token=Date.now();history.pushState({...history.state,layer:name,token},'');
@@ -1380,7 +1491,7 @@ function render(h){
  const page=h===''?'home':h.startsWith('p-')?'detail':h;
  document.body.dataset.page=page==='home'?'home':'inner';
  const dr=page==='detail'?rec(+h.slice(2)):null;document.body.dataset.pg=dr?(dr.kind==='作品'?'dw':'dn'):page;document.body.dataset.hue=dr&&dr.kind==='作品'?hue(dr)[0]:'';
- $('#app').innerHTML=page==='home'?pHome():['notes','study','life','short','logs'].includes(page)?pNotes(page):['lens','portrait','film','daily'].includes(page)?pLens(page):page==='space'?pSpace():page==='contact'?head('联系','',JunTour.back('about','关于我'))+'<div class="wrap">'+contact()+'</div>':page==='now'?pNow():page==='work'?pWork():page==='photo'?pPhoto():page==='archive'?pArchive():page==='about'?pAbout():page==='detail'?pDetail(+h.slice(2)):pMissing();
+ $('#app').innerHTML=page==='home'?pHome():['notes','study','life','short','logs'].includes(page)?pNotes(page):['lens','portrait','film','daily'].includes(page)?pLens(page):page==='space'?pSpace():page==='contact'?head('联系','',returnTo('about'))+'<div class="wrap">'+contact()+'</div>':page==='now'?pNow():page==='work'?pWork():page==='photo'?pPhoto():page==='archive'?pArchive():page==='about'?pAbout():page==='detail'?pDetail(+h.slice(2)):pMissing();
  navs(h);
  const names={...subpage,home:'',photo:'虚拟摄影',work:'作品',notes:'手记',logs:'开发日志',archive:'按月归档',about:'关于我'};
  document.title=page==='detail'?(isVisible(+h.slice(2))&&rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
@@ -1390,9 +1501,7 @@ function render(h){
   btn.onclick=()=>{const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));panel.inert=!open}
  }
  if(page==='home')cycleCovers();
- if(!extensionsReady&&page==='detail'&&layout.order.includes(+h.slice(2))){
-  const load=document.createElement('p');load.role='status';load.className='loading';load.textContent='正在加载互动演示…';$('.detail').prepend(load)
- }
+ extensionStatus();
  if(['lens','portrait','daily','film'].includes(page))show.init(-1);
  watchArt();
  scene.layout(true);
@@ -1400,13 +1509,23 @@ function render(h){
 function go(h,first){
  transition?.skipTransition();
  const prev=cur;cur=h;
- const returning=history.state?.route===h;
- if(prev!==null)pos[prev]=scrollY;
- from=prev??'';
+ const returning=history.state?.route===h&&visits.has(history.state?.entry);
+ if(prev!==null){
+  pos[prev]=scrollY;
+  visits.set(entry,{y:scrollY,filter,platform});
+ }
+ const oldEntry=entry;
+ entry=returning?history.state.entry:++sequence;
  if(h.startsWith('p-'))detailSource=returning?history.state.source:(prev===null||prev==='missing'?null:prev.startsWith('p-')?detailSource:prev);
  else detailSource=null;
- if(!returning)history.replaceState({route:h,source:h==='now'?(prev==='about'?'about':prev==='notes'?'notes':''):detailSource,parent:h.startsWith('p-')&&prev?.startsWith('p-')&&relatedIds(+h.slice(2)).includes(+prev.slice(2))?prev:null},'');
- const dest=returning||depth(h)<depth(prev??'')?pos[h]||0:0;
+ if(!returning){
+  const via=prev==='missing'?null:prev;
+  const parent=h.startsWith('p-')&&via?.startsWith('p-')&&relatedIds(+h.slice(2)).includes(+via.slice(2))?via:null;
+  history.replaceState({route:h,entry,source:detailSource,parent,via,previous:oldEntry},'')
+ }
+ const saved=visits.get(entry);
+ if(h==='work'&&saved){filter=saved.filter;platform=saved.platform}
+ const dest=saved?.y??(depth(h)<depth(prev??'')?pos[h]||0:0);
  const swap=()=>{if(cur!==h)return;render(h);scrollTo(0,dest);if(!first)$('#app').focus({preventScroll:true})};
  if(first||reduce.matches){swap();return}
  if(!document.startViewTransition){const a=$('#app');a.classList.remove('fade');swap();void a.offsetWidth;a.classList.add('fade');return}
@@ -1419,12 +1538,11 @@ function go(h,first){
 addEventListener('hashchange',()=>{if(dlg.open)closeDlg(true);go(route())});
 
 /* ---------- 交互 ---------- */
-let navCount=0;addEventListener('hashchange',()=>navCount++);
 document.addEventListener('click',e=>{
  const preview=e.target.closest('[data-preview]');
  if(preview&&!show.ready)location.hash='p-'+preview.dataset.preview;
  const b=e.target.closest('[data-back]');
- if(b&&navCount>0&&from===b.getAttribute('href').slice(1)){e.preventDefault();history.back();return}
+ if(b&&history.state?.via===b.getAttribute('href').slice(1)&&visits.has(history.state.previous)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();history.back();return}
  const c=e.target.closest('.chip');
  if(e.target.closest('[data-collection]')){filter='全部';platform='';pos.work=0}
  if(e.target.closest('[data-reset-platform]')){platform='';updateShelf()}
@@ -1448,9 +1566,20 @@ addEventListener('scroll',()=>{
 addEventListener('scroll',()=>topEl.classList.toggle('solid',scrollY>8),{passive:true});
 $('#totop').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
 
-let io=null;
+let io=null,posters=null;
 function watchArt(){
- io?.disconnect();
+ io?.disconnect();posters?.disconnect();
+ function loadImage(el){
+  if(!el.dataset.poster||!el.isConnected)return;
+  el.src=el.dataset.poster;delete el.dataset.poster
+ }
+ if(!window.IntersectionObserver){
+  $$('img[data-poster]').forEach(loadImage);$$('.art').forEach(a=>a.classList.add('on'));return
+ }
+ posters=new IntersectionObserver((entries,observer)=>{
+  for(const en of entries)if(en.isIntersecting){loadImage(en.target);observer.unobserve(en.target)}
+ },{rootMargin:navigator.connection?.saveData?'40px':'230px'});
+ $$('img[data-poster]').forEach(el=>posters.observe(el));
  io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('on');io.unobserve(en.target)}}),{threshold:.35});
  $$('.art:not(.on)').forEach(a=>io.observe(a));
  $$('.work').forEach(w=>{const a=$('.art',w);w.onpointerenter=()=>a.classList.add('live','on');w.onpointerleave=()=>a.classList.remove('live');w.onfocus=w.onpointerenter;w.onblur=w.onpointerleave});
@@ -1507,36 +1636,76 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.rs'))$$('.r
 
 /* ---------- 对话框 ---------- */
 const dlg=$('#dlg');
-function openDlg(html,label){dlg.innerHTML=html;dlg.setAttribute('aria-label',label);fillIcons(dlg);if(!dlg.open)dlg.showModal()}
-function closeDlg(now){if(!dlg.open)return;if(now||reduce.matches){dlg.close();return}dlg.classList.add('out');setTimeout(()=>{dlg.close();dlg.classList.remove('out')},170)}
+let closingDialog;
+function openDlg(html,label){clearTimeout(closingDialog);dlg.classList.remove('out');dlg.innerHTML=html;dlg.setAttribute('aria-label',label);fillIcons(dlg);if(!dlg.open)dlg.showModal()}
+function closeDlg(now){if(!dlg.open)return;if(now||reduce.matches){dlg.close();return}dlg.classList.add('out');closingDialog=setTimeout(()=>{dlg.close();dlg.classList.remove('out')},170)}
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg();if(e.target.closest('.x'))closeDlg()});
 
 function openSearch(){
- openDlg(`<div class="sbox">${ic('search')}<input id="q" type="search" placeholder="搜索文章、照片与作品" autocomplete="off" aria-label="搜索文章、照片与作品"><button class="x" type="button" aria-label="关闭">${ic('x')}</button></div><ul class="hits" id="hits" role="listbox"></ul><div class="shint"><span>↑ ↓ 选择</span><span>回车 打开</span><span>Esc 关闭</span></div>`,'搜索');
- const q=$('#q'),hits=$('#hits');let sel=0,res=[];
- const mark=(s,w)=>{const t=esc(s);if(!w)return t;const k=s.toLowerCase().indexOf(w.toLowerCase());return k<0?t:esc(s.slice(0,k))+'<mark>'+esc(s.slice(k,k+w.length))+'</mark>'+esc(s.slice(k+w.length))};
+ openDlg(`<div class="sbox">${ic('search')}<input id="q" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="hits" enterkeyhint="search" placeholder="搜索文章、照片与作品" autocomplete="off" aria-label="搜索文章、照片与作品"><button class="x" type="button" aria-label="关闭">${ic('x')}</button></div><div class="suggestions" aria-label="试试这些关键词"></div><ul class="hits" id="hits" role="listbox" aria-label="搜索结果"></ul><div class="shint"><span>↑ ↓ 选择</span><span>回车 打开</span><span>Esc 关闭</span></div>`,'搜索');
+ const q=$('#q'),hits=$('#hits'),suggestions=$('.suggestions');let sel=0,res=[];
+ const topics=['选片','夜灯','山财','ETF','板块模型','漫展'];
+ suggestions.innerHTML=topics.map(w=>`<button type="button">${w}</button>`).join('');
+ suggestions.onclick=e=>{const b=e.target.closest('button');if(!b)return;q.value=b.textContent;sel=0;show();q.focus()};
+ const normalize=s=>s.normalize('NFKC').toLowerCase();
+ const mark=(s,terms)=>{
+  if(!terms.length)return esc(s);
+  const text=s.toLowerCase(),matches=[];
+  for(const t of terms){
+   const pos=text.indexOf(t);
+   if(pos>=0)matches.push([pos,pos+t.length])
+  }
+  let out='',end=0;
+  for(const [a,b] of matches.sort(([a,b],[c,d])=>a-c||d-b)){
+   if(b<=end)continue;
+   out+=esc(s.slice(end,a))+'<mark>'+esc(s.slice(Math.max(a,end),b))+'</mark>';end=b
+  }
+  return out+esc(s.slice(end))
+ };
  const tags={7:'山财 学校 校园 山东财经大学 山财校园 章丘校区 校园漫游 镜月湖 短片 视频',32:'宿舍 寝室 房间 夜灯 视频 短片',12:'滑块 木块 长木板 板块模型 共速 物理 摩擦力',102:'物理 板块模型 摩擦力 共速',6:'选片 挑照片 修图 拾片',100:'选片 挑照片 修图 拾片',17:'股票 基金 ETF 量化 黄金',104:'股票 基金 ETF 量化',40:'田野 绿野红裙',41:'窗边 漫展 蓝发 粉色'};
  const show=()=>{
-  const w=q.value.trim(),term=w.toLowerCase(),group=r=>r.kind==='摄影'||r.i===30?'影像':r.kind==='作品'?'作品':'文章';
+  const w=q.value.trim(),terms=normalize(w).split(/\s+/).filter(Boolean),group=r=>r.kind==='摄影'||r.i===30?'影像':r.kind==='作品'?'作品':'文章';
   const rank=r=>{
-   const aliases=[tags[r.i],r.kind==='摄影'?'相册 照片 摄影 人像 拍照':'',...(albums[r.i]?.photos||[]).map(p=>p.alt),browseType(r)==='实用工具'&&r.kind==='作品'?'小工具 工具':''].join(' ').toLowerCase();
-   const text=[r.plat,r.desc,r.body,r.kind,category(r),r.kind==='作品'?browseType(r):'',summary[r.i],...(groupMembers[r.i]||[]).map(i=>data[i]?.[1]),REL[r.title]].join(' ').toLowerCase();
-   return !w?1:r.title.toLowerCase().includes(term)?4:aliases.includes(term)?3:text.includes(term)?2:0
+   const aliases=normalize([tags[r.i],r.kind==='摄影'?'相册 照片 摄影 拍照':'',...(albums[r.i]?.photos||layout.media?.[r.i]||[]).map(p=>p.alt),browseType(r)==='实用工具'&&r.kind==='作品'?'小工具 工具':'',[7,32].includes(r.i)?'三维空间 3d 建模 自动导览 漫游':''].join(' '));
+   const text=normalize([r.plat,r.desc,r.body,r.kind,category(r),r.kind==='作品'?browseType(r):'',summary[r.i],...(groupMembers[r.i]||[]).map(i=>data[i]?.[1]),REL[r.title]].join(' '));
+   const title=normalize(r.title),topics=normalize(tags[r.i]||'').split(' ');
+   let score=1;
+   for(const t of terms){
+    const n=title===t?10:topics.includes(t)?6:title.includes(t)?5:aliases.includes(t)?4:text.includes(t)?1:0;
+    if(!n)return 0;
+    score+=n+(n===6&&title.includes(t)?1:0)
+   }
+   return score
   };
   const pool=byDate().map(r=>({r,s:rank(r)})).filter(x=>x.s).sort((a,b)=>b.s-a.s);
   const groups=[...new Set(pool.map(x=>group(x.r)))];
   res=groups.flatMap(g=>pool.filter(x=>group(x.r)===g).map(x=>x.r));
-  sel=Math.min(sel,Math.max(res.length-1,0));
-  hits.innerHTML=res.length?res.map((r,k)=>(!k||group(res[k-1])!==group(r)?`<li class="result-group" role="presentation">${group(r)}</li>`:'')+`<li><a href="#p-${r.i}" role="option" aria-selected="${k===sel}"><span class="kind">${esc(r.kind)}</span><span>${mark(r.title,w)}</span><time>${dot(r.date)}</time></a></li>`).join(''):`<li class="none">没有找到“${esc(w)}”，换个词试试。</li>`
+  if(!w)res=res.filter((r,k,a)=>a.slice(0,k).filter(item=>group(item)===group(r)).length<3);
+  suggestions.hidden=!!w&&res.length>0;
+  sel=Math.min(sel,Math.max(res.length-1,0));hits.scrollTop=0;
+  if(res.length)q.setAttribute('aria-activedescendant','hit-'+sel);else q.removeAttribute('aria-activedescendant');
+  hits.innerHTML=res.length?res.map((r,k)=>(!k||group(res[k-1])!==group(r)?`<li class="result-group" role="presentation">${group(r)}</li>`:'')+`<li><a href="#p-${r.i}" role="option" id="hit-${k}" aria-selected="${k===sel}"><span class="kind">${ic(group(r)==='影像'?'camera':r.kind==='作品'?'work':r.kind==='学习'?'study':'notes')}</span><span>${mark(r.title,terms)}</span><time>${dot(r.date)}</time></a></li>`).join(''):`<li class="none">没有找到“${esc(w)}”，换个词试试。</li>`
  };
  q.oninput=()=>{sel=0;show()};
- q.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeDlg()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%Math.max(res.length,1);show();$('[aria-selected=true]',hits)?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&res[sel]){e.preventDefault();closeDlg(true);location.hash='p-'+res[sel].id}};
+ q.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){e.preventDefault();closeDlg();return}
+  if(!res.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();$('#hit-'+sel).ariaSelected='false';
+   sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%res.length;
+   const row=$('#hit-'+sel);row.ariaSelected='true';q.setAttribute('aria-activedescendant',row.id);
+   row.scrollIntoView({block:'nearest'})
+  }else if(e.key==='Enter'){
+   e.preventDefault();closeDlg(true);location.hash='p-'+res[sel].id
+  }
+ };
  hits.onclick=e=>{if(e.target.closest('a'))closeDlg(true)};
  show();q.focus();
 }
 $('#find').onclick=openSearch;
-addEventListener('keydown',e=>{if(dlg.open||show.active()||document.querySelector('.walk-view[open]'))return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
+addEventListener('keydown',e=>{if(e.isComposing||dlg.open||show.active()||document.querySelector('.walk-view[open]')||document.body.classList.contains('lab-open'))return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
 
 /* ---------- 主题 ---------- */
 const themeBtn=$('#theme');
@@ -1551,7 +1720,7 @@ let pendingTheme=null;
 function applyTheme(animated=false){
  const target=currentSky();
  if(target===(root.dataset.sky||'night')&&!pendingTheme)return;
- const upd=()=>{setSky(currentSky());syncTheme();starTile();paintTiles();scene.rebuild()};
+ const upd=()=>{setSky(currentSky());syncTheme();if(!root.classList.contains('flat-sky')){starTile();paintTiles();scene.rebuild()}};
  if(!animated||!document.startViewTransition||reduce.matches){upd();return}
  const b=themeBtn.getBoundingClientRect();
  root.style.setProperty('--rx',b.left+b.width/2+'px');root.style.setProperty('--ry',b.top+b.height/2+'px');
@@ -1605,6 +1774,10 @@ function paintTiles(){const day=root.dataset.sky==='day';
 /* ---------- 天空：行星、星环、山，全部用 Canvas 画 ---------- */
 const scene=(()=>{
  const el=$('#scene'),ctx=el.getContext('2d'),TILT=-.36,PADX=28;
+ if(!ctx){
+  root.classList.add('flat-sky');
+  return {el,init(){},layout(){},rebuild(){},kick(){},target:()=>null}
+ }
  const PAL={
   night:{sky:['#081536','#0e2563','#1c3d90','#34459f'],bg:'#0f2256',glow:'47,102,224',warm:'255,182,126',violet:'124,98,232',
    neb:['118,96,236','64,126,255','190,104,216','92,176,255'],star:'214,232,255',ring:'214,232,255',ringW:'255,200,176',
@@ -1954,27 +2127,52 @@ document.addEventListener('error',e=>{
  el.dataset.retry='1';retryBox(el.closest('article,section')||$('#app'),'有一项媒体未能加载。',()=>{delete el.dataset.retry;el.src=el.src})
 },true);
 document.addEventListener('load',e=>{if(e.target.matches?.('main img'))e.target.classList.add('decoded')},true);
+// A slow or unavailable feature should not make the article or gallery disappear.
+const modules={photos:'showroom.js?v=prints1',demos:'cases.js?v=folio2',walk:'assets/walk/tour.js?v=folio2'};
+const failures=new Set();
+let waiting=false;
+function extensionStatus(){
+ $('.extension-note')?.remove();
+ if(cur===null)return;
+ const id=cur.startsWith('p-')?Number(cur.slice(2)):null;
+ const isWork=id!==null&&layout.order.includes(id);
+ const photos=cur==='photo'||!!$('main [data-print],main [data-preview]')||isWork;
+ const walk=cur==='space'||[7,32].includes(id);
+ const needsDemo=[12,17].includes(id);
+ const problem=walk&&failures.has('walk')?'三维漫游':needsDemo&&failures.has('demos')?'互动演示':photos&&failures.has('photos')?(cur==='photo'?'虚拟摄影':'影像展示'):'';
+ for(const button of $$('main [data-tour]'))button.disabled=!window.JunTour;
+ for(const button of $$('main [data-print]'))button.disabled=!show.ready;
+ const message=waiting?(cur==='photo'?'正在加载虚拟摄影…':isWork?'正在加载互动演示…':cur==='space'&&!window.JunTour?'正在准备三维漫游…':''):'';
+ if(!message&&!problem&&!failures.size)return;
+ const host=document.createElement('div');host.className='wrap extension-note';
+ if(message||problem)($('.pagehead')||$('.hero'))?.after(host);
+ else $('footer').prepend(host);
+ if(message){
+  host.role='status';host.classList.add('loading');host.textContent=message
+ }else retryBox(host,problem?problem+'暂时没能加载。':'部分展览功能暂不可用，仍可阅读正文。',enhance)
+}
 function enhance(){
- const files=['showroom.js?v=folio2','cases.js?v=folio2','assets/walk/tour.js?v=folio2'];
- return Promise.allSettled(files.map(moduleOnce)).then(results=>{
+ if(waiting)return;
+ waiting=true;failures.clear();extensionStatus();
+ const names=Object.keys(modules);
+ return Promise.allSettled(names.map(k=>moduleOnce(modules[k]))).then(results=>{
+  results.forEach((r,i)=>{if(r.status==='rejected')failures.add(names[i])});
   Object.assign(JunCases,window.JunCases||{});Object.assign(JunTour,window.JunTour||{});
-  extensionsReady=true;
+  waiting=false;
   if(cur!==null){
-   if(['space','photo','work'].includes(cur)||cur.startsWith('p-')&&layout.order.includes(+cur.slice(2))){
+   if(['space','photo'].includes(cur)||cur.startsWith('p-')&&layout.order.includes(+cur.slice(2))){
     const y=scrollY;render(cur);scrollTo(0,y)
    }else{
+    extensionStatus();
+    if(['lens','portrait','daily','film'].includes(cur))show.init(-1);
     for(const a of $$('.shelf a.work')){
      const i=+a.hash.slice(3),thumb=JunCases.thumb(i);if(!thumb)continue;
      const art=$('.art',a);if(art)art.innerHTML=thumb
     }
    }
   }
-  if(results.some(x=>x.status==='rejected')){
-   retryBox(document.querySelector('footer'),'部分展览功能暂不可用，仍可阅读正文。',enhance)
-  }
  })
 }
-let extensionsReady=false;
 if(!window.JUN_SHELF)retryBox(document.querySelector('footer'),'手记和相册目录暂时没能加载。',()=>location.reload());
 enhance();
 scene.init();
