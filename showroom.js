@@ -144,8 +144,8 @@ window.JunShow=(function createExhibits(){
   if(screenId){
     const im=$('img',target);dataSource=[{src:im.src,width:im.naturalWidth||1280,height:im.naturalHeight||800,alt:im.alt}]
   } else{
-    const slides=[...document.querySelectorAll('.print')];index=slides.indexOf(target);
-    dataSource=slides.map(el=>({src:img(el.dataset.print),width:1600,height:900,alt:$('img',el).alt}))
+    const slides=[...(target.closest('.portraits')||document).querySelectorAll('.print')];index=slides.indexOf(target);
+    dataSource=slides.map(el=>({src:el.dataset.full||img(el.dataset.print),width:Number(el.dataset.width)||1600,height:Number(el.dataset.height)||900,alt:$('img',el).alt}))
   }
   if(!window.PhotoSwipe){window.open(dataSource[index].src,'_blank','noopener');return}
   ps=new window.PhotoSwipe({dataSource,index,bgOpacity:.96,showHideAnimationType:'fade',closeTitle:'关闭',zoomTitle:'放大或缩小',arrowPrevTitle:'上一张',arrowNextTitle:'下一张',errorMsg:'画面暂时打不开',wheelToZoom:true});
