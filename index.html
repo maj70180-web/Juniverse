@@ -446,6 +446,8 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
  .art:not(.on){clip-path:inset(0 round 18px)}
 }
 </style>
+<link rel="stylesheet" href="assets/vendor/photoswipe.css">
+<link rel="stylesheet" href="exhibition.css">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -472,6 +474,9 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <dialog id="dlg" aria-label="搜索"></dialog>
 
 <!-- 内容数据：每条依次是 类别、标题、平台或分类、日期、简介、正文、可选链接。可以直接改这里，也可以在本地打开时用“写记录”。 -->
+<script src="assets/vendor/photoswipe.umd.min.js"></script>
+<script src="shelf.js"></script>
+<script src="showroom.js"></script>
 <script id="data" type="application/json">[
 ["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里发来一大段活动通知，我最想知道两件事。什么时候去？那节课有没有空？\n\n这个 Android 项目把通知提取和课表放到一起。粘贴一段文字，就能把时间、事项和截止日期整理出来。"],
 ["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","这是一个语音对话原型。小程序负责录音，后端把声音转换成文字，交给 DeepSeek 回答，再将回答合成为语音。\n\n目前展示的是设计思路，在线服务尚未开放。"],
@@ -522,15 +527,23 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const root=document.documentElement;
 const pristine='<!DOCTYPE html>\n'+root.outerHTML; // 导出网站时用的干净副本，必须在页面渲染之前取
 const data=JSON.parse($('#data').textContent);
+const show=window.JunShow,layout=window.JUN_SHELF;
+const merged={2:0,28:10,29:10};
+const isVisible=i=>!layout.hidden.includes(i)&&!(i in merged)&&!!data[i]?.[1];
+const shownIds=()=>layout.order.filter(i=>layout.show.includes(i)&&isVisible(i));
+const groupMembers={0:[2],10:[28,29]};
+const labels={0:'通知助手与桌面课表',10:'随练与单科题库'};
+
 const local=location.protocol==='file:'||new URLSearchParams(location.search).has('edit'); // 双击本地文件，或在网址后加 ?edit，会出现写记录和导出
-const storageKey='mqj-'+location.pathname+'-'+(root.dataset.version||'initial'); // 和旧版一致，旧草稿能读回来
+const storageKey='junspace-gallery-'+location.pathname+'-'+(root.dataset.version||'initial'); // 和旧版一致，旧草稿能读回来
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dot=d=>esc(d).replaceAll('-','.');
-if(local){try{const v=localStorage.getItem(storageKey);if(v){const a=JSON.parse(v);if(Array.isArray(a))data.splice(0,data.length,...a)}}catch(e){}}
+if(local&&location.hostname!=='127.0.0.1'){try{const v=localStorage.getItem(storageKey);if(v){const a=JSON.parse(v);if(Array.isArray(a))data.splice(0,data.length,...a)}}catch(e){}}
 
 /* Lucide 图标（ISC License），只取用到的几个 */
 const IC={
+ camera:show.icons.camera,
  search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
  moon:'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
@@ -554,12 +567,15 @@ fillIcons();
 const STAR='<svg class="navstar" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 0Q17 13 30 15 17 17 15 30 13 17 0 15 13 13 15 0Z"/></svg>';
 
 /* ---------- 数据 ---------- */
-const rec=i=>{const r=data[i]||[];return{i,kind:r[0],title:r[1]||'',plat:r[2]||'',date:r[3]||'',desc:r[4]||'',body:r[5]||'',url:r[6]||''}};
-const all=()=>data.flatMap((row,i)=>row?.[1]?[rec(i)]:[]);
-const works=()=>all().filter(r=>r.kind==='作品').sort((a,b)=>b.date.localeCompare(a.date)||a.i-b.i);
+const rec=i=>{
+ const r=data[i]||[],kind=r[0]==='作品'&&!layout.show.includes(i)&&layout.order.includes(i)?'日志':r[0];
+ return {i,kind,title:labels[i]||r[1]||'',plat:r[2]||'',date:r[3]||'',desc:r[4]||'',body:r[5]||'',url:r[6]||'',original:r[1]||''}
+};
+const all=()=>data.flatMap((row,i)=>isVisible(i)?[rec(i)]:[]);
+const works=()=>all().filter(r=>r.kind==='作品').sort((a,b)=>rank(a)-rank(b));
 const notes=()=>all().filter(r=>r.kind!=='作品').sort((a,b)=>b.date.localeCompare(a.date));
 const byDate=()=>all().sort((a,b)=>b.date.localeCompare(a.date)||a.i-b.i);
-const REL={'桌面课表':'属于通知助手'};
+const REL={'随练与单科题库':'随练基于开源改版'};
 /* 每个作品一个颜色：夜里用亮色，白天用深一点的同色，保证文字对比度 */
 const HUE={'通知助手':['#ff9e80','#a83a17'],'微信语音助手':['#67dcbf','#0a6b54'],'桌面课表':['#b3a3ff','#5a43c8']};
 const HUES=[['#ffc46b','#7f5000'],['#79c2ff','#1b5fa8'],['#ff8fb8','#a12f5c'],['#9be37a','#3a7019']];
@@ -620,7 +636,7 @@ const genArt=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;const g=
 const CAP={'通知助手':'示意图：从群消息里找到时间，放进当天日程，再和课程对照。内容是举例，不是应用截图。','桌面课表':'示意图：桌面小组件的大致布局，课程和时间是举例，不是应用截图。','微信语音助手':'示意图：一次对话分成识别、回答、合成三步。'};
 /* 配图信息与之前的公开链接、编辑器记录格式分开保存 */
 const groupOf={'通知助手':'校园学习','微信语音助手':'创意实验','桌面课表':'校园学习'};
-const category=r=>r.kind==='作品'?(groupOf[r.title]||'日常工具'):'手记';
+const category=r=>r.kind!=='作品'?r.kind:([7,32].includes(r.i)?'空间建模':r.i===23?'日常工具':groupOf[r.original]||'日常工具');
 const info=[
 ["拾片 PickFrame","日常工具","pick","","并排选片示意。左侧留作参照，右侧可以换另一张。"],
 ["章丘入夜","影像创作","campus","","根据短片主题绘制的校园夜景，非影片截图。"],
@@ -783,7 +799,7 @@ function setupPreview(){
      if(!box.isConnected)return;
      const dt=clip((now-then)/1000,0,.033);then=now;
      vy+=670*dt;by+=vy*dt;
-     if(by>=213){by=213;vy=vy<55?0:-vy*.71}
+    if(by>=213){by=213;vy=vy<55?0:-vy*Number(box.dataset.bounce??.71)}
      ball.setAttribute('transform',`translate(${bx} ${by})`);
      if(vy||by<213)raf=requestAnimationFrame(step);
    }
@@ -796,88 +812,95 @@ function setupPreview(){
  };
 }
 
-const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${(ART[r.title]||(()=>genArt(r.title)))()}<span class="tag">示意</span></figure>`;
+const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${show.tile(r.i)||((ART[r.original]||(()=>genArt(r.title)))()+'<span class="tag">示意</span>')}</figure>`;
 
 /* ---------- 页面片段 ---------- */
 const head=(title,sub,crumb)=>`<section class="pagehead"><div class="wrap">${crumb||''}<h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div></section>`;
 const platLine=r=>`<p class="plat"><span class="pk">${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span class="rel">${REL[r.title]}</span>`:''}</p>`;
-const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">看作品 ${ic('right')}</span>`:''}</div>`;
-const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date)}</time><div><h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p>${esc(excerpt(r))}</p></div><span class="tag">${esc(r.plat)} ${ic('right')}</span></a></li>`;
+const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">${[7,32].includes(r.i)?'环看模型':'看作品'} ${ic('right')}</span>`:''}</div>`;
+const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date)}</time><div><h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p>${esc(excerpt(r))}</p></div><span class="tag">${r.kind==='日志'?'开发日志 · ':''}${esc(r.plat)} ${ic('right')}</span></a></li>`;
 
-const highlights=["拾片 PickFrame","章丘入夜","通知助手","复利公寓","期末计划","光锥之外的 14 封未读信","A1 空气","时光铸币","链证 TraceLens"];
-const rank=r=>{const pos=highlights.indexOf(r.title);return pos<0?highlights.length:pos};
-const curated=w=>w.filter(r=>highlights.includes(r.title)).sort((a,b)=>rank(a)-rank(b));
+const rank=r=>{const pos=layout.order.indexOf(r.i);return pos<0?1e5:pos};
+const curated=w=>w.slice(0,3);
+const photosOn=()=>[7,32].filter(id=>isVisible(id)&&layout.show.includes(id));
+function pPhoto(){
+ return head('虚拟摄影','我在 Blender 里取景，沿着校园走到宿舍。点开照片可以放大细看。')+'<div class="wrap">'+show.develop(photosOn())+'</div>'
+}
 function pHome(){
- const w=works(),n=notes(),latest=byDate()[0];
+ const w=works(),n=notes().filter(r=>r.kind==='手记');
  const featured=curated(w);
  const [f,...rest]=[...featured,...w.filter(r=>!featured.includes(r))];
  return `<section class="hero"><div class="wrap"><div class="hero-copy">
   <h1>你好，我是<span class="lat">Jun</span></h1>
-  <p class="lead">课余写点代码，拍点片子。我给自己做了个选片工具，也用 Blender 记录了校园入夜的样子。</p>
-  <div class="acts"><a class="btn solid" href="#work">看看我做的东西 ${ic('right')}</a><a class="btn ghost" href="#notes">读手记</a></div>
-  ${latest?`<p class="fresh">最近更新 <span class="lat">${dot(latest.date)}</span> · <a href="#p-${latest.i}">${esc(latest.title)}</a></p>`:''}
+  <p class="lead">我喜欢拍照、写程序，也在 Blender 里搭了一座校园和一栋公寓。</p>
+  <div class="acts"><a class="btn solid" href="#work">看作品 ${ic('right')}</a><a class="btn ghost" href="#photo">${ic('camera')} 虚拟摄影</a></div>
+  ${layout.now?`<div class="now"><a href="#archive">近况</a><span>${esc(layout.now)}</span></div>`:''}
  </div></div></section>
  <div class="wrap">
   <section class="sec"><div class="sec-head"><h2>作品选</h2><a class="more" href="#work">去作品集 ${ic('right')}</a></div>
    ${f?`<a class="work feature" style="${hs(f)}" href="#p-${f.i}">${art(f)}${workCopy(f)}</a>`:'<p class="empty">还没有作品。</p>'}
    ${rest.length?`<div class="pair">${rest.slice(0,2).map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')}</div>`:''}
   </section>
+  ${photosOn().length?`<section class="sec home-strip"><div class="sec-head"><h2>虚拟摄影</h2><a class="more" href="#photo">逛影展 ${ic('right')}</a></div>${show.photos(show.gallery.filter(g=>photosOn().includes(g[3])).filter(g=>['lake','desk','track','stairs','balcony','front'].includes(g[0])).sort((a,b)=>['lake','desk','track'].indexOf(a[0])<0?1:['lake','desk','track'].indexOf(a[0])-(['lake','desk','track'].includes(b[0])?['lake','desk','track'].indexOf(b[0]):8)).slice(0,3),true)}</section>`:''}
   <section class="sec"><div class="sec-head"><h2>手记</h2><a class="more" href="#notes">全部手记 ${ic('right')}</a></div>
    ${n.length?`<ol class="log">${n.slice(0,4).map(logItem).join('')}</ol>`:'<p class="empty">还没写手记。</p>'}
    <div class="sign"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6Q56 47 94 50 56 53 50 94 44 53 6 50 44 47 50 6Z"/></svg><p>这里会慢慢多起来。想知道我是谁、为什么做这些，可以看看<a href="#about">关于我</a>。</p></div>
   </section>
  </div>`;
 }
-let filter='精选',platform='',visibleWorks=[];
-const shortGroup={'校园学习':'学习','日常工具':'工具','创意实验':'实验','影像创作':'影像','数据探索':'数据'};
+let filter='全部',platform='',visibleWorks=[];
+const shortGroup={'空间建模':'建模','校园学习':'学习','日常工具':'工具','创意实验':'实验','影像创作':'影像','数据探索':'数据'};
 function pWork(){
- const w=works(),picks=curated(w),groups=['精选','全部',...Object.keys(shortGroup)].filter(g=>g==='精选'?picks.length:g==='全部'||w.some(r=>category(r)===g));
+ const w=works(),groups=['全部',...Object.keys(shortGroup)].filter(g=>g==='全部'||w.some(r=>category(r)===g));
  if(!groups.includes(filter))filter='全部';
- const group=g=>g==='精选'?picks:w.filter(r=>g==='全部'||category(r)===g);
+ const group=g=>w.filter(r=>g==='全部'||category(r)===g);
  const picked=group(filter);
  const platforms=[...new Set(picked.map(r=>r.plat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
  if(!platforms.includes(platform))platform='';
  const shown=picked.filter(r=>!platform||r.plat===platform).sort((a,b)=>rank(a)-rank(b));
  visibleWorks=shown;
- return head('作品','从选片工具到校园漫游，配图为示意。')+`<div class="wrap">
+ return head('作品','转一转模型，看短片，试试我的小工具。')+`<div class="wrap">
   <div class="controls"><div class="chips" role="group" aria-label="按用途筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${esc(g)}" aria-label="${esc(g)} ${group(g).length}" aria-pressed="${g===filter}">${shortGroup[g]?`<span class="full">${esc(g)}</span><span class="short">${shortGroup[g]}</span>`:esc(g)}<span class="n">${group(g).length}</span></button>`).join('')}</div>
   ${platforms.length>1?`<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>
   <div class="shelf">${shown.map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')||'<p class="empty">还没有作品。</p>'}</div>
-  ${filter==='精选'&&!platform?`<div class="acts"><button type="button" class="btn ghost" data-all>浏览全部 ${w.length} 件作品 ${ic('right')}</button></div>`:''}</div>`;
+  <p class="waterline"><a class="more" href="#notes">更多试验收进了开发日志 ${ic('right')}</a></p></div>`;
 }
 function pNotes(){
- const n=notes();
- return head('手记','做东西时遇到的问题，和想明白的一点事。')+`<div class="wrap">${n.length?`<ol class="log">${n.map(logItem).join('')}</ol>`:'<p class="empty">还没写手记。</p>'}</div>`;
+ const n=notes().filter(r=>r.kind==='手记'),logs=notes().filter(r=>r.kind==='日志');
+ return head('手记','有些小工具只解决了一个小问题，也值得记一笔。')+`<div class="wrap"><ol class="log">${n.map(logItem).join('')}</ol>${logs.length?`<div class="sec-head waterline"><h2>开发日志</h2></div><ol class="log">${logs.map(logItem).join('')}</ol>`:''}</div>`;
 }
 function pArchive(){
  const list=byDate(),months=[...new Set(list.map(r=>r.date.slice(0,7)))];
- return head('归档','每颗星都能点开，亮一些的是作品。日期取自项目记录。')+`<div class="wrap">
+ const steps=[['2026.09',34,'从群聊里找出待办，试着把一段话拆成几件事。'],['2026.10',6,'第一次把自己的选片习惯做成桌面软件。'],['2026.11',32,'在 Blender 里从一张床、一盏灯，搭到一整栋公寓。'],['2026.12',7,'把镜头带到校园上空，记录傍晚亮起来的灯。']];
+ return head('成长轨迹','按月回看走过的路。星图里的每颗星都能打开一条记录。')+`<div class="wrap">
+ <section class="timeline">${steps.filter(([,i])=>isVisible(i)).map(([date,i,line])=>`<div class="step"><time>${date}</time><p>${line} <a href="#p-${i}">${esc(rec(i).title)}</a></p></div>`).join('')}</section>
   <div class="chart" id="chart" aria-hidden="true"></div>
   ${months.map(m=>`<section class="month"><h2>${esc(m.slice(0,4))} 年 ${Number(m.slice(5))} 月</h2><ol class="arc">${list.filter(r=>r.date.startsWith(m)).map(r=>`<li><a href="#p-${r.i}" data-i="${r.i}"><time datetime="${esc(r.date)}">${esc(r.date.slice(5)).replace('-','.')}</time><span class="kind">${esc(r.kind)}</span><span>${esc(r.title)}</span></a></li>`).join('')}</ol></section>`).join('')||'<p class="empty">还没有记录。</p>'}
  </div>`;
 }
 function pAbout(){
  return head('关于我')+`<div class="wrap about">
-  <div class="prose"><p>我是 Jun，正在读大学。</p><p>群里发来活动通知时，我常常要翻回课表，看看那天有没有课。后来我把这两件事放进同一个应用里，叫它“通知助手”。桌面课表也是从这个应用里长出来的。</p><p>拍完一场活动，我也会对着一堆相似的照片发愁，于是做了拾片。偶尔我会把镜头换成虚拟的，在 Blender 里给校园点灯，试试从空中看它是什么样子。</p></div>
+  <div class="prose"><p>我是 Jun，一名喜欢摄影、金融和编程的大学生。</p><p>我拍照片，也剪短片。拍完一场活动，最难的是在十几张很像的连拍里挑一张。我把自己反复翻照片的习惯做成了拾片，把两张照片摆在一起比较。</p><p>学金融的时候，我喜欢追问一个数字是怎么来的。做数据分析时，我会把一条线索沿着时间往回翻，看看当时究竟能读到哪些材料。</p><p>最近，我把相机搬进了 Blender。上一次还在试宿舍的脚灯能照多远，下一次，镜头已经飞到了教学楼上空。</p><p><a href="#photo">逛虚拟摄影展</a>　<a href="#archive">看成长轨迹</a></p></div>
   <aside class="side"><h2>这个网站</h2>
-   <p>JunSpace 是一个单独的 HTML 文件，没有框架，也没有后台。顶上的行星、星环和山是用 Canvas 一点点画出来的，每次打开都会重新画一遍。</p>
+   <p>我用 Canvas 画了页顶的行星、星环和山。这里的模型用渲染序列展示，拖动就能切换机位。影展使用 PhotoSwipe 浏览大图。</p>
    <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>西文字体</dt><dd>Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
    <a class="btn ghost" href="https://github.com/maj70180-web/Juniverse" target="_blank" rel="noopener noreferrer">${ic('code')} 网站源码</a>
   </aside></div>`;
 }
 let from='';
 function pDetail(i){
- const r=rec(i);if(!r.title)return pMissing();
+ const r=rec(i);if(!isVisible(i))return pMissing();
  const isWork=r.kind==='作品',pool=from===''?curated(works()):from==='work'||from.startsWith('p-')?visibleWorks:[];
  const sib=isWork?(pool.some(x=>x.i===i)?pool:works()):notes(),k=sib.findIndex(x=>x.i===r.i),prev=sib[k-1],next=sib[k+1];
- const back=from==='archive'?'archive':(isWork?'work':'notes');
- const backName={work:'作品',notes:'手记',archive:'归档',about:'关于我'}[back]||'返回';
+ const back=from==='archive'?'archive':from==='photo'?'photo':(isWork?'work':'notes');
+ const backName={photo:'摄影',work:'作品',notes:'手记',archive:'归档',about:'关于我'}[back]||'返回';
  const crumb=`<a class="crumb" href="#${back}" data-back>${ic('left')} ${backName}</a>`;
  const meta=`<div class="meta"${isWork?` style="${hs(r)}"`:''}><span${isWork?' class="pk"':''}>${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span>${REL[r.title]}</span>`:''}<span class="lat">${dot(r.date)}</span></div>`;
  return `<section class="pagehead"><div class="wrap">${crumb}<h1 style="view-transition-name:t-${r.i}">${esc(r.title)}</h1>${meta}</div></section>
  <article class="wrap detail">
-  ${isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.title]||(()=>genArt(r.title)))()}<span class="tag">示意</span></figure><figcaption>${esc(CAP[r.title]||'示意图，不是截图。')}</figcaption>`:''}
+  ${show.lead(i)||(isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.original]||(()=>genArt(r.title)))()}<span class="tag">${i===12?'可交互':'示意'}</span></figure><p class="explain">${esc(CAP[r.original]||'功能示意图')}</p>`:'')}
   <div class="prose">${paras(r.body||r.desc)}</div>
+  ${show.body(i)}
   ${(/^https?:\/\//i.test(r.url)||local)?`<div class="acts">${/^https?:\/\//i.test(r.url)?`<a class="btn solid" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${REL[r.title]==='开源改版'?'查看上游开源项目':'访问项目'} ${ic('ext')}</a>`:''}${local?`<button class="btn ghost" type="button" data-edit="${r.i}">${ic('pen')} 编辑这条</button>`:''}</div>`:''}
   <nav class="pn" aria-label="上一篇和下一篇">${prev?`<a href="#p-${prev.i}"><small>上一${isWork?'个':'篇'}</small><span>${esc(prev.title)}</span></a>`:'<span></span>'}${next?`<a href="#p-${next.i}"><small>下一${isWork?'个':'篇'}</small><span>${esc(next.title)}</span></a>`:''}</nav>
  </article>`;
@@ -885,8 +908,8 @@ function pDetail(i){
 const pMissing=()=>head('这里什么也没有','可能链接写错了，或者这条记录已经删掉了。',`<a class="crumb" href="#">${ic('left')} 回首页</a>`);
 
 /* ---------- 路由 ---------- */
-const TABS=[['','首页','home'],['work','作品','work'],['notes','手记','notes'],['archive','归档','archive'],['about','关于','about']];
-const route=()=>{const h=decodeURIComponent(location.hash.slice(1));return /^p-\d+$/.test(h)||TABS.some(t=>t[0]===h)?h:(h?'missing':'')};
+const TABS=[['','首页','home'],['work','作品','work'],['photo','摄影','camera'],['notes','手记','notes'],['archive','归档','archive'],['about','关于','about']];
+const route=()=>{const h=location.hash.slice(1);if(/^p-\d+$/.test(h)){const i=+h.slice(2);return 'p-'+(merged[i]??i)}return TABS.some(t=>t[0]===h)?h:(h?'missing':'')};
 const depth=h=>h===''?0:h.startsWith('p-')?2:1;
 const tabOf=h=>h.startsWith('p-')?(rec(+h.slice(2)).kind==='作品'?'work':'notes'):h;
 function navs(h){
@@ -896,13 +919,14 @@ function navs(h){
 }
 let cur=null;const pos={};
 function render(h){
+ show.clear();
  const page=h===''?'home':h.startsWith('p-')?'detail':h;
  document.body.dataset.page=page==='home'?'home':'inner';
- $('#app').innerHTML=page==='home'?pHome():page==='work'?pWork():page==='notes'?pNotes():page==='archive'?pArchive():page==='about'?pAbout():page==='detail'?pDetail(+h.slice(2)):pMissing();
+ $('#app').innerHTML=page==='home'?pHome():page==='work'?pWork():page==='photo'?pPhoto():page==='notes'?pNotes():page==='archive'?pArchive():page==='about'?pAbout():page==='detail'?pDetail(+h.slice(2)):pMissing();
  navs(h);
- const names={home:'',work:'作品',notes:'手记',archive:'归档',about:'关于我'};
- document.title=page==='detail'?(rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
- chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail')setupPreview();
+ const names={home:'',photo:'虚拟摄影',work:'作品',notes:'手记',archive:'归档',about:'关于我'};
+ document.title=page==='detail'?(isVisible(+h.slice(2))&&rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
+ chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail'){setupPreview();show.init(+h.slice(2))}
  watchArt();
  scene.layout(true);
 }
@@ -988,7 +1012,7 @@ function openSearch(){
  openDlg(`<div class="sbox">${ic('search')}<input id="q" type="search" placeholder="搜索作品和手记" autocomplete="off" aria-label="搜索作品和手记"><button class="x" type="button" aria-label="关闭">${ic('x')}</button></div><ul class="hits" id="hits" role="listbox"></ul><div class="shint"><span>↑ ↓ 选择</span><span>回车 打开</span><span>Esc 关闭</span></div>`,'搜索');
  const q=$('#q'),hits=$('#hits');let sel=0,res=[];
  const mark=(s,w)=>{const t=esc(s);if(!w)return t;const k=s.toLowerCase().indexOf(w.toLowerCase());return k<0?t:esc(s.slice(0,k))+'<mark>'+esc(s.slice(k,k+w.length))+'</mark>'+esc(s.slice(k+w.length))};
- const show=()=>{const w=q.value.trim();res=byDate().filter(r=>!w||[r.title,r.plat,r.desc,r.body,r.kind,category(r),REL[r.title]].join(' ').toLowerCase().includes(w.toLowerCase()));sel=Math.min(sel,Math.max(res.length-1,0));
+ const show=()=>{const w=q.value.trim();res=byDate().filter(r=>!w||[r.title,r.plat,r.desc,r.body,r.kind,category(r),...(groupMembers[r.i]||[]).map(i=>data[i]?.[1]),REL[r.title]].join(' ').toLowerCase().includes(w.toLowerCase()));sel=Math.min(sel,Math.max(res.length-1,0));
   hits.innerHTML=res.length?res.map((r,k)=>`<li><a href="#p-${r.i}" role="option" aria-selected="${k===sel}"><span class="kind">${esc(r.kind)}</span><span>${mark(r.title,w)}</span><time>${dot(r.date)}</time></a></li>`).join(''):`<li class="none">没有找到“${esc(w)}”，换个词试试。</li>`};
  q.oninput=()=>{sel=0;show()};
  q.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeDlg()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%Math.max(res.length,1);show();$('[aria-selected=true]',hits)?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&res[sel]){e.preventDefault();closeDlg(true);location.hash='p-'+res[sel].i}};
@@ -996,7 +1020,7 @@ function openSearch(){
  show();q.focus();
 }
 $('#find').onclick=openSearch;
-addEventListener('keydown',e=>{if(dlg.open)return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
+addEventListener('keydown',e=>{if(dlg.open||show.active())return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
 
 /* ---------- 主题 ---------- */
 const themeBtn=$('#theme');
