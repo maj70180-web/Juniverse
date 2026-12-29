@@ -29,7 +29,7 @@ window.JunShow=(function createExhibits(){
  function tile(id){
   const src=cover(id);
   if(!src)return '';
-  const portrait=[0,8,33].includes(id),tag=views[id]?ico('box')+'360°':id===30?ico('play')+'02:56':'';
+  const portrait=[0,8,33].includes(id),tag=views[id]?ico('box')+'自由漫游':id===30?ico('play')+'02:56':'';
   return `<div class="real ${portrait?'phone-shot':screens[id]?'ui-shot':''}"><img loading="lazy" decoding="async" src="${src}" alt=""></div>${tag?`<span class="media-tag">${tag}</span>`:''}`;
  }
  function spin(id){

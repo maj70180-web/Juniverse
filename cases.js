@@ -1,0 +1,150 @@
+window.JunCases=(()=>{
+ const {ico}=JunShow;
+ // Aggregates from the archived rolling-window study. No holdings or account records.
+ const tests=['基准','费用翻倍','推迟成交','忽略分红','禁买黄金'];
+ const study={
+  12:[84,[[64,11.17],[64,11.30],[61,12.72],[64,11.24],[32,5.50]]],
+  36:[60,[[54,12.81],[54,12.83],[57,12.99],[54,12.91],[19,8.01]]]
+ };
+ const headings={
+  0:'让通知和课表见一面',1:'把一段语音拆成三步',6:'把喜欢的那张留在左边',8:'今天做到第几题',9:'把慢的那一段找出来',10:'先对答案，再做错题',
+  13:'让两代人都能参与',14:'把能领什么写清楚',18:'只看当时能读到的公告',19:'在家就走局域网',20:'照片跟着课表走',21:'从本周课程里选',22:'按交材料的方式归档',
+  23:'一次挪完整条时间轴',24:'记住一句话也能找',25:'筛选图表，保留整月预算',26:'沿着箭头找回原始记录',27:'从活动名查到规则',33:'把路上的弯也算进去',34:'同一条通知，两个截止时间',35:'把同一句的几遍录音放在一起'
+ };
+ const tab=(key,items)=>`<div class="experiment-tabs" role="group" aria-label="切换实验设置">${items.map(([v,t],j)=>`<button data-${key}="${v}" aria-pressed="${!j}">${t}</button>`).join('')}</div>`;
+ function thumb(id){
+  if(id===17)return `<svg viewBox="0 0 480 270" aria-hidden="true"><g transform="translate(35 43)" font-family="var(--lat)" font-size="14" fill="var(--ink)"><text y="12" font-size="16" font-weight="700">ETF　/　滚动回测</text><text x="410" y="12" text-anchor="end">12 个月</text>${study[12][1].map(([n],i)=>`<g transform="translate(0 ${43+32*i})"><text y="5">${tests[i]}</text><rect x="80" y="-6" width="266" height="12" rx="5" fill="var(--art-line)"/><rect x="80" y="-6" height="12" rx="5" width="${266*n/84}" fill="${i===4?'var(--accent)':'var(--logo)'}"/><text x="410" y="5" text-anchor="end">${n} / 84</text></g>`).join('')}</g></svg>`;
+  if(id===12)return `<svg viewBox="0 0 480 270" aria-hidden="true"><g transform="rotate(-18,240,135)"><ellipse cx="240" cy="135" rx="187" ry="84" stroke="var(--link)" fill="none" stroke-width="1.4"/><path d="M93 135 L274 52 A187 84 0 0 1 364 72Z" fill="var(--art-hl)"/><circle cx="93" cy="135" r="29" fill="var(--logo)"/><circle cx="81" cy="124" r="10" fill="var(--art-hl)"/><circle cx="274" cy="52" r="9" fill="var(--accent)"/></g><text x="28" y="44" font-family="var(--lat)" font-size="19" font-weight="700" fill="var(--ink)">PhysLab</text><text x="452" y="236" font-size="14" text-anchor="end" fill="var(--mute)">环月轨道</text></svg>`;
+  return ''
+ }
+ function chart(){
+  return `<section class="case-panel quant-case" style="view-transition-name:art-17">
+  <div class="case-heading"><h2>如果不买黄金呢</h2>${tab('months',[[12,'12 个月'],[36,'36 个月']])}</div>
+  <p>我把同一个模型的起点每次往后挪一个月，数一数跑完以后，有多少段时间的净利润大于零。</p>
+  <div class="study-table" role="table" aria-label="股金控波再入，历史回测">
+  <div role="row"><span role="columnheader">情景</span><span role="columnheader">盈利窗口</span><span role="columnheader">最大回撤</span></div>
+  ${tests.map((label,i)=>`<div role="row"><b role="rowheader">${label}</b><span role="cell"><i aria-hidden="true"></i><strong></strong></span><span role="cell"></span></div>`).join('')}</div>
+  <p class="finding" aria-live="polite"></p>
+  <small>股金控波再入 · 2019.01.02 — 2026.11.30<br>禁买黄金只限制买入，信号生成方式保持不变。相邻窗口共享大部分行情，这个比例不能当成未来盈利的概率。</small></section>`
+ }
+ function wireChart(panel){
+  const buttons=panel.querySelectorAll('[data-months]');
+  function show(months){
+   const [total,rows]=study[months];
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.months===months)));
+   panel.querySelectorAll('.study-table [role=row]:not(:first-child)').forEach((el,i)=>{
+    const [count,dd]=rows[i];
+    el.querySelector('i').style.setProperty('--value',count/total);
+    el.querySelector('strong').textContent=count+' / '+total;
+    el.lastElementChild.textContent=dd.toFixed(2)+'%';
+   });
+   panel.querySelector('.finding').textContent=`把黄金排除在买入范围之外，${total} 个窗口里盈利的从 ${rows[0][0]} 个降到 ${rows[4][0]} 个。与此同时，最大回撤也从 ${rows[0][1].toFixed(2)}% 降到了 ${rows[4][1].toFixed(2)}%。`;
+  }
+  buttons.forEach(b=>b.onclick=()=>show(+b.dataset.months));show(12)
+ }
+ const quant=`<section class="field-notes"><h2>一条曲线背后的几轮试验</h2>
+ <h3>先把未来藏起来</h3><p>我把每次做决定的那天当作一道分界线。训练时，一条样本要等它后面的结果已经揭晓才能用。逐年复核时，我把最后一个训练标签的日期和决策日期并排放，检查模型有没有提前知道答案。信号发出和模拟成交也分开记。</p>
+ <h3>再把条件改坏一点</h3><p>这轮研究里有 15 套策略。我按 12 个月和 36 个月两种长度滚动回测，每套都跑了五种情景，留下 150 组汇总。上图挑的是其中一个候选模型。费用翻倍后，盈利窗口数没变。换成禁止买入黄金，结果就很不一样了。</p>
+ <p>这让我多问了一句，曲线里有多少表现来自择时，又有多少只是赶上了某类资产的行情？光看终点的收益，分不清这两件事。</p>
+ <h3>有些表现更好的版本，我也没换上去</h3><p>后来我又试了分批建仓、分散持仓和退出后重新进场。一次实验没过事先定好的标准，我把条件逐个去掉，反倒找到了一个历史表现更好的组合。可那时我已经看过结果了。它留在实验记录里，等新数据再检验。</p>
+ <h3>模拟账户如何过一天</h3><p>短趋势、稳趋势和低波趋势分别记账。每天先核对两份行情。遇到价格冲突、交易日缺失，或以前用过的数据被修改，就停下来复核。错过的成交也不会事后补写。这样回头看一笔操作时，还能还原当天知道什么、做了什么。</p>
+ <small>项目展示仅使用历史模拟汇总。模拟账户不连接券商，回测结果不代表实际收益，不构成投资建议。</small></section>`;
+ function lab(bounce){
+  return `<section class="case-panel lab-case">
+  <div class="case-heading"><h2>把题目跑一遍</h2>${tab('sample',[['moon','环月轨道'],['drop','篮球反弹']])}</div>
+  <div class="lunar"><p>近月点和远月点，卫星在哪边飞得更快？沿轨道每隔相同时间做一个标记，看看哪些点离得更远。</p>
+  <svg viewBox="0 0 620 396" class="orbit-diagram" role="img" aria-label="月球在椭圆焦点，白点是等时间间隔的卫星位置">
+   <defs><radialGradient id="moon-lit" cx=".26" cy=".29" r=".8"><stop stop-color="#eef6ff"/><stop offset=".64" stop-color="#8eaacc"/><stop offset="1" stop-color="#3c557e"/></radialGradient>
+   <pattern id="sky-dots" width="31" height="31" patternUnits="userSpaceOnUse"><circle r=".96" cx="2" cy="2" fill="#80a2db" opacity=".48"/></pattern></defs>
+   <rect width="620" height="396" fill="url(#sky-dots)"/>
+   <g stroke="#a7c9f6" stroke-width="1" stroke-dasharray="5 6" opacity=".55"><path d="M75 198H545 M310 8V388"/></g>
+   <ellipse cx="310" cy="198" rx="176" ry="105.6" fill="#a6cbff08" stroke="#76a9fc" stroke-width="2"/>
+   <g class="moon-body"><circle r="30.58" fill="url(#moon-lit)"/><g fill="#3d517f" opacity=".18"><circle r="9" cx="-9" cy="-9"/><circle r="5" cx="3" cy="18"/><circle r="4" cx="14" cy="-14"/><circle r="8" cx="18" cy="5"/></g></g>
+   <g fill="#e0efff" class="stamps">${'<circle r="3"/>'.repeat(24)}</g>
+   <path class="motion-ray" stroke="#ffbc7e" stroke-width="1.6"/>
+   <g class="probe"><circle r="15" fill="#ffb16b" opacity=".24"/><circle r="6.2" fill="#ffc890" stroke="#ffe4af" stroke-width="2"/></g>
+   <g fill="#d8e9ff" font-size="20" text-anchor="middle"><text x="72" y="204">近月点</text><text x="548" y="204">远月点</text></g>
+  </svg>
+  <div class="lab-bar"><button type="button" class="lab-play" aria-label="播放轨道演示">${ico('play')}</button>
+  <label>偏心率 <input type="range" min="0" max="80" value="80" aria-label="轨道偏心率，百分之一为单位"><output>0.80</output></label>
+  <strong class="speed-ratio"></strong></div>
+  <small>取自「鹊桥二号」环月轨道题，初始近、远月点距月心约 2,000 和 18,000 千米。拖动滑杆改变椭圆形状，半长轴不变。按理想二体运动演示，播放时间已压缩。</small></div>
+  <div class="ball-example" hidden>${bounce}<small>点击画面设置释放位置。试着把回弹系数设为 0.50，第一次反弹的理论高度只有原来的四分之一，因为重力势能与高度成正比，动能与速度的平方成正比。</small></div>
+  </section>`
+ }
+ function wireLab(panel){
+  let phase=.58,e=.8,playing=false,last=0,frame=0;
+  const $=q=>panel.querySelector(q);
+  const dots=panel.querySelectorAll('.stamps circle');
+  const slider=$('input[type=range]'),play=$('.lab-play');
+  // Solve Kepler's equation for equally spaced mean anomalies.
+  function point(time){
+   const mean=time*Math.PI*2;
+   let E=mean;
+   for(let i=0;i<9;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E));
+   return [310-176*Math.cos(E),198-176*Math.sqrt(1-e*e)*Math.sin(E)]
+  }
+  function move(){
+   const [x,y]=point(phase);
+   $('.probe').setAttribute('transform',`translate(${x} ${y})`);
+   $('.motion-ray').setAttribute('d',`M${310-176*e} 198L${x} ${y}`)
+  }
+  function update(){
+   e=slider.valueAsNumber/100;
+   panel.querySelector('.lab-bar output').value=e.toFixed(2);
+   $('.orbit-diagram ellipse').setAttribute('ry',176*Math.sqrt(1-e*e));
+   $('.moon-body').setAttribute('transform',`translate(${310-176*e} 198)`);
+   $('.speed-ratio').textContent=e===0?'圆轨道 · 等速':'近月点速度是远月点的 '+((1+e)/(1-e)).toFixed(2)+' 倍';
+   dots.forEach((dot,i)=>{const [x,y]=point(i/dots.length);dot.setAttribute('cx',x);dot.setAttribute('cy',y)});
+   move()
+  }
+  function tick(t){
+   if(!playing||!panel.isConnected)return;
+   if(last)phase=(phase+Math.min(90,t-last)/12500)%1;
+   last=t;move();frame=requestAnimationFrame(tick)
+  }
+  function run(v){
+   playing=v;last=0;cancelAnimationFrame(frame);
+   play.innerHTML=ico(v?'pause':'play');play.setAttribute('aria-label',v?'暂停轨道演示':'播放轨道演示');
+   if(v)frame=requestAnimationFrame(tick)
+  }
+  slider.oninput=update;play.onclick=()=>run(!playing);
+  const buttons=panel.querySelectorAll('[data-sample]');
+  for(const b of buttons)b.onclick=()=>{
+   const moon=b.dataset.sample==='moon';
+   for(const item of buttons)item.setAttribute('aria-pressed',String(item===b));
+   $('.lunar').hidden=!moon;$('.ball-example').hidden=moon;
+   if(!moon)run(false)
+  };
+  update();
+ }
+ const physics=`<section class="field-notes"><h2>从一张题图到一段能检查的运动</h2>
+ <h3>先读懂谁在动</h3><p>机器人站在木板上，走了几步又跳起来。题里一句话，到了程序里要分清楚，速度是相对木板还是相对地面？脚还踩在板上吗？离开以后，木板还该受多大的力？我做 PhysLab 时，很多时间都花在这些问题上。</p>
+ <p>我把输入的题图和文字整理成物体、坐标、已知量、约束和待求量。读题和仿真分开做，这样出了错，可以先检查识别出来的场景，再看程序怎么算。</p>
+ <h3>接触、分离和绳子绷紧的那一帧</h3><p>仿真器把运动拆成很短的时间步，一步步更新位置和速度。碰撞、脱离斜面、绳子拉紧，都会改变下一步能施加的力。遇到未知量，还可以换一组初值重跑，比较模拟结果离题目给的条件有多远。</p>
+ <p>我在回放里看轨迹，也查能量收支、约束误差和关键事件。比如一根绳子只能拉，算出负拉力就值得回头查。把时间步减半再算一次，也能发现一些看起来平滑、结果却不稳定的运动。</p>
+ <h3>一次自检通过的错题</h3><p>有次拿整卷题图盲测，程序把一道题里的金属液读成了固定方块。它一动不动，数值自检却能通过。我要的是液体压强，程序连研究对象都认错了。</p>
+ <p>后来我把提示改成「数值自检（不核验题意）」，也加了静止场景检查。原来那道题离线重放时被拦了下来。能拦住这次错误，离自动解对这类题还有一段路。</p>
+ <small>以上是本地实验平台的开发记录。网页只提供两个独立的简化演示。手工整理好的场景和直接输入题图的盲测分开评估。</small></section>`;
+ function intro(id,body,paras){
+  const parts=body.split(/\n{2,}/);
+  if(headings[id]&&parts.length>1)return `<section class="tool-story"><div><h2>为什么做</h2>${paras(parts.shift())}</div><div><h2>${headings[id]}</h2>${paras(parts.join('\n\n'))}</div></section>`;
+  return '<div class="prose">'+paras(body)+'</div>'
+ }
+ function lead(id,standard){
+  if(id===17)return chart();
+  if(id===12)return lab(standard);
+  return standard
+ }
+ function more(id){
+  if(id===17)return quant;
+  if(id===12)return physics;
+  if(headings[id]&&![10,23].includes(id))return '';
+  return JunShow.body(id)
+ }
+ function init(id){
+  if(id===17&&document.querySelector('.quant-case'))wireChart(document.querySelector('.quant-case'));
+  if(id===12&&document.querySelector('.lab-case'))wireLab(document.querySelector('.lab-case'))
+ }
+ return {thumb,lead,intro,more,init}
+})();

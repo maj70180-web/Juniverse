@@ -448,6 +448,8 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 </style>
 <link rel="stylesheet" href="assets/vendor/photoswipe.css">
 <link rel="stylesheet" href="exhibition.css">
+<link rel="stylesheet" href="assets/walk/tour.css">
+<link rel="stylesheet" href="cases.css">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -477,29 +479,31 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <script src="assets/vendor/photoswipe.umd.min.js"></script>
 <script src="shelf.js"></script>
 <script src="showroom.js"></script>
+<script src="assets/walk/tour.js"></script>
+<script src="cases.js"></script>
 <script id="data" type="application/json">[
-["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里发来一大段活动通知，我最想知道两件事。什么时候去？那节课有没有空？\n\n这个 Android 项目把通知提取和课表放到一起。粘贴一段文字，就能把时间、事项和截止日期整理出来。"],
-["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","这是一个语音对话原型。小程序负责录音，后端把声音转换成文字，交给 DeepSeek 回答，再将回答合成为语音。\n\n目前展示的是设计思路，在线服务尚未开放。"],
+["作品","通知助手","Android","2026-11-26","把群消息里的时间和地点整理成日程，再和课表对照，提醒可能的冲突。","群里刚发完一大段活动通知，我又得翻课表。什么时候去？在哪儿？那节课有没有空？要是临出门再找一次，通知早就被新消息顶走了。\n\n粘贴通知就能提取时间、地点和截止日期，放进日程和当天的课比一比。后来我又做了紧凑版桌面小组件，只留下一节课和近期安排。想看整周的时候，再打开应用。"],
+["作品","微信语音助手","微信小程序","2026-11-28","按住说话，让 AI 听懂问题，再用熟悉的声音回答。","在微信里发条语音很顺手，问助手问题时却还要停下来打字、读一大段回复。我想试试，把一问一答都放进语音里会怎样。\n\n小程序录音，后端把语音转成文字，交给 DeepSeek 回答，再把文字合成语音。录音识别、回答和播报可以分开检查，方便定位哪一步出了错。目前展示原型，在线服务尚未开放。"],
 ["作品","桌面课表","Android 小组件","2026-11-26","把下一节课和近期安排放在手机桌面，解锁就能看见。","通知助手里的一个独立组件。桌面空间有限，所以我把时间和接下来的安排放在最显眼的位置，详细周课表留在应用里。"],
 ["手记","一段语音从录音到回答，要经过哪几步？","开发笔记","2026-11-28","","做微信语音助手时，我把一次对话拆成了三步。\n\n第一步，把录音识别成文字。第二步，把问题交给对话模型。第三步，把回答合成为语音，传回小程序播放。\n\n分开看每一步的结果，就容易判断问题出在听错了、答错了，还是播放出了问题。"],
 ["手记","把课表搬到桌面上","设计笔记","2026-11-26","","桌面上的位置只够放几行字。比起一整周的安排，出门前更需要的是下一节课的时间和地点。\n\n所以我给通知助手做了紧凑版小组件，把完整的课程表留给周视图。"],
 null,
 ["作品","拾片 PickFrame","Windows","2026-10-25","一口气拍了十几张，挑哪张？把相似照片摆到一起，两两对比。","拍完一组照片，我最容易卡在几张几乎一样的连拍上。在文件夹里前后翻，刚看到第二张，又忘了第一张的表情。\n\n拾片先把相似的画面放进一组，给出最多三张候选。打开并排模式，留住左边那张，换右边的继续比。最后可以标成保留、留待修图或略过，原片都还在。"],
-["作品","章丘入夜","Blender · 3D 短片","2026-12-06","把校园搬进 Blender，等天色暗下来，看图书馆的灯一层层亮起。","做这段校园漫游时，我把时间放在了日落后。天空还有一点蓝，楼里的灯已经亮了，玻璃幕墙的轮廓也还看得清。\n\n从教学楼到图书馆，镜头沿着三维场景往前走。最后留了 2K 和 1080p 两个版本。"],
+["作品","章丘入夜","Blender · 校园漫游","2026-12-06","从山财东门一直走到镜月湖。白天自己选路，入夜后跟着短片看校园亮灯。","做这段校园漫游时，我把时间放在了日落后。天空还有一点蓝，楼里的灯已经亮了，玻璃幕墙的轮廓也还看得清。\n\n从教学楼到图书馆，镜头沿着三维场景往前走。最后留了 2K 和 1080p 两个版本。"],
 ["作品","期末计划","Android","2026-12-26","五门课快要一起考试时，打开手机就能看见下一场考试和今天要做的题。","到了期末，我想知道的是「今天这门课做到第几题」，精确到几点几分的日程反而用不上。\n\n我把五门课拆成每天能勾掉的小段。考试时间直接放在首页，复习进度跟着题目走。更新应用时，之前勾好的进度也要留住。"],
-["作品","WiFi 测速","Windows · Python","2026-12-28","网有点慢，先看看电脑到路由器这一段，再看外网下载。","有时候 WiFi 信号看着很满，文件还是下不动。我把本地网关延迟、直连的上传和下载、代理线路分开测，方便一段一段地排查。\n\n测速时我也会留意单位，宽带标的 Mbps 和下载窗口里的 MB/s，数字看上去差了不少。"],
+["作品","WiFi 测速","Windows · Python","2026-12-28","网有点慢，先看看电脑到路由器这一段，再看外网下载。","WiFi 信号满格，文件却下不动。我想弄清楚，是电脑到路由器这一段出了问题，还是外网或代理慢。\n\n把本地网关延迟、直连上传和下载、代理线路分开测。我也会把 Mbps 和下载窗口里的 MB/s 换算到同一个单位，再去比较结果。"],
 ["作品","随练","本地 Web","2026-12-22","把不同格式的题库整理到一起，能按章节刷，也能只捡做错的重来。","我的题目有的在 Word 里，有的在 PDF 里，偶尔答案还单独放了一份。导入以后，第一件事是核对题目和答案有没有错位。\n\n我在 reiqr 的 Shiroha Quiz 基础上做了这个本地版。按科目和章节建库，复习时可以挑未做的题、重做错题，或者开一场限时模拟。题库和进度保存在电脑上。","https://github.com/reiqr/shiroha-quiz"],
 ["作品","见字如面","Remotion · 短片","2026-12-04","一张寄给同学的校园明信片，翻过秋天的树、傍晚的倒影和夜里的灯。","如果要把一段校园时光塞进信封，会挑哪几个画面？\n\n我给这支片子选了明信片的形式。镜头从秋天走到晚霞，经过图书馆前的倒影，再落到夜里的灯光。用 Remotion 把不同场景排到同一条时间线上。"],
-["作品","PhysLab 物理实验台","Web · 物理仿真","2026-12-12","让物理题里的球真的落下来，看看它碰到地面的那一刻发生了什么。","同样是一条竖直的线，题图上很难看出球正在下落，还是刚弹起来。我想让题目里的动作可以一遍遍回放。\n\n这个原型尝试把题意拆成物体、约束和运动过程。篮球落地、斜面上的物块和卫星绕月都做过测试。由题目生成的场景还要逐个核对，尤其是碰撞前后的状态。"],
-["作品","乡音相伴","微信小程序","2026-12-17","让家里人猜一段乡音，听一张老照片背后的故事。","这是我参与的一个小程序原型，给长辈和子女各留了一个入口。\n\n一边可以猜方言、听老照片里的故事，一边可以帮家里人把常用电器的按键讲清楚。我们把这些小事拆成了可以逐步体验的页面。"],
+["作品","PhysLab 物理实验台","Web · 物理建模与仿真","2026-12-12","把题图拆成物体、力和约束，再算出运动。调一下环月轨道，或看看球落地那一帧。","物理题的图上，球和地面碰到一起。可它是刚要落下，还是已经弹起来了？如果把这一瞬间前后的运动都画出来，受力什么时候变，一眼就能看见。\n\n我想把这件事做成一个可以反复试验的平台。小到一次碰撞，大到卫星绕月，换掉一个条件，就能重算过程，回放到自己没想明白的那一刻。"],
+["作品","乡音相伴","微信小程序","2026-12-17","让家里人猜一段乡音，听一张老照片背后的故事。","一张老照片，长辈能聊出许多往事。换成手机里一个陌生的按键，又轮到我们慢慢讲。我参与这个小程序，想把这两种交流都留在里面。\n\n给长辈和子女各做了一个入口。可以猜方言、听老照片里的故事，也可以把家里常用电器的按键逐个讲清楚。"],
 ["作品","资源雷达","本地 Web","2026-12-24","学生权益、免费额度和工具试用，放到一个能从桌面打开的清单里。","我找工具时常碰上一个问题，看完一长串英文名字，还是不知道它能帮我干什么。\n\n在 ZiChuanLan 的 freebie-radar 基础上，我整理了适合自己用的本地版本。重点看 AI 工具的免费额度和学生权益，再配一两句中文用途说明。能不能领、什么时候截止，还得看各家当时的页面。","https://github.com/ZiChuanLan/freebie-radar"],
 null,
 ["作品","给晚归的人留一盏灯","动画短片","2026-11-21","宿舍楼里还有一扇窗亮着。我想把这一点暖光做成一支动画。","这支小动画从一句很日常的话开始，给晚归的人留一盏灯。\n\n我喜欢这句话里的「留」。同样是一盏灯，知道有人特意留着它，回去的路上就多了一点盼头。"],
-["作品","仓位回放","Web · 模拟研究","2026-12-14","把一条收益曲线拆开，回到每次加仓和清仓前，看当时手里有什么。","同一段历史，如果晚一个月开始，结果还像原来那样吗？我把起投日、每次仓位变化和结果放到一起对照。\n\n这些回放用来观察模拟结果对时间和持仓集中度有多敏感。试验里的参数变动和纸面账户分开记录。"],
+["作品","仓位回放","Python · 滚动回测与模拟交易","2026-12-14","15 套策略、5 种情景。把起投日逐月往后挪，看看一个模型经不经得起换一段行情。","同一套规则，如果我晚一个月开始，结果还像原来那样吗？一条从头画到尾的收益曲线，回答不了这个问题。\n\n于是我把工作分成两条线。一边拿历史行情做滚动训练和压力测试，另一边让模拟账户每天按固定规则往前走。研究中途改了主意，也不回去重写昨天的决定。"],
 ["作品","退市风险观察","Python · 数据分析","2026-11-28","把财务指标和公告里的文字并排看，追踪风险信号最早出现的时间。","做这个研究时，我最先要搞清楚的事是，站在当时那个时间点，能读到哪些材料？\n\n我用沪市主板亏损公司的三季报做分析，把财务字段和文本线索放到同一张表里，再检查信号出现的日期。后面才公开的信息留在后面验证。"],
 ["作品","A1 空气","Android · 局域网","2026-11-09","给家里的 A1 空气净化器配了一个手机遥控器。","家里有台装了社区固件的 A1 空气净化器。我想坐在桌边，拿起手机就能控制它。\n\n我按照 IoTCloud 社区固件的本地接口做了一个 Android 客户端。手机和设备连到同一个局域网就能通信，使用范围也留在家里。"],
 ["作品","课记","Android","2026-10-25","把课堂照片、签到截图和当周课表对到一起，给周末汇总省几步。","到了周末再整理一周的记录，最费时间的是弄清楚每张图是哪天、哪节课拍的。\n\n课记尝试按上课日期和时间找到对应的课，把课堂照片和签到截图配成一组，留出手工核对的地方，再整理成周报。"],
-["作品","群报数签到助手","Android","2026-10-26","从当周课表取出课程和教学楼，减少每次发起签到时重复填写的内容。","同一门课每周都要填一遍相似的信息。我把课表和发起签到的步骤接在了一起，先挑出本周课程，再由自己确认发起。\n\n这个版本完成了安装包和模拟流程测试，手机上和微信衔接的步骤还需要实机校准。"],
+["作品","群报数签到助手","Android","2026-10-26","从当周课表取出课程和教学楼，减少每次发起签到时重复填写的内容。","同一门课，每周发起签到都要重复填课程信息和教学楼。我想把课表里已经有的内容直接用上。\n\n先从当周课表里选课程，带出签到需要的信息，再由自己确认发起。这个版本跑过安装包和模拟流程，手机上与微信衔接的步骤还要实机校准。"],
 ["作品","个人电子档案","Android","2026-10-14","拍下证书、整理成扫描件，等到填表时能按目录找到它。","证书照片留在相册里，时间久了，找起来就像大海捞针。于是我给常用的材料做了一个手机档案夹。\n\n拍照后整理扫描件，按项目把证明材料放在一起。需要交材料的时候，再从目录里挑出要导出的部分。"],
 ["作品","口播字幕整理助手","Web · 剪辑工具","2026-10-14","剪掉片头之后，整条字幕都慢了。给时间轴挪一下位置，再找出互相重叠的句子。","剪辑软件导出 SRT 以后，有的字幕闪得太快，有的两句挤在同一段时间里。逐句拖动特别容易漏。\n\n这个小网页读入已经做好的字幕，可以整段前移或后移，也会标出时间重叠、停留太短和文字过长的地方。检查后再导回剪辑软件。"],
 ["作品","拾光 · 电脑助手","Windows · Python","2026-10-14","只记得文档里的一句话，也能从一堆文件夹里把它翻出来。","「最终版」后面还有几个「最终版」，光看文件名很难选。我给自己的电脑做了一个本地搜索页，指定几个文件夹，连同能提取的文档正文一起查。\n\n它还可以看照片大图、给照片打星，再把选中的原图和清单一起导出。"],
@@ -532,7 +536,7 @@ const merged={2:0,28:10,29:10};
 const isVisible=i=>!layout.hidden.includes(i)&&!(i in merged)&&!!data[i]?.[1];
 const shownIds=()=>layout.order.filter(i=>layout.show.includes(i)&&isVisible(i));
 const groupMembers={0:[2],10:[28,29]};
-const labels={0:'通知助手与桌面课表',10:'随练与单科题库'};
+const labels={0:'通知助手与桌面课表',10:'随练与单科题库',17:'ETF 量化研究平台'};
 
 const local=location.protocol==='file:'||new URLSearchParams(location.search).has('edit'); // 双击本地文件，或在网址后加 ?edit，会出现写记录和导出
 const storageKey='junspace-gallery-'+location.pathname+'-'+(root.dataset.version||'initial'); // 和旧版一致，旧草稿能读回来
@@ -648,7 +652,7 @@ const info=[
 ["乡音相伴","创意实验","voice","团队原型","方言猜词的界面构想。"],
 ["资源雷达","日常工具","radar","开源改版","资源收集与筛选示意。"],
 ["给晚归的人留一盏灯","影像创作","light","","以短片标题为灵感绘制的夜窗。"],
-["仓位回放","数据探索","replay","","仅展示回放方式，曲线为虚构示例。"],
+["仓位回放","数据探索","replay","","历史模拟汇总，未连接券商。"],
 ["退市风险观察","数据探索","risk","研究项目","图中为模拟观测点，不对应具体公司。"],
 ["A1 空气","日常工具","air","","净化器和风量控制示意。"],
 ["课记","校园学习","class","原型","课堂资料按节次归档的流程示意。"],
@@ -812,12 +816,12 @@ function setupPreview(){
  };
 }
 
-const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${show.tile(r.i)||((ART[r.original]||(()=>genArt(r.title)))()+'<span class="tag">示意</span>')}</figure>`;
+const art=(r,extra='')=>`<figure class="art" style="view-transition-name:art-${r.i};${hs(r)}"${extra}>${JunCases.thumb(r.i)||show.tile(r.i)||((ART[r.original]||(()=>genArt(r.title)))()+'<span class="tag">示意</span>')}</figure>`;
 
 /* ---------- 页面片段 ---------- */
 const head=(title,sub,crumb)=>`<section class="pagehead"><div class="wrap">${crumb||''}<h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div></section>`;
 const platLine=r=>`<p class="plat"><span class="pk">${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span class="rel">${REL[r.title]}</span>`:''}</p>`;
-const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">${[7,32].includes(r.i)?'环看模型':'看作品'} ${ic('right')}</span>`:''}</div>`;
+const workCopy=(r,go=true)=>`<div class="copy">${platLine(r)}<h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p class="desc">${esc(excerpt(r))}</p>${go?`<span class="go">${[7,32].includes(r.i)?'自由漫游':'看作品'} ${ic('right')}</span>`:''}</div>`;
 const logItem=r=>`<li><a href="#p-${r.i}"><time datetime="${esc(r.date)}">${dot(r.date)}</time><div><h3 style="view-transition-name:t-${r.i}">${esc(r.title)}</h3><p>${esc(excerpt(r))}</p></div><span class="tag">${r.kind==='日志'?'开发日志 · ':''}${esc(r.plat)} ${ic('right')}</span></a></li>`;
 
 const rank=r=>{const pos=layout.order.indexOf(r.i);return pos<0?1e5:pos};
@@ -859,7 +863,7 @@ function pWork(){
  if(!platforms.includes(platform))platform='';
  const shown=picked.filter(r=>!platform||r.plat===platform).sort((a,b)=>rank(a)-rank(b));
  visibleWorks=shown;
- return head('作品','转一转模型，看短片，试试我的小工具。')+`<div class="wrap">
+ return head('作品','逛逛校园和公寓，做个小实验，或是看看我平时写的工具。')+`<div class="wrap">
   <div class="controls"><div class="chips" role="group" aria-label="按用途筛选">${groups.map(g=>`<button class="chip" type="button" data-f="${esc(g)}" aria-label="${esc(g)} ${group(g).length}" aria-pressed="${g===filter}">${shortGroup[g]?`<span class="full">${esc(g)}</span><span class="short">${shortGroup[g]}</span>`:esc(g)}<span class="n">${group(g).length}</span></button>`).join('')}</div>
   ${platforms.length>1?`<select aria-label="按平台或形式筛选" id="platform"><option value="">全部平台与形式</option>${platforms.map(p=>`<option${p===platform?' selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>
   <div class="shelf">${shown.map(r=>`<a class="work" style="${hs(r)}" href="#p-${r.i}">${art(r)}${workCopy(r,false)}</a>`).join('')||'<p class="empty">还没有作品。</p>'}</div>
@@ -882,26 +886,28 @@ function pAbout(){
  return head('关于我')+`<div class="wrap about">
   <div class="prose"><p>我是 Jun，一名喜欢摄影、金融和编程的大学生。</p><p>我拍照片，也剪短片。拍完一场活动，最难的是在十几张很像的连拍里挑一张。我把自己反复翻照片的习惯做成了拾片，把两张照片摆在一起比较。</p><p>学金融的时候，我喜欢追问一个数字是怎么来的。做数据分析时，我会把一条线索沿着时间往回翻，看看当时究竟能读到哪些材料。</p><p>最近，我把相机搬进了 Blender。上一次还在试宿舍的脚灯能照多远，下一次，镜头已经飞到了教学楼上空。</p><p><a href="#photo">逛虚拟摄影展</a>　<a href="#archive">看成长轨迹</a></p></div>
   <aside class="side"><h2>这个网站</h2>
-   <p>我用 Canvas 画了页顶的行星、星环和山。这里的模型用渲染序列展示，拖动就能切换机位。影展使用 PhotoSwipe 浏览大图。</p>
+   <p>我用 Canvas 画了页顶的行星、星环和山。公寓和校园用 Three.js 实时绘制，也保留了 Blender 渲染的高清环视。影展用 PhotoSwipe 浏览大图。</p>
    <dl><dt>原名</dt><dd>Juniverse</dd><dt>图标</dt><dd>Lucide</dd><dt>西文字体</dt><dd>Archivo</dd><dt>托管</dt><dd>GitHub Pages</dd></dl>
    <a class="btn ghost" href="https://github.com/maj70180-web/Juniverse" target="_blank" rel="noopener noreferrer">${ic('code')} 网站源码</a>
   </aside></div>`;
 }
-let from='';
+let from='',viaHome=false;
 function pDetail(i){
  const r=rec(i);if(!isVisible(i))return pMissing();
  const isWork=r.kind==='作品',pool=from===''?curated(works()):from==='work'||from.startsWith('p-')?visibleWorks:[];
  const sib=isWork?(pool.some(x=>x.i===i)?pool:works()):notes(),k=sib.findIndex(x=>x.i===r.i),prev=sib[k-1],next=sib[k+1];
- const back=from==='archive'?'archive':from==='photo'?'photo':(isWork?'work':'notes');
- const backName={photo:'摄影',work:'作品',notes:'手记',archive:'归档',about:'关于我'}[back]||'返回';
- const crumb=`<a class="crumb" href="#${back}" data-back>${ic('left')} ${backName}</a>`;
+ const back=viaHome?'':from==='archive'?'archive':from==='photo'?'photo':(isWork?'work':'notes');
+ const backName={'':'首页',photo:'摄影',work:'作品',notes:'手记',archive:'归档',about:'关于我'}[back]||'返回';
+ const crumb=JunTour.back(back,backName);
  const meta=`<div class="meta"${isWork?` style="${hs(r)}"`:''}><span${isWork?' class="pk"':''}>${esc(r.plat||r.kind)}</span>${REL[r.title]?`<span>${REL[r.title]}</span>`:''}<span class="lat">${dot(r.date)}</span></div>`;
  return `<section class="pagehead"><div class="wrap">${crumb}<h1 style="view-transition-name:t-${r.i}">${esc(r.title)}</h1>${meta}</div></section>
  <article class="wrap detail">
-  ${show.lead(i)||(isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.original]||(()=>genArt(r.title)))()}<span class="tag">${i===12?'可交互':'示意'}</span></figure><p class="explain">${esc(CAP[r.original]||'功能示意图')}</p>`:'')}
-  <div class="prose">${paras(r.body||r.desc)}</div>
-  ${show.body(i)}
+  ${JunTour.gate(i)}
+  ${JunCases.lead(i,show.lead(i)||(isWork?`<figure class="art on live" style="view-transition-name:art-${r.i};${hs(r)}">${(ART[r.original]||(()=>genArt(r.title)))()}<span class="tag">${i===12?'可交互':'示意'}</span></figure><p class="explain">${esc(CAP[r.original]||'功能示意图')}</p>`:''))}
+  ${JunCases.intro(i,r.body||r.desc,paras)}
+  ${JunCases.more(i)}
   ${(/^https?:\/\//i.test(r.url)||local)?`<div class="acts">${/^https?:\/\//i.test(r.url)?`<a class="btn solid" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${REL[r.title]==='开源改版'?'查看上游开源项目':'访问项目'} ${ic('ext')}</a>`:''}${local?`<button class="btn ghost" type="button" data-edit="${r.i}">${ic('pen')} 编辑这条</button>`:''}</div>`:''}
+  ${crumb}
   <nav class="pn" aria-label="上一篇和下一篇">${prev?`<a href="#p-${prev.i}"><small>上一${isWork?'个':'篇'}</small><span>${esc(prev.title)}</span></a>`:'<span></span>'}${next?`<a href="#p-${next.i}"><small>下一${isWork?'个':'篇'}</small><span>${esc(next.title)}</span></a>`:''}</nav>
  </article>`;
 }
@@ -926,14 +932,14 @@ function render(h){
  navs(h);
  const names={home:'',photo:'虚拟摄影',work:'作品',notes:'手记',archive:'归档',about:'关于我'};
  document.title=page==='detail'?(isVisible(+h.slice(2))&&rec(+h.slice(2)).title||'没有找到')+' · JunSpace':page==='home'?'JunSpace · Jun 的个人空间':(names[page]||'没有找到')+' · JunSpace';
- chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail'){setupPreview();show.init(+h.slice(2))}
+ chartRO?.disconnect();if(page==='archive')drawChart();if(page==='detail'){setupPreview();show.init(+h.slice(2));JunCases.init(+h.slice(2))}
  watchArt();
  scene.layout(true);
 }
 function go(h,first){
  const prev=cur;cur=h;
  if(prev!==null)pos[prev]=scrollY;
- from=prev??'';
+ viaHome=prev==='';from=prev??'';
  const swap=()=>{render(h);scrollTo(0,pos[h]&&depth(h)<depth(prev??'')?pos[h]:0);if(!first)$('#app').focus({preventScroll:true})};
  if(first||!document.startViewTransition||reduce.matches){swap();return}
  root.dataset.dir=depth(h)>depth(prev)?'fwd':depth(h)<depth(prev)?'back':'same';
@@ -1020,7 +1026,7 @@ function openSearch(){
  show();q.focus();
 }
 $('#find').onclick=openSearch;
-addEventListener('keydown',e=>{if(dlg.open||show.active())return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
+addEventListener('keydown',e=>{if(dlg.open||show.active()||document.querySelector('.walk-view[open]'))return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)))){e.preventDefault();openSearch()}});
 
 /* ---------- 主题 ---------- */
 const themeBtn=$('#theme');

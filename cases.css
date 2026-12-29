@@ -1,0 +1,58 @@
+.tool-story,.field-notes,.case-panel{animation:glide-in .48s var(--out) both}
+.tool-story,.field-notes{margin-top:38px}
+.tool-story>div{display:grid;grid-template-columns:minmax(165px,1fr) 2.4fr;gap:25px;padding:26px 0;border-top:1px solid var(--line)}
+.tool-story h2,.field-notes h3,.case-panel h2,.field-notes h2{font-size:21px;line-height:1.5;font-weight:700;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.tool-story h2{font-size:18px}
+.tool-story p,.field-notes p,.case-panel p{font-size:16px;line-height:1.95;margin:0;max-width:40em;text-wrap:pretty}
+.tool-story p+p{grid-column:2}
+.field-notes{padding-top:36px;border-top:1px solid var(--line)}
+.field-notes h2{font-size:clamp(22px,3vw,29px)}
+.field-notes h3{margin:34px 0 10px;font-size:19px;color:var(--link)}
+.field-notes p+p{margin-top:14px}
+.case-panel{border:1px solid var(--line-2);background:color-mix(in srgb,var(--solid) 60%,var(--bg));border-radius:25px;padding:clamp(18px,3.5vw,38px)}
+.case-panel small,.field-notes small{display:block;margin-top:20px;max-width:52em;color:var(--mute);font-size:13px;line-height:1.85}
+.case-heading,.experiment-tabs,.lab-bar,.lab-bar label{display:flex;align-items:center;gap:12px}
+.case-heading{justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.case-panel h2{font-size:clamp(21px,2.65vw,26px)}
+.case-panel p{color:var(--mute);font-size:15px;line-height:1.85}
+.experiment-tabs{border-radius:22px;padding:4px;gap:0;background:var(--hover);border:1px solid var(--line)}
+.experiment-tabs button,.lab-play{font-size:14px;font-weight:600;padding:8px 16px;border-radius:20px;transition:background .3s,transform .25s,color .3s;line-height:1.5}
+.experiment-tabs button[aria-pressed=true],.lab-play{background:var(--btn);color:var(--btn-ink)}
+.experiment-tabs button:hover,.lab-play:hover{transform:scale(1.04)}
+.experiment-tabs button:active,.lab-play:active{transform:scale(.96)}
+.study-table{margin:26px 0 17px;font-size:15px;font-variant-numeric:tabular-nums}
+.study-table [role=row]{display:grid;align-items:center;grid-template-columns:16% 1fr 20%;gap:5px;padding:14px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.study-table [role=row]:first-child{color:var(--mute);font-size:13px;padding:5px 0 11px}
+.study-table [role=row]>:last-child{text-align:right}
+.study-table [role=cell]:nth-child(2){display:flex;align-items:center;gap:12px}
+.study-table strong{font:600 15px var(--lat);font-variant-numeric:tabular-nums;min-width:63px;text-align:right}
+.study-table i{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.study-table i:after{content:"";display:block;width:100%;height:100%;background:var(--logo);border-radius:inherit;transform-origin:0 50%;transform:scaleX(var(--value,0));transition:transform .62s var(--out)}
+.study-table [role=row]:last-child i:after{background:var(--accent)}
+.quant-case .finding{font-weight:600;color:var(--ink)}
+.lab-case [hidden]{display:none}
+.lunar,.ball-example{animation:glide-in .4s var(--ease)}
+.orbit-diagram{width:100%;display:block;max-height:380px;background:radial-gradient(ellipse at 30% 30%,#203f7e,#0c214e);border-radius:18px;margin:18px 0}
+.lab-bar{flex-wrap:wrap;gap:13px 20px}
+.lab-bar label{font-size:14px;flex:1;min-width:175px}
+.lab-bar output{font-family:var(--lat);min-width:38px}
+.lab-bar input{width:100%;flex:1;min-width:40px;accent-color:var(--logo);cursor:pointer}
+.lab-bar strong{font-weight:600;font-size:14px}
+.lab-play{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.lab-play .i{width:19px}
+.ball-example .art{max-height:440px;margin-inline:auto}
+.ball-example .physics{flex-wrap:wrap}
+@media(max-width:650px){
+ .tool-story>div{display:block;padding:20px 0}.tool-story h2{margin-bottom:8px;color:var(--link)}
+ .case-panel{padding:17px 14px;border-radius:18px}
+ .case-panel p{font-size:14px}
+ .case-panel .physics label{flex-wrap:wrap}
+ .case-panel .physics input{max-width:40%}
+ .study-table [role=row]{grid-template-columns:62px 1fr 58px;gap:3px;font-size:13px}
+ .study-table [role=row]:first-child{font-size:12px}
+ .study-table [role=cell]:nth-child(2){gap:5px}
+ .study-table i{height:7px}
+ .study-table strong{min-width:45px;font-size:12px}
+ .lab-bar strong{flex-basis:100%;text-align:center}
+ .case-heading{gap:10px}
+}
