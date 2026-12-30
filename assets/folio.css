@@ -1,7 +1,9 @@
 /* JunSpace · painted journal */
 :root{--bg:#101e43;--ink:#edf2ff;--mute:#adbfdf;--gold:#f3d27a;--btn:#f3d27a;--blue:#254b94;--link:#bbd6ff}
-:root[data-sky=day]{--bg:#f5f7fb;--ink:#18243b;--mute:#52627b;--faint:#64748b;--btn:#345dad;--link:#345dad;--gold:#d7a64a;--blue:#b9d2f2}
+/* 白天底色是浅蓝颜料，和首屏天空接得上，不用接近白色的底；次要文字相应加深一点，保证读得清 */
+:root[data-sky=day]{--bg:#dbe7fa;--ink:#18243b;--mute:#46566f;--faint:#55657f;--btn:#345dad;--link:#345dad;--gold:#d7a64a;--blue:#b9d2f2}
 body:before,#app:before{opacity:.58}
+:root[data-sky=day] body:before,:root[data-sky=day] #app:before{opacity:.85}
 body:after{opacity:.033}
 body{font-family:var(--sans)}
 .boot{padding-block:26vh}
@@ -64,7 +66,9 @@ body{font-family:var(--sans)}
 .portraits .print:only-child{max-width:520px;grid-column:1/-1}
 .moment-film{width:100%;max-height:65vh;background:var(--art-panel)}
 .moment .portraits,.moment .moment-film{margin:8px auto 30px;max-width:700px}
-.log .moment p{margin:0;display:block;overflow:visible;font:400 16px/1.9 var(--sans);color:var(--ink)}
+/* 碎碎念没有标题：用次要文字色和左边一道金色笔画，和带标题的记录区分开 */
+.log .moment a>div{padding-left:14px;border-left:2px solid color-mix(in oklab,var(--gold) 70%,transparent)}
+.log .moment p{margin:0;display:block;overflow:visible;font:400 15px/1.85 var(--sans);color:var(--mute)}
 .log .moment p+p{margin-top:10px}
 .text-links,.gate-options{display:flex;gap:12px 26px;flex-wrap:wrap}
 .text-links a,.gate-options a,.gate-options button,.prose a,.retry button,.pair-test .more{display:inline-flex;align-items:center;gap:6px;color:var(--link);font-size:16px;line-height:1.8}
@@ -257,7 +261,7 @@ body.lab-open .board-mount.expanded{position:fixed;z-index:1500;inset:0;overflow
  .pagehead .orbit-back{margin-bottom:14px}
  .pagehead .sub{margin-top:9px}
  .journal,.collection{padding-top:8px}
- .log .moment p{font-size:16px}
+ .log .moment p{font-size:15px}
  .collection .controls .chip[aria-pressed=true],.subtabs a[aria-current]{font-weight:650}
 }
 @media(max-width:360px){
