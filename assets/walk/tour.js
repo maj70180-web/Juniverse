@@ -42,29 +42,41 @@ window.JunTour=(()=>{
   nav.innerHTML=`<button class="guide-toggle">自动导览</button>${id===32?'<button data-look="3">书桌理线</button><button data-look="4">晚归脚灯</button>':''}`;
   panel.append(nav);
   let dispose,closed=false;
-  function leave(fast=false){
+  function leave(fast=false,after){
    if(closed)return;
-   closed=true;release();
-   dispose?.();panel.classList.add('leaving');
+   closed=true;dispose?.();panel.classList.add('leaving');
    const done=()=>{panel.close();panel.remove();closeCurrent=null};
+   // Remove the overlay, then leave its history entry before opening another route.
+   if(after){done();release(after);return}
+   release();
    if(fast||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else setTimeout(done,190);
   }
   closeCurrent=leave;
   panel.querySelector('.leave-tour').onclick=()=>leave();
   panel.addEventListener('cancel',e=>{e.preventDefault();leave()});
   panel.showModal();panel.querySelector('canvas').focus({preventScroll:true});
+  const hint=panel.querySelector('.walk-load');
+  function showFailure(message,retry){
+   if(closed)return;
+   hint.hidden=false;hint.textContent=message;
+   if(retry){
+    const again=document.createElement('button');again.type='button';again.textContent='重新加载';again.onclick=retry;hint.append(again)
+   }
+   const alternate=document.createElement('button');alternate.type='button';
+   alternate.textContent=id===7?'打开高清环视':'观看宿舍短片';
+   alternate.onclick=()=>leave(true,()=>window.junOpenExhibit(id));
+   hint.append(alternate)
+  }
   async function start(retry=false){
-   const hint=panel.querySelector('.walk-load');
-   hint.textContent='准备三维场景…';
+   hint.hidden=false;hint.textContent='准备三维场景…';
    try{
-   const {enter}=await import('./world.js?v=stops1'+(retry?'&retry='+Date.now():''));
-   if(closed)return;
-   dispose=enter(panel,id,stop);
-  }catch(err){
-   if(closed)return;
-   hint.textContent=location.protocol==='file:'?'请通过 JunSpace 网站或作品管理里的本地预览打开漫游。':'当前无法启动 3D 漫游，请检查浏览器图形加速与网络，或退出后使用高清环视。';
-   const again=document.createElement('button');again.textContent='重新加载';again.onclick=()=>start(true);hint.append(again);
-   console.warn(err.message)
+    const {enter}=await import('./world.js?v=fallback1'+(retry?'&retry='+Date.now():''));
+    if(closed)return;
+    dispose=enter(panel,id,stop,showFailure);
+   }catch(err){
+    if(closed)return;
+    showFailure(location.protocol==='file:'?'请通过 JunSpace 网站或作品管理里的本地预览打开漫游。':'当前无法启动 3D 漫游，请检查浏览器图形加速与网络。',()=>start(true));
+    console.warn(err.message)
    }
   }
   start()

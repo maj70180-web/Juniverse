@@ -214,7 +214,7 @@ function build(world,name,data,renderer){
  }
  return {update,lighting:uniforms.uNight,dispose(){world.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();if(m.isInstancedMesh)m.dispose()});world.clear();depthMat.dispose();shadow.dispose();solid.dispose();glass.dispose()}}
 }
-export function enter(panel,project,startIndex=0){
+export function enter(panel,project,startIndex=0,showFailure){
  const $=q=>panel.querySelector(q),canvas=$('canvas'),loading=$('.walk-load'),notice=$('.walk-tip'),bar=$('.walk-links'),night=$('.dorm-night');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.045,1200);
@@ -325,8 +325,8 @@ export function enter(panel,project,startIndex=0){
    announce(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动，右侧滑动看四周':'WASD 移动，按住鼠标拖动转向。按 Shift 加速，F 切换飞行',5200);
    if(panel.dataset.guide==='true')toggleGuide(true);
    dirty()
-  }catch(err){if(err.name!=='AbortError'&&!destroyed){loading.textContent='没能载入场景。';
-   const again=document.createElement('button');again.textContent='重新加载';again.onclick=()=>change(name,index);loading.append(again);
+  }catch(err){if(err.name!=='AbortError'&&!destroyed&&revision===counter){
+   showFailure('没能载入场景，请检查网络。',()=>change(name,index));
    console.warn(err.message)}}
  }
  let quality=1,slow=0;
@@ -407,7 +407,7 @@ export function enter(panel,project,startIndex=0){
  on(window,'blur',stop);
  on(document,'visibilitychange',stop);
  on(window,'resize',resize);
- on(canvas,'webglcontextlost',e=>{e.preventDefault();loading.hidden=false;loading.textContent='图形上下文丢失，请退出后重试。'});
+ on(canvas,'webglcontextlost',e=>{e.preventDefault();if(!destroyed)showFailure('图形上下文丢失，请退出后重试，或选择下方的备用体验。')});
  on(window,'keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||!engine)return;
   if(e.code==='KeyF'&&!e.repeat)toggleFly();

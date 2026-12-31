@@ -1632,7 +1632,24 @@ window.junLayer=function(name,onExit){
  let live=true;
  function pop(){if(live){live=false;onExit()}}
  addEventListener('popstate',pop,{once:true});
- return ()=>{if(!live)return;live=false;removeEventListener('popstate',pop);if(history.state?.token===token)history.back()}
+ return after=>{
+  if(!live)return;
+  live=false;removeEventListener('popstate',pop);
+  if(history.state?.token===token){
+   if(typeof after==='function')addEventListener('popstate',()=>after(),{once:true});
+   history.back()
+  }else if(typeof after==='function')after()
+ }
+};
+let pendingExhibit=null;
+function focusExhibit(id){
+ const target=$(id===7?'#app .spin[data-model="7"] .stage':'#app .cinema video')||$('#app .extension-note button');
+ if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}
+}
+window.junOpenExhibit=id=>{
+ const h='p-'+id;
+ if(cur===h){focusExhibit(id);return}
+ pendingExhibit=id;location.hash=h
 };
 function render(h){
  $('.lab-case')?.teardown?.();
@@ -1684,7 +1701,9 @@ function go(h,first){
  const swap=()=>{if(cur!==h)return;render(h);
   const continued=resume&&h==='p-'+resume.id;
   scrollTo(0,continued?resume.ratio*(document.documentElement.scrollHeight-innerHeight):dest);
-  resume=null;if(!first)$('#app').focus({preventScroll:true})};
+  resume=null;if(!first)$('#app').focus({preventScroll:true});
+  if(pendingExhibit!==null){const id=pendingExhibit;pendingExhibit=null;if(h==='p-'+id)focusExhibit(id)}
+ };
  if(first||reduce.matches){swap();return}
  if(!document.startViewTransition){const a=$('#app');a.classList.remove('fade');swap();void a.offsetWidth;a.classList.add('fade');return}
  root.dataset.dir=depth(h)>depth(prev)?'fwd':depth(h)<depth(prev)?'back':'same';
@@ -2399,7 +2418,7 @@ document.addEventListener('error',e=>{
 },true);
 document.addEventListener('load',e=>{if(e.target.matches?.('main img'))e.target.classList.add('decoded')},true);
 // A slow or unavailable feature should not make the article or gallery disappear.
-const modules={photos:'showroom.js?v=prints1',demos:'cases.js?v=orbit4',walk:'assets/walk/tour.js?v=orbit4'};
+const modules={photos:'showroom.js?v=prints1',demos:'cases.js?v=orbit4',walk:'assets/walk/tour.js?v=fallback1'};
 const failures=new Set();
 let waiting=false;
 function extensionStatus(){
