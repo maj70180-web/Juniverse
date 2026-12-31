@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preload" as="script" href="shelf.js?v=folio2">
+<link rel="preload" as="script" href="shelf.js?v=portraits2">
 <link rel="preload" as="style" href="exhibition.css">
 <link rel="preload" as="style" href="assets/walk/tour.css?v=room3">
 <link rel="preload" as="style" href="cases.css?v=orbit4">
 <link rel="preload" as="style" href="assets/portfolio.css?v=1">
 <link rel="preload" as="style" href="assets/journal.css?v=folio2">
-<link rel="preload" as="style" href="assets/folio.css?v=orbit4">
+<link rel="preload" as="style" href="assets/folio.css?v=portraits2">
 <link rel="preload" as="font" type="font/woff2" href="fonts/junspace-display.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <title>JunSpace · Jun 的个人空间</title>
@@ -572,7 +572,7 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <link rel="stylesheet" href="cases.css?v=orbit4">
 <link rel="stylesheet" href="assets/portfolio.css?v=1">
 <link rel="stylesheet" href="assets/journal.css?v=folio2">
-<link rel="stylesheet" href="assets/folio.css?v=orbit5">
+<link rel="stylesheet" href="assets/folio.css?v=portraits2">
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -601,7 +601,7 @@ html.theming::view-transition-new(root){animation:reveal .7s var(--out) both}
 <dialog id="dlg" aria-label="搜索"></dialog>
 
 <!-- 内容数据：每条依次是 类别、标题、平台或分类、日期、简介、正文、可选链接。可以直接改这里，也可以在本地打开时用“写记录”。 -->
-<script src="shelf.js?v=folio2"></script>
+<script src="shelf.js?v=portraits2"></script>
 <script>
 window.JunShow=(()=>{
  const icons={"camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" />   <circle cx=\"12\" cy=\"13\" r=\"3\" />","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" />   <path d=\"m3.3 7 8.7 5 8.7-5\" />   <path d=\"M12 22V12\" />","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />   <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" />   <path d=\"M3 3v5h5\" />","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\" />   <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" />   <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" />   <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\" />   <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" />   <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" />   <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" />   <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" />   <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" />   <path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" />   <path d=\"M3 16h3a2 2 0 0 1 2 2v3\" />   <path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />","move-horizontal":"<path d=\"m18 8 4 4-4 4\" />   <path d=\"M2 12h20\" />   <path d=\"m6 8-4 4 4 4\" />","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\" />   <path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\" />   <circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\" />   <rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\" />","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" />   <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","expand":"<path d=\"m15 15 6 6\" />   <path d=\"m15 9 6-6\" />   <path d=\"M21 16v5h-5\" />   <path d=\"M21 8V3h-5\" />   <path d=\"M3 16v5h5\" />   <path d=\"m3 21 6-6\" />   <path d=\"M3 8V3h5\" />   <path d=\"M9 9 3 3\" />","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\" />   <circle cx=\"9\" cy=\"5\" r=\"1\" />   <circle cx=\"9\" cy=\"19\" r=\"1\" />   <circle cx=\"15\" cy=\"12\" r=\"1\" />   <circle cx=\"15\" cy=\"5\" r=\"1\" />   <circle cx=\"15\" cy=\"19\" r=\"1\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" />   <path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" />   <path d=\"m19 12-7 7-7-7\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" />   <circle cx=\"12\" cy=\"12\" r=\"3\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" />   <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />   <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />   <path d=\"m2 2 20 20\" />","book-open":"<path d=\"M12 5v16\" />   <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />"};
@@ -669,7 +669,7 @@ null,
 ["作品","生活里的经济学","竖屏口播 · 两期","2026-10-17","捡到的钱为什么花得更快？奖励一件事，为什么反而会把它弄糟？","这两条口播，第一条讲心理账户，第二条讲眼镜蛇效应。前一个从花钱时的小习惯说起，后一个讲奖励怎样把人的行为带向意料之外的方向。\n\n我把问题留在开头，让故事先讲完，再把概念的名字放回去。剪完还要校一遍字幕，给手机竖屏单独做封面。"],
 ["作品","我的毕设去外地打工了","剧情短片 · 44 秒","2026-10-22","凌晨一点，毕设发来一条消息。它决定换台电脑，自己去外地把活干完。","这段短片想说清一件挺抽象的事，电脑算不动的时候，怎样把渲染任务交到别处去做。\n\n我让这份毕设自己开口，学生和任务一来一回地对话，中间穿插插图和表格。节奏更快的那版剪到了 44 秒。"],
 ["摄影","绿野红裙","人像摄影","2026-08-20","草帽、竹篮和通往田野深处的一条小路。",""],
-["摄影","漫展与窗边","人像选集","2026-12-29","两张漫展人像，一张窗边侧影。",""]
+["摄影","漫展人像","人像选集","2026-12-29","同一片银蓝色的亮片帘前，一张蓝色，一张粉色。",""]
 ]</script>
 
 <script>
@@ -1114,8 +1114,6 @@ function photoWall(photos,id){
 function albumBody(i){
  const wall=photoWall(albums[i].photos,i);
  if(i===40&&isVisible(100))return wall+`<a class="afterprint" href="#p-100"><span>一张看表情，一张看见整片田。你会留下哪张？</span><b>试试选片 ${ic('right')}</b></a>`;
- if(i===41&&albums[i].photos.some(m=>m.src.endsWith('/light-3.webp'))&&albums[i].photos.some(m=>m.src.endsWith('/light-1.webp')))
-  return wall+'<p class="afterprint">漫展的亮片帘把光打散，窗边的光却只从一侧进来。把这几张放在一起，可以看看光落在头发上的区别。</p>';
  return wall
 }
 const cinema={30:['lightcone','光锥之外的 14 封未读信','02:56','lightcone'],7:['campus','章丘入夜','00:48','gate'],32:['dorm','四人宿舍','01:00','dorm-entry']};
@@ -1125,21 +1123,21 @@ function pLens(section='lens'){
   const [src,title,duration,pic]=cinema[i];
   return `<article><video controls playsinline preload="none" aria-label="${title}" src="assets/film/${src}.mp4" poster="assets/pics/${pic}.webp"></video><a href="#p-${i}">${title} ${ic('right')}</a><small>${duration} · 无声版</small></article>`;
  }).join('');
- const windowPhoto=albums[41]?.photos.find(p=>p.src==='assets/album/light-3.webp');
  const daily=albumIds().filter(id=>albums[id].category==='日常摄影');
  const ids=albumIds().filter(id=>section==='lens'||section===(daily.includes(id)?'daily':'portrait'));
  const groups=[['lens','全部'],['portrait','人像摄影'],['daily','日常摄影'],['film','视频短片'],['photo','虚拟摄影']];
  const moments=byDate().filter(r=>layout.media?.[r.i]?.length);
+ const hasDaily=daily.length||moments.some(r=>layout.media[r.i].some(a=>!a.src.endsWith('.mp4')));
  const stream=moments.map(r=>{
   const items=layout.media[r.i].filter(a=>a.src.endsWith('.mp4')?section==='film'||section==='lens':section==='daily'||section==='lens');
   return items.length?`<section class="filmstrip">${sectionHeading(r.title,'p-'+r.i,'看随记')}${postMedia(r.i,items)}</section>`:''
  }).join('');
- return head('影像','田野、漫展和窗边，还有几段校园短片。')+`<div class="wrap lens">
- ${sectionTabs(groups,section)}
+ return head('影像','田野和漫展里拍的人像，还有几段校园短片。')+`<div class="wrap lens">
+ ${sectionTabs(groups.filter(([id])=>id!=='daily'||hasDaily),section)}
  ${ids.map(id=>`<section class="filmstrip set-${id}">${sectionHeading(esc(albums[id].name),'p-'+id,'查看相册')}${albumBody(id)}</section>`).join('')}
  ${video&&['lens','film'].includes(section)?`<section><div class="edition-title"><h2>短片</h2></div><div class="films">${video}</div></section>`:''}
  ${stream}
- ${!ids.length&&!stream&&section==='daily'?(windowPhoto&&isVisible(41)?`<section class="filmstrip">${sectionHeading('窗边','p-41','看整组照片')}${photoWall([windowPhoto],'window')}</section>`:'<a class="more" href="#lens">浏览全部影像</a>'):''}
+ ${!ids.length&&!stream&&section==='daily'?'<a class="more" href="#lens">浏览全部影像</a>':''}
  ${photosOn().length&&section==='lens'?`<a href="#photo" class="virtual"><span>虚拟摄影 ${ic('right')}<small>在 Blender 里取景</small></span></a>`:''}</div>`
 }
 function sectionTabs(items,active){
@@ -1823,7 +1821,7 @@ function openSearch(){
   }
   return out+esc(s.slice(end))
  };
- const tags={7:'山财 学校 校园 山东财经大学 山财校园 章丘校区 校园漫游 镜月湖 短片 视频',32:'宿舍 寝室 房间 夜灯 视频 短片',12:'滑块 木块 长木板 板块模型 共速 物理 摩擦力',102:'物理 板块模型 摩擦力 共速',6:'选片 挑照片 修图 拾片',100:'选片 挑照片 修图 拾片',17:'股票 基金 ETF 量化 黄金',104:'股票 基金 ETF 量化',40:'田野 绿野红裙',41:'窗边 漫展 蓝发 粉色'};
+ const tags={7:'山财 学校 校园 山东财经大学 山财校园 章丘校区 校园漫游 镜月湖 短片 视频',32:'宿舍 寝室 房间 夜灯 视频 短片',12:'滑块 木块 长木板 板块模型 共速 物理 摩擦力',102:'物理 板块模型 摩擦力 共速',6:'选片 挑照片 修图 拾片',100:'选片 挑照片 修图 拾片',17:'股票 基金 ETF 量化 黄金',104:'股票 基金 ETF 量化',40:'田野 绿野红裙',41:'漫展 蓝发 粉色'};
  const show=()=>{
   const w=q.value.trim(),terms=normalize(w).split(/\s+/).filter(Boolean),group=r=>r.kind==='摄影'||r.i===30?'影像':r.kind==='作品'?'作品':'文章';
   const rank=r=>{
