@@ -379,6 +379,18 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.2;margin:0}
 .detail figcaption{font-size:13px;color:var(--faint);margin:12px 0 0}
 .detail .prose{margin-top:40px}
 .detail .acts{margin-top:8px}
+.notice-demo{margin:32px 0;padding:clamp(16px,3vw,24px);border:1px solid var(--line-2);border-radius:18px;background:var(--hover)}
+.notice-demo h2{margin:0 0 12px}
+.notice-demo label{display:block;color:var(--mute);font-size:14px}
+.notice-demo textarea{display:block;width:100%;min-height:96px;resize:vertical;border:1px solid var(--line-2);border-radius:12px;background:var(--solid);padding:10px 12px;margin:8px 0 12px;font-size:16px;color:var(--ink)}
+.notice-demo [role=status]:not(:empty){margin-top:16px}
+.notice-demo .notice-warning{font-size:14px;color:var(--mute);margin:0 0 8px}
+.notice-demo dl{margin:0;border-top:1px solid var(--line)}
+.notice-demo dl>div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.notice-demo dt{color:var(--mute);font-size:14px}
+.notice-demo dd{margin:0;overflow-wrap:anywhere}
+.notice-demo small{display:block;color:var(--faint);margin-top:10px}
+
 /* 作品：左边正文，右边一栏信息；手记：一栏，字大一点、行距松一点，适合慢慢读 */
 .d-grid{display:grid;grid-template-columns:minmax(0,680px) minmax(240px,280px);justify-content:space-between;gap:clamp(40px,6vw,80px);margin-top:48px;align-items:start}
 .d-grid .prose{margin-top:0}
@@ -1563,8 +1575,94 @@ function practical(id){
  const [state,how]=usage[id];
  return `<section class="use-note"><h2>怎么用</h2><p>${how}</p><small>${state} · ${[23,30].includes(id)?'在本页体验':'此处展示实际界面'}</small></section>`
 }
+// 浏览器端规则演示：保留原文，不把不确定的时间或事项写成确定的日程。
+function parseNotice(source){
+ const clean=v=>v.trim().replace(/^[：:\s]+|[：:\s]+$/g,'');
+ const input=source.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0));
+ const fields={time:[],place:[],event:[],deadline:[],note:[]};
+ const add=(key,value)=>{const v=clean(value);if(v&&!fields[key].includes(v))fields[key].push(v)};
+ const day='(?:今天|明天|后天|(?:本|下|这)?(?:周|星期)[一二三四五六日天]|(?:\\d{4}年)?\\d{1,2}月\\d{1,2}[日号]|\\d{4}[-/]\\d{1,2}[-/]\\d{1,2})';
+ const clock='(?:(?:凌晨|早上|上午|中午|下午|傍晚|晚上)\\s*)?(?:(?:[01]?\\d|2[0-3])[:：][0-5]\\d|(?:[01]?\\d|2[0-3]|二十[一二三]?|十[一二三四五六七八九]?|[零一二两三四五六七八九])点(?:半|(?:[0-5]?\\d|[一二三四五六七八九十]{1,3})分?)?)';
+ const times=part=>[...part.matchAll(new RegExp('(?<![\\d:：])(?:'+day+'(?:\\s*'+clock+')?|'+clock+')(?![\\d:：])','g'))];
+ const deadlineMark=/(?:报名|提交|交费|缴费|填报|登记|确认)?(?:截止(?:时间|日期)?|最后期限|最迟|截至)|(?:之前|以前|前)(?=\s*(?:请|务必|必须)?\s*(?:交|提交|上交|完成|报名|登记|填写|填报|反馈|缴费|回复|发送|到达|$))/;
+ const action=/(?:集合|参加|出席|召开|举行|开会|上课|签到|报到|考试|面试|培训|领取|提交|上交|交(?=报名表|材料|证明|作业|报告)|完成|报名|听讲座|观看|参观|投票)/;
+ const reminder=/^(?:备注|提醒|温馨提示|注意(?:事项)?|要求)[：:]?|^(?:请|务必|记得|需(?:要)?|别忘了|不要)?\s*(?:携带|带上|带好|带|准备|着装|佩戴|请勿|提前到场|提前到达|提前\d+分钟|不要迟到)/;
+ const labels={'时间':'time','活动时间':'time','集合时间':'time','地点':'place','活动地点':'place','集合地点':'place','事项':'event','活动':'event','活动名称':'event','主题':'event','截止时间':'deadline','截止日期':'deadline','报名截止':'deadline','备注':'note','注意事项':'note','提醒':'note'};
+ let ambiguous=false,deadlineMentioned=false;
+ // 有更正、取消或多条任务时，不尝试拼接一个看似确定的活动。
+ if(/(?:更正|取消|改期|改到|改为|改至|调整为|变更|时间改了|地点改了|另行通知|待定)/.test(input)){
+  return {fields,warning:'通知包含变更或待定信息，请核对原文后确认。',review:true};
+ }
+ const pieces=input.split(/[，,。；;！!？?\n]+/).flatMap(part=>/^\s*(?:备注|注意事项|提醒|要求)[：:]/.test(part)?[part]:part.split(/(?<=\S)\s*(?=请(?:携带|带|准备|勿)|务必(?:携带|带|准备)|备注[：:])/));
+ for(const piece of pieces){
+  let part=clean(piece.replace(/^(?:通知|活动通知)[：:]\s*/,''));
+  if(!part)continue;
+  const invalidClock=[...part.matchAll(/(?<!\d)(\d{1,2})[:：](\d{2})(?!\d)/g)].some(m=>Number(m[1])>23||Number(m[2])>59);
+  if(invalidClock){ambiguous=true;continue}
+  const explicit=part.match(/^(活动时间|集合时间|时间|活动地点|集合地点|地点|事项|活动名称|活动|主题|截止时间|截止日期|报名截止|备注|注意事项|提醒)[：:]\s*(.*)$/);
+  if(explicit){
+   const key=labels[explicit[1]],value=clean(explicit[2]);
+   if(key==='deadline')deadlineMentioned=true;
+   if(key==='time'||key==='deadline'){
+    const matches=times(value);
+    if(matches.length===1)add(key,matches[0][0]);
+    else if(matches.length>1)ambiguous=true;
+   }else add(key,value);
+   continue;
+  }
+  // 备注内的时间（例如提前到场）不是另一个活动时间。
+  if(reminder.test(part)&&!deadlineMark.test(part)){add('note',part);continue}
+  const matches=times(part),isDeadline=deadlineMark.test(part);
+  if(isDeadline)deadlineMentioned=true;
+  if(matches.length>1){ambiguous=true;continue}
+  if(matches.length===1){
+   const match=matches[0];
+   add(isDeadline?'deadline':'time',match[0]);
+   part=clean(part.slice(0,match.index)+' '+part.slice(match.index+match[0].length));
+  }
+  if(isDeadline){
+   // 「报名截止…」只是截止时间；「…前提交报名表」才有独立事项。
+   const after=part.match(/(?:之前|以前|前)\s*(?:请|务必|必须)?\s*(交|提交|上交|完成|报名|登记|填写|填报|反馈|缴费|回复|发送).+$/);
+   if(after)add('event',after[0].replace(/^(?:之前|以前|前)\s*(?:请|务必|必须)?\s*/,''));
+   continue;
+  }
+  part=clean(part.replace(/^(?:请于|请(?:大家|各位同学)?|于)\s*/, ''));
+  const location=part.match(/^(?:在|到|前往)\s*(.+)$/);
+  if(location){
+   const body=location[1],verb=body.match(action);
+   if(verb&&verb.index>0){
+    const place=clean(body.slice(0,verb.index));
+    if(place)add('place',place);
+    part=clean(body.slice(verb.index));
+   }else if(/(?:楼|馆|室|厅|门|场|站|校区|教室|会议室)(?:\s*[A-Za-z]?\d+[A-Za-z]?(?:号|室)?)?$/.test(body)){
+    add('place',body);part='';
+   }
+  }
+  if(!part)continue;
+  if(action.test(part)&&!reminder.test(part))add('event',part);
+  else add('note',part);
+ }
+ if(fields.time.length>1||fields.deadline.length>1||fields.event.length>1||fields.place.length>1)ambiguous=true;
+ if(ambiguous)return {fields:{time:[],place:[],event:[],deadline:[],note:[]},warning:'包含多项任务或无法可靠对应的时间／地点，请核对原文。',review:true};
+ return {fields,deadlineMentioned,warning:!fields.time.length||!fields.place.length||!fields.event.length||(deadlineMentioned&&!fields.deadline.length)?'部分信息无法确认，请对照原文。':'请对照原文确认识别结果。',review:false};
+}
 function noticeDemo(){
- return `<section class="notice-demo"><h2>试着拆一条通知</h2><label>修改这条示例消息，只在当前浏览器匹配时间和地点<textarea rows="3">周五 14:30 在教学楼 203 集合，请带上学生证。</textarea></label><button class="btn solid" data-parse>识别通知</button><p role="status"></p></section>`
+ return `<section class="notice-demo"><h2>试着拆一条通知</h2><label>修改这条示例消息，在当前浏览器尝试提取五类信息<textarea rows="3">周五 14:30 在教学楼 203 集合，请带上学生证。</textarea></label><button class="btn solid" type="button" data-parse>识别通知</button><div role="status" aria-atomic="true"></div><small>规则演示，不上传通知，也不会自动添加日程。</small></section>`
+}
+function wireNotice(){
+ const demo=$('.notice-demo');
+ if(!demo)return;
+ const textarea=$('textarea',demo),status=$('[role=status]',demo),button=$('[data-parse]',demo);
+ textarea.addEventListener('input',()=>{status.replaceChildren()});
+ button.onclick=()=>{
+  if(!textarea.value.trim()){status.textContent='请先填写一条通知。';return}
+  const {fields,warning,review,deadlineMentioned}=parseNotice(textarea.value);
+  const rows=[['时间','time'],['地点','place'],['事项','event'],['截止时间','deadline'],['备注','note']];
+  status.innerHTML=`<p class="notice-warning">${esc(warning)}</p><dl>${rows.map(([label,key])=>{
+   const value=fields[key].join('；')||(review?'待确认':key==='deadline'&&!deadlineMentioned?'未提及':key==='note'?'未提及':'待确认');
+   return `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`
+  }).join('')}</dl>`;
+ }
 }
 function wireDetail(){
  wirePick();
@@ -1581,11 +1679,7 @@ function wireDetail(){
    copyButton.replaceWith(input);input.select()
   }
  };
- const parse=$('[data-parse]');
- if(parse)parse.onclick=()=>{
-  const s=$('.notice-demo textarea').value,day=s.match(/今天|明天|后天|(?:周|星期)[一二三四五六日天]/)?.[0],time=s.match(/(?:上午|下午|晚上)?\s*(?:[01]?\d|2[0-3])(?:[:：][0-5]\d|点(?:半|[0-5]?\d分?)?)/)?.[0],place=s.match(/(?:在|到|地点[：:]?)\s*([^，。；\n]+?)(?:集合|参加|开会|上课|签到|报到|[，。；\n]|$)/)?.[1];
-  $('.notice-demo [role=status]').textContent='时间　'+([day,time].filter(Boolean).join(' ')||'待确认')+'　地点　'+(place||'待确认')+'　事项　'+(s.split(/[，；。]/).filter(Boolean).at(-1)||'待确认')
- }
+ wireNotice();
 }
 
 function pDetail(i){
